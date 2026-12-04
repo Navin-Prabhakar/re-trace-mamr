@@ -1,0 +1,32 @@
+# Dr. MAMR Baseline Configuration (ICLR 2026)
+framework: "dr_mamr"
+model:
+  backbone: "Qwen/Qwen2.5-3B-Instruct"
+  embedding_model: "Qwen/Qwen2.5-0.5B"
+  device: "cuda"
+  dtype: "bfloat16"
+  max_tokens: 1024
+  temperature: 0.7
+  top_p: 0.9
+
+multi_agent:
+  meta_agent_role: "meta-thinker"
+  reasoning_agent_role: "reasoner"
+  max_turns: 6
+  turn_normalization: false      # Normalization removed (Theorem 1)
+
+causal:
+  cosine_threshold: 0.9          # Shapley semantic grouping threshold
+  alpha_causal: 0.1              # Weight for causal influence reward
+
+deliberation:
+  enable_restart: true           # Verifiable restart enabled
+  beta_restart: 0.1              # Weight for restart reward
+  restart_scope: "full"          # All-or-nothing restart (drops all prior Y_<2t)
+  enable_checkpoints: false
+
+optimization:
+  learning_rate: 1.0e-5
+  batch_size: 128
+  rollouts_per_step: 128
+

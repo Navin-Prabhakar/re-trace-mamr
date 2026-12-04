@@ -1,0 +1,28 @@
+# ReMA Baseline Configuration (Wan et al., 2025)
+framework: "rema"
+model:
+  backbone: "Qwen/Qwen2.5-3B-Instruct"
+  embedding_model: null
+  device: "cuda"
+  dtype: "bfloat16"
+  max_tokens: 1024
+  temperature: 0.7
+  top_p: 0.9
+
+multi_agent:
+  meta_agent_role: "meta-thinker"
+  reasoning_agent_role: "reasoner"
+  max_turns: 6
+  turn_normalization: true       # 1/T normalization (causes lazy collapse)
+
+optimization:
+  alpha_causal: 0.0              # No causal influence in ReMA
+  beta_restart: 0.0              # No restart in ReMA
+  learning_rate: 1.0e-5
+  batch_size: 128
+  rollouts_per_step: 128
+
+deliberation:
+  enable_restart: false
+  enable_checkpoints: false
+

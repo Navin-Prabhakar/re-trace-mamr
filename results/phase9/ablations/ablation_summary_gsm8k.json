@@ -1,0 +1,381 @@
+{
+  "dataset": "gsm8k",
+  "num_problems": 3,
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "ablations": {
+    "full_retrace_k3": {
+      "config": {
+        "name": "full_retrace_k3",
+        "k": 3,
+        "use_verifier": true,
+        "use_causal": true,
+        "use_disagreement": true,
+        "use_token_cost": true,
+        "controller_type": "heuristic"
+      },
+      "pass_at_1": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "recovery_success_rate": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_discarded_token_ratio": {
+        "n": 3,
+        "mean": 0.515,
+        "std": 0.0275,
+        "ci_95_halfwidth": 0.0311
+      },
+      "invalid_rollback_rate": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_tokens_per_problem": {
+        "n": 3,
+        "mean": 1533.5567,
+        "std": 200.6779,
+        "ci_95_halfwidth": 227.0884
+      }
+    },
+    "w_o_verification": {
+      "config": {
+        "name": "w_o_verification",
+        "k": 3,
+        "use_verifier": false,
+        "use_causal": true,
+        "use_disagreement": true,
+        "use_token_cost": true,
+        "controller_type": "heuristic"
+      },
+      "pass_at_1": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "recovery_success_rate": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_discarded_token_ratio": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "invalid_rollback_rate": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_tokens_per_problem": {
+        "n": 3,
+        "mean": 660.5533,
+        "std": 128.0843,
+        "ci_95_halfwidth": 144.941
+      }
+    },
+    "w_o_causal_feature": {
+      "config": {
+        "name": "w_o_causal_feature",
+        "k": 3,
+        "use_verifier": true,
+        "use_causal": false,
+        "use_disagreement": true,
+        "use_token_cost": true,
+        "controller_type": "heuristic"
+      },
+      "pass_at_1": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "recovery_success_rate": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_discarded_token_ratio": {
+        "n": 3,
+        "mean": 0.4864,
+        "std": 0.0371,
+        "ci_95_halfwidth": 0.042
+      },
+      "invalid_rollback_rate": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_tokens_per_problem": {
+        "n": 3,
+        "mean": 1476.3333,
+        "std": 14.967,
+        "ci_95_halfwidth": 16.9368
+      }
+    },
+    "w_o_disagreement": {
+      "config": {
+        "name": "w_o_disagreement",
+        "k": 3,
+        "use_verifier": true,
+        "use_causal": true,
+        "use_disagreement": false,
+        "use_token_cost": true,
+        "controller_type": "heuristic"
+      },
+      "pass_at_1": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "recovery_success_rate": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_discarded_token_ratio": {
+        "n": 3,
+        "mean": 0.4927,
+        "std": 0.0558,
+        "ci_95_halfwidth": 0.0631
+      },
+      "invalid_rollback_rate": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_tokens_per_problem": {
+        "n": 3,
+        "mean": 1614.6667,
+        "std": 195.147,
+        "ci_95_halfwidth": 220.8296
+      }
+    },
+    "memory_k_1": {
+      "config": {
+        "name": "memory_k_1",
+        "k": 1,
+        "use_verifier": true,
+        "use_causal": true,
+        "use_disagreement": true,
+        "use_token_cost": true,
+        "controller_type": "heuristic"
+      },
+      "pass_at_1": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "recovery_success_rate": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_discarded_token_ratio": {
+        "n": 3,
+        "mean": 0.5033,
+        "std": 0.0201,
+        "ci_95_halfwidth": 0.0228
+      },
+      "invalid_rollback_rate": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_tokens_per_problem": {
+        "n": 3,
+        "mean": 1458.8867,
+        "std": 102.5568,
+        "ci_95_halfwidth": 116.0539
+      }
+    },
+    "memory_k_2": {
+      "config": {
+        "name": "memory_k_2",
+        "k": 2,
+        "use_verifier": true,
+        "use_causal": true,
+        "use_disagreement": true,
+        "use_token_cost": true,
+        "controller_type": "heuristic"
+      },
+      "pass_at_1": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "recovery_success_rate": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_discarded_token_ratio": {
+        "n": 3,
+        "mean": 0.4836,
+        "std": 0.0216,
+        "ci_95_halfwidth": 0.0244
+      },
+      "invalid_rollback_rate": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_tokens_per_problem": {
+        "n": 3,
+        "mean": 1513.1133,
+        "std": 60.8207,
+        "ci_95_halfwidth": 68.8251
+      }
+    },
+    "memory_k_5": {
+      "config": {
+        "name": "memory_k_5",
+        "k": 5,
+        "use_verifier": true,
+        "use_causal": true,
+        "use_disagreement": true,
+        "use_token_cost": true,
+        "controller_type": "heuristic"
+      },
+      "pass_at_1": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "recovery_success_rate": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_discarded_token_ratio": {
+        "n": 3,
+        "mean": 0.4932,
+        "std": 0.0077,
+        "ci_95_halfwidth": 0.0088
+      },
+      "invalid_rollback_rate": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_tokens_per_problem": {
+        "n": 3,
+        "mean": 1446.89,
+        "std": 81.4841,
+        "ci_95_halfwidth": 92.208
+      }
+    },
+    "w_o_token_cost": {
+      "config": {
+        "name": "w_o_token_cost",
+        "k": 3,
+        "use_verifier": true,
+        "use_causal": true,
+        "use_disagreement": true,
+        "use_token_cost": false,
+        "controller_type": "heuristic"
+      },
+      "pass_at_1": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "recovery_success_rate": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_discarded_token_ratio": {
+        "n": 3,
+        "mean": 0.5137,
+        "std": 0.0502,
+        "ci_95_halfwidth": 0.0568
+      },
+      "invalid_rollback_rate": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_tokens_per_problem": {
+        "n": 3,
+        "mean": 1514.67,
+        "std": 120.1998,
+        "ci_95_halfwidth": 136.0189
+      }
+    },
+    "learned_controller_k3": {
+      "config": {
+        "name": "learned_controller_k3",
+        "k": 3,
+        "use_verifier": true,
+        "use_causal": true,
+        "use_disagreement": true,
+        "use_token_cost": true,
+        "controller_type": "learned_controller"
+      },
+      "pass_at_1": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "recovery_success_rate": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_discarded_token_ratio": {
+        "n": 3,
+        "mean": 0.2409,
+        "std": 0.012,
+        "ci_95_halfwidth": 0.0135
+      },
+      "invalid_rollback_rate": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_tokens_per_problem": {
+        "n": 3,
+        "mean": 1505.6667,
+        "std": 17.0206,
+        "ci_95_halfwidth": 19.2607
+      }
+    }
+  },
+  "incomplete_ablations": {}
+}

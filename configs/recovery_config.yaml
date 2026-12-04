@@ -1,0 +1,43 @@
+# ReTrace-MAMR Phase 6: Heuristic Recovery Controller & Selective Replay Configuration
+
+recovery:
+  controller_type: "heuristic"
+  baseline_mode: "heuristic"     # Options: heuristic, continue_only, always_revise, always_rollback_1, full_restart, dr_mamr_restart, confidence_threshold
+
+  max_turns: 4
+  token_budget: 4096
+  max_actions_per_problem: 5
+  max_restarts: 2
+
+  action_cost:
+    continue: 0.0
+    revise_last: 0.5
+    rollback: 1.0
+    full_restart: 2.0
+
+  thresholds:
+    confidence_warning: 0.65
+    disagreement_warning: 0.50
+    disagreement_high: 0.80
+    causal_drop_warning: -0.20
+
+  rollback:
+    enabled: true
+    default_window: 3            # K=3 default; supports 1, 2, 3, 5
+    max_depth: 3
+    allow_unverified_checkpoints: false
+    prefer_nearest_eligible_checkpoint: true
+
+  full_restart:
+    enabled: true
+
+  revision:
+    enabled: true
+    max_consecutive_revisions: 2
+
+  finish:
+    require_evaluator_check: true
+
+  logging:
+    log_dir: "results/phase6"
+    save_recovery_events: true

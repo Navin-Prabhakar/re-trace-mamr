@@ -1,0 +1,33 @@
+# Phase 9: Main Evaluation Configuration
+experiment_name: phase9_main_eval
+output_dir: results/phase9
+
+model:
+  name: Qwen/Qwen2.5-3B-Instruct
+  backend: mock        # override to huggingface on PARAM Rudra GPU
+  device: cpu          # override to cuda on PARAM Rudra GPU
+
+dataset:
+  name: sample         # sample | gsm8k | math500
+  split: test
+  num_questions: 25
+  seeds: [42, 123, 456]
+
+budgets:
+  max_turns: 4
+  token_budget: 4096
+  memory_k: 3
+  max_actions_per_problem: 5
+  max_restarts: 2
+
+learned_controller_checkpoint: checkpoints/controller
+
+methods:
+  - rema
+  - dr_mamr_restart
+  - continue_only
+  - always_revise
+  - always_rollback_1
+  - full_restart
+  - heuristic
+  - learned_controller

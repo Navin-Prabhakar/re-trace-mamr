@@ -1,0 +1,38 @@
+# ReTrace-MAMR: Dataset and Answer Evaluation Configuration (Phase 2)
+
+datasets:
+  sample:
+    type: "jsonl"
+    path: "data/sample.jsonl"
+    description: "Curated 6-sample dataset covering integers, decimals, commas, negatives, and equations."
+
+  gsm8k:
+    type: "huggingface"
+    hf_identifier: "openai/gsm8k"
+    config: "main"
+    default_split: "test"
+    fallback_path: "data/gsm8k_sample.jsonl"
+    delimiter: "####"
+    description: "Grade School Math 8K benchmark for multi-step reasoning."
+
+  math500:
+    type: "jsonl"
+    path: "data/math500_sample.jsonl"
+    description: "MATH-500 challenging multi-step mathematical competition subset."
+
+sampling:
+  default_seed: 42
+  default_limit: 100
+
+evaluation:
+  tolerance: 0.0001
+  normalize_commas: true
+  normalize_decimals: true
+  use_sympy: true
+  supported_markers:
+    - "####"
+    - "\\boxed{}"
+    - "Final Answer:"
+    - "The answer is"
+    - "Answer:"
+

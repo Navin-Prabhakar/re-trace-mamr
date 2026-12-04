@@ -1,0 +1,12 @@
+# Phase 7: Controller Data Collection Configuration
+input_log_dir: results/phase6
+output_dir: data/controller_dataset
+max_window_k: 3
+max_turns: 6
+export_parquet: true
+
+splits:
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  seed: 42

@@ -1,0 +1,71 @@
+# Phase 9: Ablation Studies Configuration
+output_dir: results/phase9/ablations
+seeds: [42, 123, 456]
+num_questions: 25
+max_turns: 4
+token_budget: 4096
+
+ablations:
+  - name: full_retrace_k3
+    k: 3
+    use_verifier: true
+    use_causal: true
+    use_disagreement: true
+    use_token_cost: true
+    controller_type: heuristic
+  - name: w_o_verification
+    k: 3
+    use_verifier: false
+    use_causal: true
+    use_disagreement: true
+    use_token_cost: true
+    controller_type: heuristic
+  - name: w_o_causal_feature
+    k: 3
+    use_verifier: true
+    use_causal: false
+    use_disagreement: true
+    use_token_cost: true
+    controller_type: heuristic
+  - name: w_o_disagreement
+    k: 3
+    use_verifier: true
+    use_causal: true
+    use_disagreement: false
+    use_token_cost: true
+    controller_type: heuristic
+  - name: memory_k_1
+    k: 1
+    use_verifier: true
+    use_causal: true
+    use_disagreement: true
+    use_token_cost: true
+    controller_type: heuristic
+  - name: memory_k_2
+    k: 2
+    use_verifier: true
+    use_causal: true
+    use_disagreement: true
+    use_token_cost: true
+    controller_type: heuristic
+  - name: memory_k_5
+    k: 5
+    use_verifier: true
+    use_causal: true
+    use_disagreement: true
+    use_token_cost: true
+    controller_type: heuristic
+  - name: w_o_token_cost
+    k: 3
+    use_verifier: true
+    use_causal: true
+    use_disagreement: true
+    use_token_cost: false
+    controller_type: heuristic
+  - name: learned_controller_k3
+    k: 3
+    use_verifier: true
+    use_causal: true
+    use_disagreement: true
+    use_token_cost: true
+    controller_type: learned_controller

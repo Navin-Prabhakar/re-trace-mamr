@@ -1,0 +1,1289 @@
+{
+  "dataset": "gsm8k",
+  "num_problems": 3,
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "model_name": "/scratch/navinp_iitp/models/Qwen2.5-3B-Instruct",
+  "backend": "huggingface",
+  "learned_controller_status": "LOADED:checkpoints/controller",
+  "incomplete_methods": {},
+  "methods": {
+    "rema": {
+      "num_seeds": 3,
+      "pass_at_1": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "recovery_success_rate": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_tokens_per_problem": {
+        "n": 3,
+        "mean": 1378.7767,
+        "std": 63.6828,
+        "ci_95_halfwidth": 72.0639
+      },
+      "avg_discarded_token_ratio": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "full_restart_count": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "rollback_count": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "invalid_rollback_rate": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "seed_runs": [
+        {
+          "seed": 42,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 0.0,
+            "successful_recoveries": 0,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 0.0,
+            "full_restart_count": 0,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 0,
+            "finish_action_frequency": 0.25
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 1448.33,
+            "avg_turns": 4.0,
+            "avg_discarded_tokens": 0.0,
+            "avg_discarded_token_ratio": 0.0,
+            "avg_latency_s": 57.9833,
+            "avg_recovery_actions": 0.0,
+            "token_cost_of_recovery": 0.0,
+            "total_runtime_s": 173.95
+          },
+          "behavior": {
+            "disagreement_mean": null,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": null,
+            "num_disagreement_samples": 0,
+            "num_causal_samples": 0
+          }
+        },
+        {
+          "seed": 123,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 0.0,
+            "successful_recoveries": 0,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 0.0,
+            "full_restart_count": 0,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 0,
+            "finish_action_frequency": 0.25
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 1364.67,
+            "avg_turns": 4.0,
+            "avg_discarded_tokens": 0.0,
+            "avg_discarded_token_ratio": 0.0,
+            "avg_latency_s": 47.9223,
+            "avg_recovery_actions": 0.0,
+            "token_cost_of_recovery": 0.0,
+            "total_runtime_s": 143.767
+          },
+          "behavior": {
+            "disagreement_mean": null,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": null,
+            "num_disagreement_samples": 0,
+            "num_causal_samples": 0
+          }
+        },
+        {
+          "seed": 456,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 0.0,
+            "successful_recoveries": 0,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 0.0,
+            "full_restart_count": 0,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 0,
+            "finish_action_frequency": 0.25
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 1323.33,
+            "avg_turns": 4.0,
+            "avg_discarded_tokens": 0.0,
+            "avg_discarded_token_ratio": 0.0,
+            "avg_latency_s": 46.267,
+            "avg_recovery_actions": 0.0,
+            "token_cost_of_recovery": 0.0,
+            "total_runtime_s": 138.801
+          },
+          "behavior": {
+            "disagreement_mean": null,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": null,
+            "num_disagreement_samples": 0,
+            "num_causal_samples": 0
+          }
+        }
+      ]
+    },
+    "dr_mamr_restart": {
+      "num_seeds": 3,
+      "pass_at_1": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "recovery_success_rate": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_tokens_per_problem": {
+        "n": 3,
+        "mean": 359.4433,
+        "std": 46.6913,
+        "ci_95_halfwidth": 52.8362
+      },
+      "avg_discarded_token_ratio": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "full_restart_count": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "rollback_count": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "invalid_rollback_rate": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "seed_runs": [
+        {
+          "seed": 42,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 0.0,
+            "successful_recoveries": 0,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 0.0,
+            "full_restart_count": 0,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 0,
+            "finish_action_frequency": 1.0
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 334.0,
+            "avg_turns": 1.0,
+            "avg_discarded_tokens": 0.0,
+            "avg_discarded_token_ratio": 0.0,
+            "avg_latency_s": 11.9823,
+            "avg_recovery_actions": 0.0,
+            "token_cost_of_recovery": 0.0,
+            "total_runtime_s": 35.947
+          },
+          "behavior": {
+            "disagreement_mean": null,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": null,
+            "num_disagreement_samples": 0,
+            "num_causal_samples": 0
+          }
+        },
+        {
+          "seed": 123,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 0.0,
+            "successful_recoveries": 0,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 0.0,
+            "full_restart_count": 0,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 0,
+            "finish_action_frequency": 1.0
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 413.33,
+            "avg_turns": 1.0,
+            "avg_discarded_tokens": 0.0,
+            "avg_discarded_token_ratio": 0.0,
+            "avg_latency_s": 14.26,
+            "avg_recovery_actions": 0.0,
+            "token_cost_of_recovery": 0.0,
+            "total_runtime_s": 42.78
+          },
+          "behavior": {
+            "disagreement_mean": null,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": null,
+            "num_disagreement_samples": 0,
+            "num_causal_samples": 0
+          }
+        },
+        {
+          "seed": 456,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 0.0,
+            "successful_recoveries": 0,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 0.0,
+            "full_restart_count": 0,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 0,
+            "finish_action_frequency": 1.0
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 331.0,
+            "avg_turns": 1.0,
+            "avg_discarded_tokens": 0.0,
+            "avg_discarded_token_ratio": 0.0,
+            "avg_latency_s": 11.8677,
+            "avg_recovery_actions": 0.0,
+            "token_cost_of_recovery": 0.0,
+            "total_runtime_s": 35.603
+          },
+          "behavior": {
+            "disagreement_mean": null,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": null,
+            "num_disagreement_samples": 0,
+            "num_causal_samples": 0
+          }
+        }
+      ]
+    },
+    "continue_only": {
+      "num_seeds": 3,
+      "pass_at_1": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "recovery_success_rate": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_tokens_per_problem": {
+        "n": 3,
+        "mean": 835.5567,
+        "std": 180.2994,
+        "ci_95_halfwidth": 204.028
+      },
+      "avg_discarded_token_ratio": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "full_restart_count": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "rollback_count": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "invalid_rollback_rate": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "seed_runs": [
+        {
+          "seed": 42,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 0.0,
+            "successful_recoveries": 0,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 0.0,
+            "full_restart_count": 0,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 0,
+            "finish_action_frequency": 0.5
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 659.33,
+            "avg_turns": 2.0,
+            "avg_discarded_tokens": 0.0,
+            "avg_discarded_token_ratio": 0.0,
+            "avg_latency_s": 23.3953,
+            "avg_recovery_actions": 0.0,
+            "token_cost_of_recovery": 0.0,
+            "total_runtime_s": 70.186
+          },
+          "behavior": {
+            "disagreement_mean": null,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": null,
+            "num_disagreement_samples": 0,
+            "num_causal_samples": 0
+          }
+        },
+        {
+          "seed": 123,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 0.0,
+            "successful_recoveries": 0,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 0.0,
+            "full_restart_count": 0,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 0,
+            "finish_action_frequency": 0.5
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 827.67,
+            "avg_turns": 2.0,
+            "avg_discarded_tokens": 0.0,
+            "avg_discarded_token_ratio": 0.0,
+            "avg_latency_s": 28.899,
+            "avg_recovery_actions": 0.0,
+            "token_cost_of_recovery": 0.0,
+            "total_runtime_s": 86.697
+          },
+          "behavior": {
+            "disagreement_mean": null,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": null,
+            "num_disagreement_samples": 0,
+            "num_causal_samples": 0
+          }
+        },
+        {
+          "seed": 456,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 0.0,
+            "successful_recoveries": 0,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 0.0,
+            "full_restart_count": 0,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 0,
+            "finish_action_frequency": 0.3333
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 1019.67,
+            "avg_turns": 3.0,
+            "avg_discarded_tokens": 0.0,
+            "avg_discarded_token_ratio": 0.0,
+            "avg_latency_s": 34.2397,
+            "avg_recovery_actions": 0.0,
+            "token_cost_of_recovery": 0.0,
+            "total_runtime_s": 102.719
+          },
+          "behavior": {
+            "disagreement_mean": null,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": null,
+            "num_disagreement_samples": 0,
+            "num_causal_samples": 0
+          }
+        }
+      ]
+    },
+    "always_revise": {
+      "num_seeds": 3,
+      "pass_at_1": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "recovery_success_rate": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_tokens_per_problem": {
+        "n": 3,
+        "mean": 1110.7767,
+        "std": 183.8839,
+        "ci_95_halfwidth": 208.0842
+      },
+      "avg_discarded_token_ratio": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "full_restart_count": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "rollback_count": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "invalid_rollback_rate": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "seed_runs": [
+        {
+          "seed": 42,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 1.0,
+            "successful_recoveries": 3,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 1.0,
+            "full_restart_count": 0,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 6,
+            "finish_action_frequency": 0.3333
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 905.0,
+            "avg_turns": 3.0,
+            "avg_discarded_tokens": 0.0,
+            "avg_discarded_token_ratio": 0.0,
+            "avg_latency_s": 31.5473,
+            "avg_recovery_actions": 2.0,
+            "token_cost_of_recovery": 0.0,
+            "total_runtime_s": 94.642
+          },
+          "behavior": {
+            "disagreement_mean": null,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": null,
+            "num_disagreement_samples": 0,
+            "num_causal_samples": 0
+          }
+        },
+        {
+          "seed": 123,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 1.0,
+            "successful_recoveries": 3,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 1.0,
+            "full_restart_count": 0,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 6,
+            "finish_action_frequency": 0.3333
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 1168.33,
+            "avg_turns": 3.0,
+            "avg_discarded_tokens": 0.0,
+            "avg_discarded_token_ratio": 0.0,
+            "avg_latency_s": 38.882,
+            "avg_recovery_actions": 2.0,
+            "token_cost_of_recovery": 0.0,
+            "total_runtime_s": 116.646
+          },
+          "behavior": {
+            "disagreement_mean": null,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": null,
+            "num_disagreement_samples": 0,
+            "num_causal_samples": 0
+          }
+        },
+        {
+          "seed": 456,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 1.0,
+            "successful_recoveries": 3,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 1.0,
+            "full_restart_count": 0,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 6,
+            "finish_action_frequency": 0.3333
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 1259.0,
+            "avg_turns": 3.0,
+            "avg_discarded_tokens": 0.0,
+            "avg_discarded_token_ratio": 0.0,
+            "avg_latency_s": 42.1383,
+            "avg_recovery_actions": 2.0,
+            "token_cost_of_recovery": 0.0,
+            "total_runtime_s": 126.415
+          },
+          "behavior": {
+            "disagreement_mean": null,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": null,
+            "num_disagreement_samples": 0,
+            "num_causal_samples": 0
+          }
+        }
+      ]
+    },
+    "always_rollback_1": {
+      "num_seeds": 3,
+      "pass_at_1": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "recovery_success_rate": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_tokens_per_problem": {
+        "n": 3,
+        "mean": 1502.0,
+        "std": 88.4251,
+        "ci_95_halfwidth": 100.0624
+      },
+      "avg_discarded_token_ratio": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "full_restart_count": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "rollback_count": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "invalid_rollback_rate": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "seed_runs": [
+        {
+          "seed": 42,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 0.0,
+            "successful_recoveries": 0,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 0.0,
+            "full_restart_count": 0,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 0,
+            "finish_action_frequency": 0.25
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 1604.0,
+            "avg_turns": 4.0,
+            "avg_discarded_tokens": 0.0,
+            "avg_discarded_token_ratio": 0.0,
+            "avg_latency_s": 53.084,
+            "avg_recovery_actions": 0.0,
+            "token_cost_of_recovery": 0.0,
+            "total_runtime_s": 159.252
+          },
+          "behavior": {
+            "disagreement_mean": null,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": null,
+            "num_disagreement_samples": 0,
+            "num_causal_samples": 0
+          }
+        },
+        {
+          "seed": 123,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 0.0,
+            "successful_recoveries": 0,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 0.0,
+            "full_restart_count": 0,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 0,
+            "finish_action_frequency": 0.25
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 1455.0,
+            "avg_turns": 4.0,
+            "avg_discarded_tokens": 0.0,
+            "avg_discarded_token_ratio": 0.0,
+            "avg_latency_s": 52.3893,
+            "avg_recovery_actions": 0.0,
+            "token_cost_of_recovery": 0.0,
+            "total_runtime_s": 157.168
+          },
+          "behavior": {
+            "disagreement_mean": null,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": null,
+            "num_disagreement_samples": 0,
+            "num_causal_samples": 0
+          }
+        },
+        {
+          "seed": 456,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 0.0,
+            "successful_recoveries": 0,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 0.0,
+            "full_restart_count": 0,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 0,
+            "finish_action_frequency": 0.25
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 1447.0,
+            "avg_turns": 4.0,
+            "avg_discarded_tokens": 0.0,
+            "avg_discarded_token_ratio": 0.0,
+            "avg_latency_s": 47.6873,
+            "avg_recovery_actions": 0.0,
+            "token_cost_of_recovery": 0.0,
+            "total_runtime_s": 143.062
+          },
+          "behavior": {
+            "disagreement_mean": null,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": null,
+            "num_disagreement_samples": 0,
+            "num_causal_samples": 0
+          }
+        }
+      ]
+    },
+    "full_restart": {
+      "num_seeds": 3,
+      "pass_at_1": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "recovery_success_rate": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_tokens_per_problem": {
+        "n": 3,
+        "mean": 1149.11,
+        "std": 83.91,
+        "ci_95_halfwidth": 94.9531
+      },
+      "avg_discarded_token_ratio": {
+        "n": 3,
+        "mean": 0.6511,
+        "std": 0.0648,
+        "ci_95_halfwidth": 0.0733
+      },
+      "full_restart_count": {
+        "n": 3,
+        "mean": 6.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "rollback_count": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "invalid_rollback_rate": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "seed_runs": [
+        {
+          "seed": 42,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 1.0,
+            "successful_recoveries": 3,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 1.0,
+            "full_restart_count": 6,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 0,
+            "finish_action_frequency": 0.3333
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 1053.33,
+            "avg_turns": 3.0,
+            "avg_discarded_tokens": 721.33,
+            "avg_discarded_token_ratio": 0.6845,
+            "avg_latency_s": 35.1883,
+            "avg_recovery_actions": 2.0,
+            "token_cost_of_recovery": 360.67,
+            "total_runtime_s": 105.565
+          },
+          "behavior": {
+            "disagreement_mean": null,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": null,
+            "num_disagreement_samples": 0,
+            "num_causal_samples": 0
+          }
+        },
+        {
+          "seed": 123,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 1.0,
+            "successful_recoveries": 3,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 1.0,
+            "full_restart_count": 6,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 0,
+            "finish_action_frequency": 0.3333
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 1209.67,
+            "avg_turns": 3.0,
+            "avg_discarded_tokens": 839.0,
+            "avg_discarded_token_ratio": 0.6924,
+            "avg_latency_s": 40.048,
+            "avg_recovery_actions": 2.0,
+            "token_cost_of_recovery": 419.5,
+            "total_runtime_s": 120.144
+          },
+          "behavior": {
+            "disagreement_mean": null,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": null,
+            "num_disagreement_samples": 0,
+            "num_causal_samples": 0
+          }
+        },
+        {
+          "seed": 456,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 1.0,
+            "successful_recoveries": 3,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 1.0,
+            "full_restart_count": 6,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 0,
+            "finish_action_frequency": 0.3333
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 1184.33,
+            "avg_turns": 3.0,
+            "avg_discarded_tokens": 682.33,
+            "avg_discarded_token_ratio": 0.5765,
+            "avg_latency_s": 43.8907,
+            "avg_recovery_actions": 2.0,
+            "token_cost_of_recovery": 341.17,
+            "total_runtime_s": 131.672
+          },
+          "behavior": {
+            "disagreement_mean": null,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": null,
+            "num_disagreement_samples": 0,
+            "num_causal_samples": 0
+          }
+        }
+      ]
+    },
+    "heuristic": {
+      "num_seeds": 3,
+      "pass_at_1": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "recovery_success_rate": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_tokens_per_problem": {
+        "n": 3,
+        "mean": 1483.8867,
+        "std": 106.408,
+        "ci_95_halfwidth": 120.412
+      },
+      "avg_discarded_token_ratio": {
+        "n": 3,
+        "mean": 0.5082,
+        "std": 0.0303,
+        "ci_95_halfwidth": 0.0343
+      },
+      "full_restart_count": {
+        "n": 3,
+        "mean": 6.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "rollback_count": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "invalid_rollback_rate": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "seed_runs": [
+        {
+          "seed": 42,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 1.0,
+            "successful_recoveries": 3,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 1.0,
+            "full_restart_count": 6,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 3,
+            "finish_action_frequency": 0.25
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 1605.33,
+            "avg_turns": 4.0,
+            "avg_discarded_tokens": 823.67,
+            "avg_discarded_token_ratio": 0.5065,
+            "avg_latency_s": 53.1497,
+            "avg_recovery_actions": 3.0,
+            "token_cost_of_recovery": 274.56,
+            "total_runtime_s": 159.449
+          },
+          "behavior": {
+            "disagreement_mean": null,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": null,
+            "num_disagreement_samples": 0,
+            "num_causal_samples": 0
+          }
+        },
+        {
+          "seed": 123,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 1.0,
+            "successful_recoveries": 3,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 1.0,
+            "full_restart_count": 6,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 3,
+            "finish_action_frequency": 0.25
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 1439.33,
+            "avg_turns": 4.0,
+            "avg_discarded_tokens": 684.33,
+            "avg_discarded_token_ratio": 0.4788,
+            "avg_latency_s": 47.8633,
+            "avg_recovery_actions": 3.0,
+            "token_cost_of_recovery": 228.11,
+            "total_runtime_s": 143.59
+          },
+          "behavior": {
+            "disagreement_mean": null,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": null,
+            "num_disagreement_samples": 0,
+            "num_causal_samples": 0
+          }
+        },
+        {
+          "seed": 456,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 1.0,
+            "successful_recoveries": 3,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 1.0,
+            "full_restart_count": 6,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 3,
+            "finish_action_frequency": 0.25
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 1407.0,
+            "avg_turns": 4.0,
+            "avg_discarded_tokens": 771.33,
+            "avg_discarded_token_ratio": 0.5393,
+            "avg_latency_s": 48.477,
+            "avg_recovery_actions": 3.0,
+            "token_cost_of_recovery": 257.11,
+            "total_runtime_s": 145.431
+          },
+          "behavior": {
+            "disagreement_mean": null,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": null,
+            "num_disagreement_samples": 0,
+            "num_causal_samples": 0
+          }
+        }
+      ]
+    },
+    "learned_controller": {
+      "num_seeds": 3,
+      "pass_at_1": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "recovery_success_rate": {
+        "n": 3,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "avg_tokens_per_problem": {
+        "n": 3,
+        "mean": 1528.5533,
+        "std": 188.7287,
+        "ci_95_halfwidth": 213.5667
+      },
+      "avg_discarded_token_ratio": {
+        "n": 3,
+        "mean": 0.2858,
+        "std": 0.0575,
+        "ci_95_halfwidth": 0.0651
+      },
+      "full_restart_count": {
+        "n": 3,
+        "mean": 3.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "rollback_count": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "invalid_rollback_rate": {
+        "n": 3,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_halfwidth": 0.0
+      },
+      "seed_runs": [
+        {
+          "seed": 42,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 1.0,
+            "successful_recoveries": 3,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 1.0,
+            "full_restart_count": 3,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 6,
+            "finish_action_frequency": 0.0
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 1432.33,
+            "avg_turns": 4.0,
+            "avg_discarded_tokens": 367.67,
+            "avg_discarded_token_ratio": 0.2565,
+            "avg_latency_s": 47.8503,
+            "avg_recovery_actions": 3.0,
+            "token_cost_of_recovery": 122.56,
+            "total_runtime_s": 143.551
+          },
+          "behavior": {
+            "disagreement_mean": 1.0,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": 0.0,
+            "num_disagreement_samples": 9,
+            "num_causal_samples": 0
+          }
+        },
+        {
+          "seed": 123,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 1.0,
+            "successful_recoveries": 3,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 1.0,
+            "full_restart_count": 3,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 6,
+            "finish_action_frequency": 0.0
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 1746.0,
+            "avg_turns": 4.0,
+            "avg_discarded_tokens": 596.33,
+            "avg_discarded_token_ratio": 0.3521,
+            "avg_latency_s": 58.4763,
+            "avg_recovery_actions": 3.0,
+            "token_cost_of_recovery": 198.78,
+            "total_runtime_s": 175.429
+          },
+          "behavior": {
+            "disagreement_mean": 1.0,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": 0.0,
+            "num_disagreement_samples": 9,
+            "num_causal_samples": 0
+          }
+        },
+        {
+          "seed": 456,
+          "recovery": {
+            "num_problems": 3,
+            "pass_at_1": 1.0,
+            "fraction_using_recovery": 1.0,
+            "successful_recoveries": 3,
+            "unsuccessful_recoveries": 0,
+            "recovery_success_rate": 1.0,
+            "full_restart_count": 3,
+            "rollback_count": 0,
+            "avg_rollback_depth": 0.0,
+            "checkpoint_hit_rate": 0.0,
+            "invalid_rollback_rate": 0.0,
+            "revision_count": 6,
+            "finish_action_frequency": 0.0
+          },
+          "efficiency": {
+            "num_problems": 3,
+            "avg_tokens_per_problem": 1407.33,
+            "avg_turns": 4.0,
+            "avg_discarded_tokens": 351.33,
+            "avg_discarded_token_ratio": 0.2489,
+            "avg_latency_s": 47.3423,
+            "avg_recovery_actions": 3.0,
+            "token_cost_of_recovery": 117.11,
+            "total_runtime_s": 142.027
+          },
+          "behavior": {
+            "disagreement_mean": 1.0,
+            "causal_influence_mean": null,
+            "lazy_agent_frequency": null,
+            "disagreement_change_after_recovery": 0.0,
+            "num_disagreement_samples": 9,
+            "num_causal_samples": 0
+          }
+        }
+      ]
+    }
+  },
+  "paired_tests": {
+    "full_restart_vs_heuristic_seed0": {
+      "n_pairs": 3,
+      "mean_diff_b_minus_a": 0.0,
+      "t_statistic": 0.0,
+      "discordant_a0_b1": 0,
+      "discordant_a1_b0": 0,
+      "mcnemar_chi2": null
+    }
+  }
+}

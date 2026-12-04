@@ -1,0 +1,3 @@
+{"problem": "Determine the number of ways to arrange the letters of the word 'ELLIPSE'.", "answer": "1260", "benchmark": "MATH500"}
+{"problem": "Find the area of the quadrilateral formed by the intersection points of the parabolas y^2 = 3x, y^2 = -3x, and the circle x^2 + y^2 = 4.", "answer": "4\\sqrt{3}", "benchmark": "MATH500"}
+{"problem": "What is the remainder when 3^{2023} is divided by 5?", "answer": "2", "benchmark": "MATH500"}

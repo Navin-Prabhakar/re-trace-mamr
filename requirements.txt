@@ -1,0 +1,21 @@
+# Core Deep Learning & NLP
+torch>=2.1.0
+transformers>=4.40.0
+accelerate>=0.28.0
+peft>=0.10.0
+datasets>=2.18.0
+
+# Scientific & Mathematics
+numpy>=1.26.0
+scipy>=1.12.0
+scikit-learn>=1.4.0
+sympy>=1.12
+
+# Utilities & Configuration
+pyyaml>=6.0.1
+pydantic>=2.6.0
+tqdm>=4.66.0
+
+# Testing
+pytest>=8.0.0
+

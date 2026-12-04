@@ -1,0 +1,27 @@
+# Phase 8: Learned Recovery Controller Training Configuration
+dataset:
+  splits_dir: data/controller_dataset/splits
+
+checkpoint_dir: checkpoints/controller
+
+model:
+  architecture: mlp
+  hidden_dims: [32, 16]
+  activation: relu
+  dropout: 0.20
+
+preprocessing:
+  add_missing_indicators: true
+  standardize: true
+
+training:
+  seed: 42
+  learning_rate: 0.001
+  weight_decay: 0.01
+  batch_size: 16
+  max_epochs: 50
+  early_stopping_patience: 10
+  selection_metric: val_macro_f1
+  class_weighting: balanced   # options: balanced, none
+  grad_clip_norm: 1.0
+  device: cpu

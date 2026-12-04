@@ -1,0 +1,5 @@
+{"schema_version": "1.0", "problem_id": "demo_rb_1", "turn_id": 1, "checkpoint_id": "pdemo_rb_1_t1_reasoner", "meta_output": "Step 1: compute 15 * 10 = 150.", "reasoner_output": "Step 2: now multiply 15 * 2 and add."}
+{"schema_version": "1.0", "problem_id": "demo_rb_1", "turn_id": 2, "checkpoint_id": "pdemo_rb_1_t2_reasoner", "meta_output": "Step 3: complete from verified checkpoint. [FINISH]", "reasoner_output": "15 * 10 = 150\n#### 150"}
+{"schema_version": "1.0", "problem_id": "demo_rb_1", "turn_id": 1, "checkpoint_id": "pdemo_rb_1_t1_reasoner", "meta_output": "Step 1: compute 15 * 10 = 150.", "reasoner_output": "15 * 10 = 150\n#### 150"}
+{"schema_version": "1.0", "problem_id": "demo_rb_1", "turn_id": 2, "checkpoint_id": "pdemo_rb_1_t2_reasoner", "meta_output": "Step 2: now multiply 15 * 2 and add.", "reasoner_output": "15 * 2 = 999\n150 + 999 = 1149\n#### 1149"}
+{"schema_version": "1.0", "problem_id": "demo_rb_1", "turn_id": 3, "checkpoint_id": "pdemo_rb_1_t3_reasoner", "meta_output": "Step 3: complete from verified checkpoint. [FINISH]", "reasoner_output": "15 * 2 = 30\n150 + 30 = 180\n\\boxed{180}"}
