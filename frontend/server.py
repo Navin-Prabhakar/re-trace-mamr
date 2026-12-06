@@ -191,6 +191,42 @@ class ReTraceHandler(SimpleHTTPRequestHandler):
                 client.register_mock_response("Execute your reasoning step", "For y^2 = -3x: x^2 - 3x - 4 = 0 -> x = 4, -1. With x = 4, y^2 = -12 (invalid). Extraneous branch detected. <restart> Decision: Rollback to valid points and add left vertices (-1, +-sqrt(3)). Area = 2 * 2*sqrt(3) = 4*sqrt(3). \\boxed{4\\sqrt{3}}")
                 client.register_mock_response("What is the next directive", "The area of the rectangle is 4*sqrt(3). [FINISH]")
 
+        elif "natalia" in prob_lower or "clips" in prob_lower:
+            client.register_mock_response(
+                "What is the next directive",
+                "Step 1: Compute how many clips Natalia sold in May (half of April's 48)."
+            )
+            client.register_mock_response(
+                "Execute your reasoning step",
+                "In April she sold 48 clips. Half of 48 is 48 / 2 = 24 clips in May."
+            )
+            client.register_mock_response(
+                "What is the next directive",
+                "Step 2: Sum April and May sales and finalize. [FINISH]"
+            )
+            client.register_mock_response(
+                "Execute your reasoning step",
+                "Total clips = 48 + 24 = 72. \\boxed{72}"
+            )
+
+        elif "3^{2023}" in prob_lower or "remainder" in prob_lower:
+            client.register_mock_response(
+                "What is the next directive",
+                "Step 1: Find the cycle length of powers of 3 modulo 5."
+            )
+            client.register_mock_response(
+                "Execute your reasoning step",
+                "3^1 = 3 (mod 5), 3^2 = 4 (mod 5), 3^3 = 2 (mod 5), 3^4 = 1 (mod 5). Cycle length is 4."
+            )
+            client.register_mock_response(
+                "What is the next directive",
+                "Step 2: Reduce 2023 modulo 4 and evaluate the remainder. [FINISH]"
+            )
+            client.register_mock_response(
+                "Execute your reasoning step",
+                "2023 = 4 * 505 + 3, so 3^{2023} ≡ 3^3 ≡ 27 ≡ 2 (mod 5). \\boxed{2}"
+            )
+
     def _load_results(self) -> Dict[str, Any]:
         """Loads saved benchmark comparisons and ablations."""
         bench_path = os.path.join(BASE_DIR, "results", "benchmark_comparison.json")
@@ -207,9 +243,29 @@ class ReTraceHandler(SimpleHTTPRequestHandler):
             with open(ablation_path, "r", encoding="utf-8") as f:
                 ablation_data = json.load(f)
 
+        p9_bench_path = os.path.join(BASE_DIR, "results", "phase9", "baseline_comparison_gsm8k.json")
+        p9_abl_path = os.path.join(BASE_DIR, "results", "phase9", "ablations", "ablation_summary_gsm8k.json")
+        p8_val_path = os.path.join(BASE_DIR, "checkpoints", "controller", "validation_metrics.json")
+
+        p9_benchmarks = {}
+        p9_ablations = {}
+        p8_metrics = {}
+        if os.path.exists(p9_bench_path):
+            with open(p9_bench_path, "r", encoding="utf-8") as f:
+                p9_benchmarks = json.load(f)
+        if os.path.exists(p9_abl_path):
+            with open(p9_abl_path, "r", encoding="utf-8") as f:
+                p9_ablations = json.load(f)
+        if os.path.exists(p8_val_path):
+            with open(p8_val_path, "r", encoding="utf-8") as f:
+                p8_metrics = json.load(f)
+
         return {
             "benchmarks": benchmark_data,
             "ablations": ablation_data,
+            "phase9_benchmarks": p9_benchmarks,
+            "phase9_ablations": p9_ablations,
+            "phase8_controller_metrics": p8_metrics,
             "official_3b_targets": {
                 "MATH500": {"GRPO": 65.6, "VRP_CoT": 65.2, "ReMA": 62.6, "Dr_MAMR": 66.2},
                 "GSM8K": {"GRPO": 85.3, "VRP_CoT": 72.0, "ReMA": 83.2, "Dr_MAMR": 85.4},
