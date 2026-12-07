@@ -64,9 +64,9 @@ class ReasoningAgent:
             boxed_match = re.search(r"\\boxed\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}", response)
             extracted_answer = boxed_match.group(1).strip() if boxed_match else None
 
-        # Extract equations or key formulas
-        equations = re.findall(r"([^=\n]+=[^=\n]+)", response)
-        cleaned_eqs = [eq.strip() for eq in equations if len(eq.strip()) > 3][:5]
+        # Extract clean equations using shared CheckpointBuilder helper
+        from retrace_mamr.memory.builder import CheckpointBuilder
+        cleaned_eqs = CheckpointBuilder.extract_equations_from_text(response, max_equations=8)
 
         # Token count from client metadata or approximation
         client_meta = getattr(self.client, "last_metadata", {})

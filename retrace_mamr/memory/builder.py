@@ -40,22 +40,81 @@ class CheckpointBuilder:
                 self._embedder = None
         return self._embedder
 
-    def extract_equations(self, text: str) -> List[str]:
-        """Deterministically extracts mathematical equations from reasoning text."""
+    @staticmethod
+    def extract_equations_from_text(text: str, max_equations: int = 5) -> List[str]:
+        """Deterministically extracts clean binary mathematical equations from reasoning text.
+
+        Handles GSM8K `<<expr=val>>` annotations, strips prose prefixes (`Step 1: ...`),
+        preserves LaTeX commands (`\\frac`, `\\text`), and splits chained equalities
+        so arithmetic pairs remain verifiable.
+        """
         if not text:
             return []
-        # Match expressions containing '=' with digits/variables on both sides
-        raw_matches = re.findall(r"([^\n;:.!?=]+=[^\n;:.!?=]+)", text)
+
         cleaned: List[str] = []
         seen = set()
-        for eq in raw_matches:
-            eq_clean = re.sub(r"\s+", " ", eq).strip(" .,$\\[]()")
+        label_exprs: Dict[str, str] = {}
+
+        def _strip_edge_delims(s: str) -> str:
+            s = re.sub(r"\s+", " ", s).strip(" .,$")
+            # Strip unmatched LaTeX math delimiters \( \) \[ \] without eating \frac / \text
+            for delim in (r"\(", r"\)", r"\[", r"\]"):
+                if s.startswith(delim):
+                    s = s[len(delim):].strip()
+                if s.endswith(delim):
+                    s = s[:-len(delim)].strip()
+            return s.strip(" .,$")
+
+        def _add_candidate(raw_eq: str) -> None:
+            eq_clean = _strip_edge_delims(raw_eq)
             if len(eq_clean) >= 3 and any(ch.isdigit() for ch in eq_clean) and eq_clean not in seen:
                 seen.add(eq_clean)
                 cleaned.append(eq_clean)
-                if len(cleaned) >= self.max_equations:
-                    break
-        return cleaned
+
+        # 1. Prefer explicit GSM8K inline calculation tags <<expr=val>> when present
+        for inner in re.findall(r"<<([^<>]+=[^<>]+)>>", text):
+            _add_candidate(inner)
+        if cleaned:
+            return cleaned[-max_equations:]
+
+        # 2. Split on newlines or sentence terminators (preserving decimal points like 3.5)
+        clauses = re.split(r"[\n;!?]+|\.(?=\s|$)", text)
+        for clause in clauses:
+            # Strip prose labels before ':' (e.g. "- Total cost: 500 + 800 = 1300")
+            if ":" in clause:
+                clause = clause.split(":")[-1]
+            # If clause contains inline math \( ... \), prefer the math span
+            math_spans = re.findall(r"\\\((.*?)\\\)", clause)
+            sub_clauses = math_spans if math_spans else [clause]
+            for sub in sub_clauses:
+                for eq in re.findall(r"([^=]+(?:=[^=]+)+)", sub):
+                    parts = [_strip_edge_delims(p) for p in eq.split("=")]
+                    if len(parts) == 2:
+                        lhs, rhs = parts
+                        if any(ch.isdigit() for ch in lhs) and any(ch.isdigit() for ch in rhs):
+                            _add_candidate(f"{lhs} = {rhs}")
+                        elif not any(ch.isdigit() for ch in lhs) and any(ch.isdigit() for ch in rhs):
+                            # Track repeated label assignments like "\text{Books} = 300/15" then "\text{Books} = 20"
+                            label_key = re.sub(r"\s+", " ", lhs).lower()
+                            if label_key in label_exprs and label_exprs[label_key] != rhs:
+                                _add_candidate(f"{label_exprs[label_key]} = {rhs}")
+                            else:
+                                label_exprs[label_key] = rhs
+                        elif any(ch.isdigit() for ch in lhs) or any(ch.isdigit() for ch in rhs):
+                            if re.fullmatch(r"[\-\+\*\^/\(\)\w\s\\\{\}]+", lhs) and re.fullmatch(r"[\-\+\*\^/\(\)\w\s\\\{\}\.]+", rhs):
+                                _add_candidate(f"{lhs} = {rhs}")
+                    elif len(parts) > 2:
+                        # Split chained equalities into adjacent pairs, preferring numeric pairs
+                        for i in range(len(parts) - 1):
+                            lhs, rhs = parts[i], parts[i + 1]
+                            if any(ch.isdigit() for ch in lhs) and any(ch.isdigit() for ch in rhs):
+                                _add_candidate(f"{lhs} = {rhs}")
+
+        return cleaned[-max_equations:] if max_equations > 0 else cleaned
+
+    def extract_equations(self, text: str) -> List[str]:
+        """Deterministically extracts mathematical equations from reasoning text."""
+        return self.extract_equations_from_text(text, max_equations=self.max_equations)
 
     def extract_key_facts(self, text: str) -> List[str]:
         """Deterministically extracts concise factual statements or intermediate conclusions."""
@@ -107,7 +166,9 @@ class CheckpointBuilder:
         if embedder is None:
             return None
         try:
-            sim = embedder.cosine_similarity(meta_output, reasoner_output)
+            vec_meta = embedder.embed_text(meta_output)
+            vec_reasoner = embedder.embed_text(reasoner_output)
+            sim = embedder.cosine_similarity(vec_meta, vec_reasoner)
             # Cosine similarity in [-1, 1] -> disagreement in [0, 1]
             disagreement = max(0.0, min(1.0, 1.0 - max(0.0, sim)))
             return round(float(disagreement), 4)
@@ -136,7 +197,7 @@ class CheckpointBuilder:
         checkpoint_id = f"p{pid_str}_t{turn_id}_{agent_role}"
 
         extracted_ans = answer_belief if answer_belief is not None else AnswerEvaluator.extract_answer(reasoner_output)
-        eq_list = list(equations[: self.max_equations]) if equations else self.extract_equations(reasoner_output)
+        eq_list = list(equations[-self.max_equations:]) if equations else self.extract_equations(reasoner_output)
         facts = self.extract_key_facts(reasoner_output)
         summary = self.build_summary(reasoner_output, meta_output)
         disagreement = self.compute_disagreement(meta_output, reasoner_output)

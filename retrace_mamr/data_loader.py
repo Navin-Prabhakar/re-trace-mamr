@@ -126,16 +126,21 @@ class DatasetLoader:
         question = str(question).strip()
 
         # Resolve reference_answer and final_answer
-        ref_raw = record.get("reference_answer") or record.get("answer") or record.get("solution") or ""
-        ref_raw = str(ref_raw).strip()
-
-        # Extract or resolve final_answer
-        if "final_answer" in record and record["final_answer"]:
-            final_ans = str(record["final_answer"]).strip()
-        elif "####" in ref_raw:
-            final_ans = GSM8KAnswerExtractor.extract_final_answer(ref_raw)
+        if record.get("solution") and record.get("answer") and not record.get("reference_answer"):
+            # MATH-500 format: 'solution' is full derivation, 'answer' is short target
+            ref_raw = str(record["solution"]).strip()
+            final_ans = str(record["answer"]).strip()
         else:
-            final_ans = ref_raw
+            ref_raw = record.get("reference_answer") or record.get("answer") or record.get("solution") or ""
+            ref_raw = str(ref_raw).strip()
+
+            # Extract or resolve final_answer
+            if "final_answer" in record and record["final_answer"]:
+                final_ans = str(record["final_answer"]).strip()
+            elif "####" in ref_raw:
+                final_ans = GSM8KAnswerExtractor.extract_final_answer(ref_raw)
+            else:
+                final_ans = ref_raw
 
         if not final_ans:
             logger.warning(f"Record {record_id} has empty final answer, skipping.")
@@ -196,7 +201,7 @@ class DatasetLoader:
     def load_hf_dataset(
         cls,
         dataset_name: str = "openai/gsm8k",
-        config: str = "main",
+        config: Optional[str] = "main",
         split: str = "test",
         limit: Optional[int] = None,
         seed: Optional[int] = None,
@@ -206,7 +211,7 @@ class DatasetLoader:
         
         Args:
             dataset_name: Hugging Face dataset identifier.
-            config: Dataset configuration name (e.g. 'main').
+            config: Dataset configuration name (e.g. 'main'), or None when dataset has no config.
             split: Split to load ('train' or 'test').
             limit: Optional limit on the number of samples.
             seed: Reproducible sampling seed.
@@ -225,7 +230,10 @@ class DatasetLoader:
         try:
             from datasets import load_dataset
             logger.info(f"Loading Hugging Face dataset '{dataset_name}' ({config}), split='{split}'...")
-            hf_data = load_dataset(dataset_name, config, split=split)
+            if config:
+                hf_data = load_dataset(dataset_name, config, split=split)
+            else:
+                hf_data = load_dataset(dataset_name, split=split)
             
             raw_records: List[DatasetRecord] = []
             for idx, item in enumerate(hf_data, start=1):
@@ -266,3 +274,57 @@ class DatasetLoader:
             selected = records
 
         return [rec.to_dict() for rec in selected]
+
+    @classmethod
+    def load_benchmark(
+        cls,
+        dataset_name: str,
+        split: str = "test",
+        limit: Optional[int] = None,
+        seed: Optional[int] = None,
+        base_dir: Optional[str] = None,
+    ) -> List[Dict[str, Any]]:
+        """Uniformly loads sample, gsm8k, math500, local JSONL paths, or arbitrary HF datasets."""
+        root = base_dir or "."
+        key = str(dataset_name).strip()
+        low = key.lower()
+
+        if low == "sample":
+            return cls.load_jsonl(os.path.join(root, "data", "sample.jsonl"), limit=limit, seed=seed)
+        if low in ("gsm8k", "openai/gsm8k"):
+            cached_full = os.path.join(root, "data", f"gsm8k_{split}.jsonl")
+            fallback = cached_full if os.path.exists(cached_full) else os.path.join(root, "data", "gsm8k_sample.jsonl")
+            if os.path.exists(cached_full):
+                return cls.load_jsonl(cached_full, limit=limit, seed=seed)
+            return cls.load_hf_dataset(
+                dataset_name="openai/gsm8k",
+                config="main",
+                split=split,
+                limit=limit,
+                seed=seed,
+                fallback_path=fallback,
+            )
+        if low in ("math500", "math-500", "huggingfaceh4/math-500"):
+            cached_full = os.path.join(root, "data", f"math500_{split}.jsonl")
+            fallback = cached_full if os.path.exists(cached_full) else os.path.join(root, "data", "math500_sample.jsonl")
+            if os.path.exists(cached_full):
+                return cls.load_jsonl(cached_full, limit=limit, seed=seed)
+            return cls.load_hf_dataset(
+                dataset_name="HuggingFaceH4/MATH-500",
+                config=None,
+                split=split,
+                limit=limit,
+                seed=seed,
+                fallback_path=fallback,
+            )
+        if low.endswith(".jsonl") or os.path.exists(key):
+            return cls.load_jsonl(key, limit=limit, seed=seed)
+
+        return cls.load_hf_dataset(
+            dataset_name=key,
+            config=None,
+            split=split,
+            limit=limit,
+            seed=seed,
+            fallback_path=None,
+        )

@@ -44,15 +44,21 @@ if [ -d "$LOCAL_MODEL_DIR" ]; then
     EXTRA_ARGS="--local_files_only"
 fi
 
+DATASET="${DATASET:-gsm8k}"
+NUM_QUESTIONS="${NUM_QUESTIONS:-25}"
+OUTPUT_DIR="${OUTPUT_DIR:-results/phase9}"
+OVERWRITE_FLAG="${OVERWRITE_FLAG:---overwrite}"
+
 python phase9.py \
     --mode eval \
     --backend huggingface \
     --device cuda \
     --model_name "$MODEL_ARG" \
     --cache_dir "$HF_HOME" \
-    --dataset gsm8k \
-    --num_questions 25 \
-    --output_dir results/phase9 \
+    --dataset "$DATASET" \
+    --num_questions "$NUM_QUESTIONS" \
+    --output_dir "$OUTPUT_DIR" \
+    $OVERWRITE_FLAG \
     $EXTRA_ARGS
 
 echo "======================================================================"

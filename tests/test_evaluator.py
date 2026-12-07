@@ -70,6 +70,12 @@ class TestAnswerEvaluator(unittest.TestCase):
         pred_text = "Step by step solution... Final Answer: 180"
         ref_text = "15 * 12 = 180\n#### 180"
         self.assertTrue(AnswerEvaluator.is_correct(pred_text, ref_text))
+        # LaTeX unit wrappers and spacing (e.g., GSM8K Qwen outputs)
+        self.assertTrue(AnswerEvaluator.is_correct(r"\boxed{5 \, \text{hours}}", "5"))
+        self.assertTrue(AnswerEvaluator.is_correct(r"5 \text{ hours}", "5"))
+        self.assertTrue(AnswerEvaluator.is_correct(r"\boxed{72\text{ clips}}", "72"))
+        self.assertEqual(AnswerEvaluator.normalize_answer(r"\text{yes}"), "yes")
+        self.assertEqual(AnswerEvaluator.normalize_answer(r"4\sqrt{3}"), "4sqrt(3)")
         # Incorrect answers
         self.assertFalse(AnswerEvaluator.is_correct("181", "180"))
         self.assertFalse(AnswerEvaluator.is_correct("7", "-7"))

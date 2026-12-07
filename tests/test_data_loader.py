@@ -102,6 +102,25 @@ class TestDataLoader(unittest.TestCase):
         self.assertEqual(records[0]["final_answer"], "12")
         self.assertEqual(records[1]["final_answer"], "24")
 
+    @patch("retrace_mamr.data_loader.is_internet_available", return_value=True)
+    @patch("datasets.load_dataset")
+    def test_load_benchmark_math500(self, mock_load_dataset, mock_online):
+        """Tests load_benchmark('math500') uses HuggingFaceH4/MATH-500 without config and preserves solution/answer."""
+        mock_load_dataset.return_value = [
+            {"problem": "Solve x^2=4 for x>0", "solution": "Taking positive root gives x=2.", "answer": "2"}
+        ]
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            records = DatasetLoader.load_benchmark("math500", split="test", limit=1, seed=42, base_dir=tmp_dir)
+        mock_load_dataset.assert_called_once_with("HuggingFaceH4/MATH-500", split="test")
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["final_answer"], "2")
+        self.assertEqual(records[0]["reference_answer"], "Taking positive root gives x=2.")
+
+    def test_load_benchmark_local_jsonl(self):
+        """Tests load_benchmark accepts a local .jsonl path."""
+        records = DatasetLoader.load_benchmark("data/math500_sample.jsonl", limit=2)
+        self.assertEqual(len(records), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

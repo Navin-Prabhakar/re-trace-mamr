@@ -4,12 +4,12 @@
 #SBATCH --ntasks-per-node=4
 #SBATCH --gres=gpu:1
 #SBATCH --partition=gpu
-#SBATCH --time=01:30:00
+#SBATCH --time=04:00:00
 #SBATCH --output=logs/slurm/%x_%j.out
 #SBATCH --error=logs/slurm/%x_%j.err
 
 # ==============================================================================
-# PARAM Rudra (IIT Patna) — Phase 6: 25-Question GSM8K Trajectory Collection
+# PARAM Rudra (IIT Patna) — Phase 6: Trajectory Collection
 # ==============================================================================
 
 cd "${SLURM_SUBMIT_DIR:-.}"
@@ -42,6 +42,9 @@ if [ -d "$LOCAL_MODEL_DIR" ]; then
     EXTRA_ARGS="--local_files_only"
 fi
 
+DATASET="${DATASET:-gsm8k}"
+NUM_QUESTIONS="${NUM_QUESTIONS:-100}"
+
 python phase6.py \
     --mode eval \
     --baseline_mode heuristic \
@@ -49,8 +52,8 @@ python phase6.py \
     --device cuda \
     --model_name "$MODEL_ARG" \
     --cache_dir "$HF_HOME" \
-    --dataset gsm8k \
-    --num_questions 25 \
+    --dataset "$DATASET" \
+    --num_questions "$NUM_QUESTIONS" \
     --k 3 \
     --max_turns 4 \
     --seed 42 \

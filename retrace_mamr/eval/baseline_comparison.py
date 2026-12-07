@@ -66,6 +66,7 @@ class BaselineComparisonRunner:
         seeds: List[int],
         output_dir: str | Path,
         learned_controller_dir: Optional[str | Path] = None,
+        overwrite: bool = False,
     ) -> Dict[str, Any]:
         out_root = Path(output_dir)
         raw_dir = out_root / "raw" / dataset_name
@@ -109,7 +110,7 @@ class BaselineComparisonRunner:
 
             for seed in seeds:
                 raw_file = raw_dir / f"{method}_seed{seed}.json"
-                if raw_file.exists():
+                if raw_file.exists() and not overwrite:
                     payload = json.loads(raw_file.read_text(encoding="utf-8"))
                     results = payload["results"]
                 else:

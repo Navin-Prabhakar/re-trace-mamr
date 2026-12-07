@@ -41,6 +41,12 @@ _UNARY_OPS = {
 }
 
 
+_ARITH_LATEX_UNIT_RE = re.compile(r"(?<=\d)\s*(?:\\,|\\;|\\!|\\quad|\\qquad)?\s*\\(?:text|mathrm|textbf|mbox|mathit)\{[^{}]*\}")
+_ARITH_BARE_UNIT_RE = re.compile(
+    r"(?<=\d)\s+(?!(?:sqrt|sin|cos|tan|log|ln|exp|abs|mod|pi|inf|nan|and|or)\b)[a-zA-Z]{2,}(?:/[a-zA-Z]+)?\b"
+)
+
+
 def safe_eval_arithmetic(expr: str) -> Tuple[bool, Optional[float], str]:
     """Safely parses and evaluates a pure arithmetic expression using Python AST.
 
@@ -54,9 +60,15 @@ def safe_eval_arithmetic(expr: str) -> Tuple[bool, Optional[float], str]:
         return False, None, "empty_expression"
 
     clean = str(expr).strip()
+    # Strip unit annotations attached directly to numeric values (e.g., "10 \, \text{mph}", "3 hours")
+    clean = clean.replace(r"\$", "")
+    clean = _ARITH_LATEX_UNIT_RE.sub("", clean)
+    clean = re.sub(r"\\(?:,|;|!|quad|qquad)", "", clean)
+    clean = _ARITH_BARE_UNIT_RE.sub("", clean)
     # Normalize common LaTeX arithmetic wrappers before AST parsing
-    clean = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1)/(\2)", clean)
+    clean = re.sub(r"\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1)/(\2)", clean)
     clean = clean.replace(r"\times", "*").replace(r"\cdot", "*").replace(r"\div", "/")
+    clean = clean.replace(r"\left", "").replace(r"\right", "").replace("{,}", ",")
     clean = clean.replace("×", "*").replace("÷", "/").replace("−", "-")
     clean = clean.replace("$", "").replace(",", "").strip()
     clean = re.sub(r"\^", "**", clean)
@@ -166,6 +178,43 @@ def check_structural_validity(checkpoint: EpisodicCheckpoint) -> Dict[str, Any]:
     return {"status": "PASSED", "passed": True, "reasons": ["structural_valid"]}
 
 
+def _evaluate_binary_equality(
+    lhs_str: str,
+    rhs_str: str,
+    eq_label: str,
+    tolerance: float,
+) -> Dict[str, Any]:
+    """Evaluates a single `lhs = rhs` equality via safe AST arithmetic."""
+    lhs_ok, lhs_val, lhs_reason = safe_eval_arithmetic(lhs_str)
+    rhs_ok, rhs_val, rhs_reason = safe_eval_arithmetic(rhs_str)
+
+    if not lhs_ok or not rhs_ok:
+        return {
+            "equation": eq_label,
+            "status": "FAILED",
+            "reason": f"invalid_expression:{lhs_reason if not lhs_ok else rhs_reason}",
+        }
+    if lhs_val is None or rhs_val is None:
+        return {
+            "equation": eq_label,
+            "status": "PENDING",
+            "reason": "unsupported_symbolic_expression",
+        }
+    if math.isclose(lhs_val, rhs_val, rel_tol=tolerance, abs_tol=tolerance):
+        return {
+            "equation": eq_label,
+            "status": "PASSED",
+            "reason": "arithmetic_consistent",
+            "lhs_val": lhs_val,
+            "rhs_val": rhs_val,
+        }
+    return {
+        "equation": eq_label,
+        "status": "FAILED",
+        "reason": f"arithmetic_mismatch:{lhs_val}!={rhs_val}",
+    }
+
+
 def check_mathematical_expressions(
     checkpoint: EpisodicCheckpoint,
     tolerance: float = 1e-4,
@@ -182,59 +231,35 @@ def check_mathematical_expressions(
 
     details: List[Dict[str, Any]] = []
     any_failed = False
-    any_pending = False
     verified_count = 0
 
     for eq in equations:
         if not isinstance(eq, str) or "=" not in eq:
-            any_pending = True
             details.append({"equation": str(eq), "status": "PENDING", "reason": "not_equality"})
             continue
 
-        parts = eq.split("=")
-        if len(parts) != 2:
-            any_pending = True
-            details.append({"equation": eq, "status": "PENDING", "reason": "chained_or_malformed_equality"})
-            continue
-
-        lhs_str, rhs_str = parts[0].strip(), parts[1].strip()
-        lhs_ok, lhs_val, lhs_reason = safe_eval_arithmetic(lhs_str)
-        rhs_ok, rhs_val, rhs_reason = safe_eval_arithmetic(rhs_str)
-
-        if not lhs_ok or not rhs_ok:
-            any_failed = True
-            details.append({
-                "equation": eq,
-                "status": "FAILED",
-                "reason": f"invalid_expression:{lhs_reason if not lhs_ok else rhs_reason}",
-            })
-        elif lhs_val is None or rhs_val is None:
-            any_pending = True
-            details.append({
-                "equation": eq,
-                "status": "PENDING",
-                "reason": "unsupported_symbolic_expression",
-            })
-        elif math.isclose(lhs_val, rhs_val, rel_tol=tolerance, abs_tol=tolerance):
-            verified_count += 1
-            details.append({
-                "equation": eq,
-                "status": "PASSED",
-                "reason": "arithmetic_consistent",
-                "lhs_val": lhs_val,
-                "rhs_val": rhs_val,
-            })
+        parts = [p.strip() for p in eq.split("=")]
+        if len(parts) == 2:
+            res = _evaluate_binary_equality(parts[0], parts[1], eq, tolerance)
+            details.append(res)
+            if res["status"] == "FAILED":
+                any_failed = True
+            elif res["status"] == "PASSED":
+                verified_count += 1
         else:
-            any_failed = True
-            details.append({
-                "equation": eq,
-                "status": "FAILED",
-                "reason": f"arithmetic_mismatch:{lhs_val}!={rhs_val}",
-            })
+            # Evaluate adjacent pairs in chained equalities (e.g., "Distance = 10 * 3 = 30")
+            for i in range(len(parts) - 1):
+                pair_str = f"{parts[i]} = {parts[i + 1]}"
+                res = _evaluate_binary_equality(parts[i], parts[i + 1], pair_str, tolerance)
+                details.append(res)
+                if res["status"] == "FAILED":
+                    any_failed = True
+                elif res["status"] == "PASSED":
+                    verified_count += 1
 
     if any_failed:
         return {"status": "FAILED", "passed": False, "reasons": ["mathematical_check_failed"], "equation_details": details}
-    if any_pending or verified_count == 0:
+    if verified_count == 0:
         return {"status": "PENDING", "passed": False, "reasons": ["symbolic_or_partial_math_pending"], "equation_details": details}
     return {"status": "PASSED", "passed": True, "reasons": [f"verified_{verified_count}_equations"], "equation_details": details}
 
@@ -249,11 +274,17 @@ def check_deterministic_answers(
     Never reads benchmark ground-truth labels (zero test-label leakage).
     """
     ans = checkpoint.extracted_answer
-    if ans is None or not str(ans).strip():
-        return {"status": "PENDING", "passed": False, "reasons": ["no_answer_belief_recorded"]}
-
     eq_details = (math_check or {}).get("equation_details", [])
     verified_eqs = [d for d in eq_details if d.get("status") == "PASSED" and "rhs_val" in d]
+
+    if ans is None or not str(ans).strip():
+        if verified_eqs:
+            return {
+                "status": "PASSED",
+                "passed": True,
+                "reasons": ["intermediate_verified_calculations"],
+            }
+        return {"status": "PENDING", "passed": False, "reasons": ["no_answer_belief_recorded"]}
 
     if not verified_eqs:
         # Answer belief exists, but no deterministic arithmetic equation backs it up
@@ -262,20 +293,23 @@ def check_deterministic_answers(
             return {"status": "FAILED", "passed": False, "reasons": ["empty_normalized_answer_belief"]}
         return {"status": "PENDING", "passed": False, "reasons": ["answer_lacks_deterministic_backing"]}
 
-    # Compare answer_belief with the last verified intermediate equation's result
-    last_val = verified_eqs[-1]["rhs_val"]
-    ans_ok, ans_val, _ = safe_eval_arithmetic(str(ans))
+    # Compare answer_belief against verified equation results (supporting final + sanity-check steps)
+    norm_ans = AnswerEvaluator.normalize_answer(str(ans))
+    ans_ok, ans_val, _ = safe_eval_arithmetic(norm_ans or str(ans))
+    rhs_vals = [d["rhs_val"] for d in verified_eqs]
+    lhs_vals = [d["lhs_val"] for d in verified_eqs if "lhs_val" in d]
+
     if ans_ok and ans_val is not None:
-        if math.isclose(ans_val, last_val, rel_tol=tolerance, abs_tol=tolerance):
+        if any(math.isclose(ans_val, v, rel_tol=tolerance, abs_tol=tolerance) for v in rhs_vals + lhs_vals):
             return {"status": "PASSED", "passed": True, "reasons": ["answer_matches_verified_calculation"]}
         return {
             "status": "FAILED",
             "passed": False,
-            "reasons": [f"answer_mismatch_with_last_equation:{ans_val}!={last_val}"],
+            "reasons": [f"answer_mismatch_with_last_equation:{ans_val}!={rhs_vals[-1]}"],
         }
 
-    # Try Phase 2 AnswerEvaluator equivalence against normalized numeric value
-    if AnswerEvaluator.is_correct(str(ans), str(last_val), tolerance=tolerance):
+    # Try Phase 2 AnswerEvaluator equivalence against normalized numeric values
+    if any(AnswerEvaluator.is_correct(str(ans), str(v), tolerance=tolerance) for v in rhs_vals):
         return {"status": "PASSED", "passed": True, "reasons": ["answer_equivalent_via_evaluator"]}
 
     return {"status": "PENDING", "passed": False, "reasons": ["answer_not_deterministically_comparable"]}

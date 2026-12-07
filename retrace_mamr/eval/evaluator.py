@@ -114,6 +114,13 @@ class AnswerEvaluator:
         c = c.replace("−", "-")
         return c.strip()
 
+    _LATEX_TEXT_CMD_RE = re.compile(r"\\(?:text|mathrm|textbf|mbox|mathit|operatorname)\{([^{}]*)\}")
+    _LATEX_SPACING_RE = re.compile(r"\\(?:,|;|!|quad|qquad|\s)")
+    _TRAILING_UNIT_RE = re.compile(
+        r"^([-+]?(?:\d+(?:\.\d+)?|\(\d+(?:\.\d+)?\)/\(\d+(?:\.\d+)?\)|\d+/\d+))([a-zA-Z]{2,})$"
+    )
+    _NON_UNIT_SUFFIXES = frozenset({"pi", "inf", "nan", "sqrt", "sin", "cos", "tan", "log", "ln", "exp"})
+
     @classmethod
     def normalize_answer(cls, ans: Optional[str]) -> str:
         r"""Normalizes an answer string for standardized comparison.
@@ -123,7 +130,7 @@ class AnswerEvaluator:
         - Trailing zeros in decimals (180.00 -> 180)
         - Negative signs
         - Whitespace removal
-        - Basic LaTeX expressions (\frac, \sqrt)
+        - Basic LaTeX expressions (\frac, \sqrt, \text, spacing) and trailing units
         """
         if ans is None:
             return ""
@@ -132,6 +139,15 @@ class AnswerEvaluator:
         if not s:
             return ""
 
+        # Unwrap LaTeX text/font wrappers cleanly (remove both command and closing brace)
+        for _ in range(2):
+            s = cls._LATEX_TEXT_CMD_RE.sub(r"\1", s)
+
+        # Remove LaTeX spacing commands and sizing directives
+        s = cls._LATEX_SPACING_RE.sub("", s)
+        s = s.replace(r"\left", "").replace(r"\right", "").replace(r"\%", "%")
+        s = s.replace("{,}", ",")
+
         # Remove inner whitespace
         s = re.sub(r"\s+", "", s)
 
@@ -139,11 +155,14 @@ class AnswerEvaluator:
         s = re.sub(r"(?<=\d),(?=\d{3}(?:\D|$))", "", s)
 
         # Normalize LaTeX math constructs
-        s = s.replace(r"\text{", "").replace(r"\mathrm{", "")
-        s = s.replace(r"\left", "").replace(r"\right", "")
         s = s.replace(r"\times", "*").replace(r"\cdot", "*")
-        s = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1)/(\2)", s)
+        s = re.sub(r"\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1)/(\2)", s)
         s = re.sub(r"\\sqrt\{([^{}]+)\}", r"sqrt(\1)", s)
+
+        # Strip trailing unit words attached to numeric answers (e.g., "5hours" -> "5")
+        unit_match = cls._TRAILING_UNIT_RE.fullmatch(s)
+        if unit_match and unit_match.group(2).lower() not in cls._NON_UNIT_SUFFIXES:
+            s = unit_match.group(1)
 
         # Simplify numerical floats like 180.0 to integer 180
         try:

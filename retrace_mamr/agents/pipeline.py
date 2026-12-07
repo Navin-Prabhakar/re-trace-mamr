@@ -18,10 +18,11 @@ from retrace_mamr.agents.meta_thinker import MetaThinkingAgent
 from retrace_mamr.agents.reasoner import ReasoningAgent
 from retrace_mamr.eval.evaluator import AnswerEvaluator
 from retrace_mamr.eval.metrics import compute_evaluation_metrics
+from retrace_mamr.causal.influence import CausalInfluenceEngine
 from retrace_mamr.memory.builder import CheckpointBuilder
 from retrace_mamr.memory.buffer import CheckpointBuffer
 from retrace_mamr.memory.storage import CheckpointStore
-from retrace_mamr.memory.verifier import CheckpointVerifier
+from retrace_mamr.memory.verifier import CheckpointVerifier, collect_supporting_signals
 from retrace_mamr.recovery.heuristic import HeuristicRecoveryController
 from retrace_mamr.recovery.policy import RecoveryPolicyExecutor
 from retrace_mamr.recovery.rewards import RecoveryRewardCalculator
@@ -44,7 +45,7 @@ class TwoAgentPipeline:
         local_files_only: bool = False,
         enable_memory: bool = False,
         memory_k: int = 3,
-        memory_storage_dir: str = "results/phase4/checkpoints",
+        memory_storage_dir: Optional[str] = None,
         summary_max_chars: int = 280,
         max_facts: int = 5,
         max_equations: int = 5,
@@ -62,10 +63,13 @@ class TwoAgentPipeline:
         )
         self.meta_thinker = MetaThinkingAgent(self.client)
         self.reasoner = ReasoningAgent(self.client)
+        self.causal_engine = CausalInfluenceEngine()
 
         # Phase 4 observational checkpoint memory (disabled by default for Phase 3 compatibility)
         self.enable_memory = enable_memory
         self.memory_k = memory_k
+        self._explicit_storage_dir = memory_storage_dir is not None
+        resolved_storage_dir = memory_storage_dir or "results/phase4/checkpoints"
         self.problem_buffers: Dict[str, CheckpointBuffer] = {}
         self.checkpoint_builder: Optional[CheckpointBuilder] = None
         self.checkpoint_store: Optional[CheckpointStore] = None
@@ -81,7 +85,7 @@ class TwoAgentPipeline:
                 max_facts=max_facts,
                 max_equations=max_equations,
             )
-            self.checkpoint_store = CheckpointStore(storage_dir=memory_storage_dir)
+            self.checkpoint_store = CheckpointStore(storage_dir=resolved_storage_dir)
 
     def get_problem_buffer(self, problem_id: Any) -> CheckpointBuffer:
         """Returns the isolated CheckpointBuffer for a given problem_id."""
@@ -260,7 +264,11 @@ class TwoAgentPipeline:
         builder = self.checkpoint_builder or CheckpointBuilder(
             summary_max_chars=280, max_facts=5, max_equations=5
         )
-        store = self.checkpoint_store or CheckpointStore(storage_dir=os.path.join(log_dir, "checkpoints"))
+        store = (
+            self.checkpoint_store
+            if (self.checkpoint_store is not None and self._explicit_storage_dir)
+            else CheckpointStore(storage_dir=os.path.join(log_dir, "checkpoints"))
+        )
         verifier = self.checkpoint_verifier or CheckpointVerifier()
         buffer = CheckpointBuffer(max_size=k_window, problem_id=pid)
 
@@ -287,6 +295,7 @@ class TwoAgentPipeline:
         recovery_action_count = 0
         turn_history: List[Dict[str, Any]] = []
         recovery_events: List[Dict[str, Any]] = []
+        rollout_steps: List[Dict[str, Any]] = []
         final_extracted_answer: Optional[str] = None
         last_reasoner_output = ""
         last_meta_output = ""
@@ -345,6 +354,32 @@ class TwoAgentPipeline:
                 cp.verification_passed = True
             else:
                 v_res = verifier.verify_and_attach(cp)
+
+            # Attach deterministic confidence & Shapley-inspired causal influence signals
+            if cp.confidence is None:
+                raw_meta_conf = (reasoner_res.get("metadata") or {}).get("confidence")
+                if raw_meta_conf is not None:
+                    cp.confidence = float(raw_meta_conf)
+                    cp.metadata["confidence_source"] = "model_metadata"
+                else:
+                    cp.confidence = float(v_res.verification_confidence or 0.0)
+                    cp.metadata["confidence_source"] = "verifier_check_ratio"
+
+            if cp.causal_influence is None:
+                status_score = 1.0 if v_res.verification_status == "PASSED" else (-1.0 if v_res.verification_status == "FAILED" else 0.0)
+                disagree_val = cp.disagreement_score if cp.disagreement_score is not None else 0.0
+                step_delta = status_score * max(0.1, 1.0 - 0.5 * disagree_val)
+                rollout_steps.append({"text": last_reasoner_output, "delta_ell": step_delta, "role": "reasoner"})
+                ci_val = self.causal_engine.compute_step_causal_influence(last_reasoner_output, rollout_steps)
+                cp.causal_influence = round(float(ci_val), 4)
+                cp.metadata["causal_influence_source"] = "shapley_embedding_group"
+
+            # Refresh supporting_signals snapshot on verification result
+            sig_snapshot = collect_supporting_signals(cp)
+            v_res.verification_checks["supporting_signals"] = sig_snapshot
+            v_res.missing_signals = list(sig_snapshot.get("missing_signals", []))
+            cp.verification_result = v_res.to_dict()
+
             store.save_verification_audit(v_res)
             store.save_raw_turn_log(pid, turn_idx, cp.checkpoint_id, last_meta_output, last_reasoner_output)
 
@@ -390,6 +425,12 @@ class TwoAgentPipeline:
                     if buffer.checkpoints[-d].verification_status == "PASSED"
                     and getattr(buffer.checkpoints[-d], "eligible_for_recovery", False)
                 ]
+                latest_age = max(0, turn_idx - buffer.checkpoints[-1].turn_index) if buffer.checkpoints else 0
+                token_savings_est = (
+                    max(0, int(buffer.checkpoints[-eligible_depths[0]].token_offset))
+                    if eligible_depths
+                    else 0
+                )
                 lc_features = {
                     "turn_index": turn_idx,
                     "max_turns": max_turns,
@@ -403,14 +444,14 @@ class TwoAgentPipeline:
                     "eligible_depths_mask_1": int(1 in eligible_depths),
                     "eligible_depths_mask_2": int(2 in eligible_depths),
                     "eligible_depths_mask_3": int(3 in eligible_depths),
-                    "latest_checkpoint_age": 0,
+                    "latest_checkpoint_age": latest_age,
                     "answer_stability": 1.0 if extracted_ans else 0.0,
                     "recent_error_flag": v_res.verification_status == "FAILED",
                     "revision_count": consecutive_revisions,
                     "restart_count": restart_count,
                     "has_valid_answer": 1.0 if extracted_ans else 0.0,
                     "token_usage_before_action": total_tokens,
-                    "checkpoint_token_savings_estimate": 0,
+                    "checkpoint_token_savings_estimate": token_savings_est,
                 }
                 decision, _lc_audit = learned_controller.select_recovery_decision(
                     lc_features, state, executor, fallback_controller=controller

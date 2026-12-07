@@ -247,6 +247,15 @@ class TestPhase6Recovery(unittest.TestCase):
         self.assertIn("ROLLBACK_1", actions)
         self.assertIn("FINISH", actions)
         self.assertTrue(os.path.exists(os.path.join(self.tmp_dir, "recovery_events.jsonl")))
+        self.assertTrue(os.path.exists(os.path.join(self.tmp_dir, "checkpoints", "problem_e2e_1_checkpoints.jsonl")))
+
+        # Verify causal_influence and confidence were populated (no fabricated missing signals)
+        ckpt_path = os.path.join(self.tmp_dir, "checkpoints", "problem_e2e_1_checkpoints.jsonl")
+        with open(ckpt_path, "r", encoding="utf-8") as fh:
+            first_cp = json.loads(fh.readline())
+        self.assertIsNotNone(first_cp.get("confidence"))
+        self.assertIsNotNone(first_cp.get("causal_influence"))
+        self.assertLess(first_cp.get("disagreement_score", 1.0), 1.0)
 
 
 if __name__ == "__main__":

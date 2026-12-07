@@ -45,15 +45,21 @@ class MathEvaluator:
         if expr is None:
             return ""
         s = expr.strip()
-        s = s.replace("$", "").replace(" ", "").replace(",", "")
-        s = s.replace(r"\text{", "").replace(r"\mathrm{", "")
-        s = s.replace(r"\left", "").replace(r"\right", "")
+        for _ in range(2):
+            s = re.sub(r"\\(?:text|mathrm|textbf|mbox|mathit|operatorname)\{([^{}]*)\}", r"\1", s)
+        s = re.sub(r"\\(?:,|;|!|quad|qquad|\s)", "", s)
+        s = s.replace("{,}", ",").replace("$", "").replace(" ", "").replace(",", "")
+        s = s.replace(r"\left", "").replace(r"\right", "").replace(r"\%", "%")
         s = s.replace(r"\times", "*").replace(r"\cdot", "*")
 
         # Normalize fractions \frac{a}{b} -> (a)/(b)
-        s = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1)/(\2)", s)
+        s = re.sub(r"\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1)/(\2)", s)
         # Normalize \sqrt{x} -> sqrt(x)
         s = re.sub(r"\\sqrt\{([^{}]+)\}", r"sqrt(\1)", s)
+        # Strip trailing unit words on numeric expressions (e.g. 5hours -> 5)
+        m = re.fullmatch(r"([-+]?(?:\d+(?:\.\d+)?|\(\d+(?:\.\d+)?\)/\(\d+(?:\.\d+)?\)|\d+/\d+))([a-zA-Z]{2,})", s)
+        if m and m.group(2).lower() not in {"pi", "inf", "nan", "sqrt", "sin", "cos", "tan", "log", "ln", "exp"}:
+            s = m.group(1)
         # Handle implicit multiplication like 4sqrt(3) -> 4*sqrt(3) or 2(3) -> 2*(3)
         s = re.sub(r"(\d)(sqrt|\()", r"\1*\2", s)
         s = re.sub(r"(\))(sqrt|\(|\d)", r"\1*\2", s)

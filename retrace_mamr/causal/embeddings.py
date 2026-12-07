@@ -93,8 +93,12 @@ class StepEmbeddingModel:
             vec = [x / norm for x in vec]
         return vec
 
-    def cosine_similarity(self, vec1: List[float], vec2: List[float]) -> float:
-        """Computes cosine similarity between two unit vectors."""
+    def cosine_similarity(self, vec1: Any, vec2: Any) -> float:
+        """Computes cosine similarity between two unit vectors (or embeds raw strings first)."""
+        if isinstance(vec1, str):
+            vec1 = self.embed_text(vec1)
+        if isinstance(vec2, str):
+            vec2 = self.embed_text(vec2)
         if len(vec1) != len(vec2) or not vec1:
             return 0.0
         dot = sum(a * b for a, b in zip(vec1, vec2))

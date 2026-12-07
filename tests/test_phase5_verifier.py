@@ -258,6 +258,24 @@ class TestPhase5Verifier(unittest.TestCase):
         self.assertEqual(res.verification_status, "PASSED")
         self.assertTrue(res.eligible_for_recovery)
 
+    def test_P_latex_units_chained_eqs_and_intermediate_turn(self):
+        """Test P: LaTeX units, chained equalities, and intermediate turns verify cleanly."""
+        cp = self.builder.build_checkpoint(
+            problem_id="pP",
+            turn_id=1,
+            agent_role="reasoner",
+            reasoner_output=(
+                r"\[\text{Distance} = 10 \, \text{mph} \times 3 \, \text{hours} = 30 \, \text{miles}\]" "\n"
+                r"\[\frac{30 \, \text{miles}}{6 \, \text{mph}} = 5 \, \text{hours}\]"
+            ),
+            meta_output="Multiply 10 mph by 3 hours, then divide 30 miles by 6 mph.",
+        )
+        res = self.verifier.verify_and_attach(cp)
+        self.assertEqual(res.verification_status, "PASSED")
+        self.assertTrue(res.eligible_for_recovery)
+        self.assertIsNotNone(cp.disagreement_score)
+        self.assertLess(cp.disagreement_score, 0.8)
+
 
 if __name__ == "__main__":
     unittest.main()

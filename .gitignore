@@ -11,6 +11,8 @@ venv/
 env/
 
 # Smoke / temporary outputs (keep real results/phase9 and checkpoints/controller)
+data/*_test.jsonl
+data/*_train.jsonl
 results/phase7_demo_input/
 results/phase9_smoke/
 results/ablations/

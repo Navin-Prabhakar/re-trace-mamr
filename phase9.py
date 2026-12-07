@@ -35,6 +35,7 @@ def main(argv: List[str] | None = None) -> int:
     parser.add_argument("--output_dir", default=None)
     parser.add_argument("--local_files_only", action="store_true")
     parser.add_argument("--skip_ablations", action="store_true")
+    parser.add_argument("--overwrite", action="store_true", help="Re-run even if raw result JSONs already exist")
     args = parser.parse_args(argv)
 
     eval_cfg = _load_yaml(args.config)
@@ -87,6 +88,7 @@ def main(argv: List[str] | None = None) -> int:
         run_ablations=not args.skip_ablations,
         local_files_only=args.local_files_only,
         cache_dir=args.cache_dir,
+        overwrite=args.overwrite,
     )
     print(json.dumps({
         "readiness": out["readiness"],

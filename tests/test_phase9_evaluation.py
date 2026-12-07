@@ -114,6 +114,13 @@ class TestPhase9Evaluation(unittest.TestCase):
             self.assertGreaterEqual(len(out["artifacts"]["csv_tables"]), 2)
             self.assertGreaterEqual(len(out["artifacts"]["plots"]), 5)
 
+            # Verify overwrite=True re-runs instead of silently keeping stale raw JSONs
+            raw_rema = Path(tmp) / "raw" / "sample" / "rema_seed42.json"
+            raw_rema.write_text('{"results": []}', encoding="utf-8")
+            out_overwrite = run_main_evaluation(eval_cfg, abl_cfg, run_ablations=False, overwrite=True)
+            self.assertEqual(out_overwrite["baseline_summary"]["num_problems"], 2)
+            self.assertEqual(len(__import__("json").loads(raw_rema.read_text(encoding="utf-8"))["results"]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

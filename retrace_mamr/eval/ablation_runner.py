@@ -43,6 +43,7 @@ class Phase9AblationRunner:
         seeds: List[int],
         output_dir: str | Path,
         learned_controller_dir: Optional[str | Path] = None,
+        overwrite: bool = False,
     ) -> Dict[str, Any]:
         out_root = Path(output_dir)
         out_root.mkdir(parents=True, exist_ok=True)
@@ -99,7 +100,7 @@ class Phase9AblationRunner:
             seed_runs: List[Dict[str, Any]] = []
             for seed in seeds:
                 raw_path = out_root / f"{dataset_name}_{name}_seed{seed}.json"
-                if raw_path.exists():
+                if raw_path.exists() and not overwrite:
                     results = json.loads(raw_path.read_text(encoding="utf-8"))["results"]
                 else:
                     random.seed(seed)

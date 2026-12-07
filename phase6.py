@@ -101,20 +101,13 @@ def run_eval(args, rec_cfg: dict):
     mode = args.baseline_mode or rec_cfg["baseline_mode"]
     log_dir = args.output_dir or rec_cfg["logging"]["log_dir"]
 
-    if args.dataset == "sample":
-        records = DatasetLoader.load_jsonl(
-            os.path.join(BASE_DIR, "data", "sample.jsonl"),
-            limit=args.num_questions,
-            seed=args.seed,
-        )
-    else:
-        records = DatasetLoader.load_hf_dataset(
-            dataset_name="openai/gsm8k",
-            split="test",
-            limit=args.num_questions,
-            seed=args.seed,
-            fallback_path=os.path.join(BASE_DIR, "data", "gsm8k_sample.jsonl"),
-        )
+    records = DatasetLoader.load_benchmark(
+        dataset_name=args.dataset,
+        split="test",
+        limit=args.num_questions,
+        seed=args.seed,
+        base_dir=BASE_DIR,
+    )
 
     pipeline = TwoAgentPipeline(
         backend=args.backend,
@@ -171,7 +164,7 @@ def main():
     parser.add_argument("--model_name", type=str, default="Qwen/Qwen2.5-3B-Instruct")
     parser.add_argument("--cache_dir", type=str, default=None)
     parser.add_argument("--local_files_only", action="store_true")
-    parser.add_argument("--dataset", type=str, default="sample", choices=["sample", "gsm8k"])
+    parser.add_argument("--dataset", type=str, default="sample", help="sample, gsm8k, math500, or path to .jsonl")
     parser.add_argument("--num_questions", type=int, default=3)
     parser.add_argument("--temperature", type=float, default=0.7)
     parser.add_argument("--max_tokens", type=int, default=1024)

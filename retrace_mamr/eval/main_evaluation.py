@@ -36,6 +36,7 @@ def run_main_evaluation(
     run_ablations: bool = True,
     local_files_only: bool = False,
     cache_dir: Optional[str] = None,
+    overwrite: bool = False,
 ) -> Dict[str, Any]:
     """Run Phase 9 baseline comparisons, ablations, statistics, tables, plots, and report."""
     out_dir = eval_config.get("output_dir", "results/phase9")
@@ -43,21 +44,17 @@ def run_main_evaluation(
     ds_cfg = eval_config.get("dataset", {})
     budgets = eval_config.get("budgets", {})
 
-    dataset_name = str(ds_cfg.get("name", "sample"))
+    raw_dataset_name = str(ds_cfg.get("name", "sample"))
+    dataset_label = Path(raw_dataset_name).stem if raw_dataset_name.endswith(".jsonl") else raw_dataset_name.replace("/", "_")
     num_questions = int(ds_cfg.get("num_questions", 5))
     seeds = [int(s) for s in ds_cfg.get("seeds", [42])]
 
-    if dataset_name == "sample":
-        records = DatasetLoader.load_jsonl("data/sample.jsonl", limit=num_questions, seed=seeds[0])
-    else:
-        hf_name = "openai/gsm8k" if dataset_name == "gsm8k" else dataset_name
-        records = DatasetLoader.load_hf_dataset(
-            dataset_name=hf_name,
-            split=str(ds_cfg.get("split", "test")),
-            limit=num_questions,
-            seed=seeds[0],
-            fallback_path="data/gsm8k_sample.jsonl",
-        )
+    records = DatasetLoader.load_benchmark(
+        dataset_name=raw_dataset_name,
+        split=str(ds_cfg.get("split", "test")),
+        limit=num_questions,
+        seed=seeds[0],
+    )
 
     readiness = check_phase_readiness(
         eval_config.get("learned_controller_checkpoint", "checkpoints/controller")
@@ -76,12 +73,13 @@ def run_main_evaluation(
         max_restarts=int(budgets.get("max_restarts", 2)),
     )
     baseline_summary = comp_runner.run_comparison(
-        dataset_name=dataset_name,
+        dataset_name=dataset_label,
         records=records,
         methods=list(eval_config.get("methods", ["rema", "full_restart", "heuristic"])),
         seeds=seeds,
         output_dir=out_dir,
         learned_controller_dir=eval_config.get("learned_controller_checkpoint", "checkpoints/controller"),
+        overwrite=overwrite,
     )
 
     ablation_summary = None
@@ -96,12 +94,13 @@ def run_main_evaluation(
             token_budget=int(budgets.get("token_budget", 4096)),
         )
         ablation_summary = abl_runner.run_ablations(
-            dataset_name=dataset_name,
+            dataset_name=dataset_label,
             records=records,
             ablation_configs=list(ablation_config.get("ablations", [])),
             seeds=seeds,
             output_dir=Path(out_dir) / "ablations",
             learned_controller_dir=eval_config.get("learned_controller_checkpoint", "checkpoints/controller"),
+            overwrite=overwrite,
         )
 
     env_info = {
