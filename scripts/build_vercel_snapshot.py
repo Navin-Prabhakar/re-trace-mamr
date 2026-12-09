@@ -113,6 +113,13 @@ def main() -> None:
             "source": "Phase 6 events, Phase 8 controller checkpoint, and Phase 9 report/CSVs in this repository",
             "last_updated_local": last_updated,
         },
+        "published_base_paper": {
+            "citation": "Zhang et al., ICLR 2026, Table 11 (Appendix H.6), Qwen2.5-3B-Instruct.",
+            "rows": [
+                {"method": "ReMA", "gsm8k": 0.8317, "math500": 0.6260},
+                {"method": "Dr. MAMR", "gsm8k": 0.8537, "math500": 0.6620},
+            ],
+        },
         "dataset_status": {
             "GSM8K": {
                 "status": "completed_snapshot",

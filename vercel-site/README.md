@@ -1,8 +1,8 @@
-# ReTrace-MAMR read-only results site
+# ReTrace-MAMR results site
 
-This folder is the static Vercel deployment target. It contains no inference API or model weights. It presents only saved result CSVs, and labels MATH-500 as in progress until completed artifacts are synchronized.
+Static, read-only dashboard for the project’s saved experiments. The page uses a light visual theme and presents the local GSM8K pilot, Phase 6 action log, latest controller validation, component ablations, and a separately labeled reference to published base-paper results. It does not host model weights or an inference API.
 
-## Refresh the displayed evidence
+## Refresh evidence
 
 From the repository root, run:
 
@@ -10,13 +10,13 @@ From the repository root, run:
 python3 scripts/build_vercel_snapshot.py
 ```
 
-Review `results.json`, then redeploy. The script reads the Phase 9 report and aggregate CSVs. It does not run experiments or invent missing results.
+The script reads the saved Phase 9 report and aggregate CSVs, Phase 6 event log, and controller metadata/metrics. It includes published Qwen2.5-3B-Instruct reference values from Table 11 of the supplied base paper. It does not run experiments or infer missing project results. MATH-500 remains labeled in progress until Phase 9 result artifacts are saved locally.
 
-## Vercel setup
+## Vercel configuration
 
-- Framework preset: **Other**
+- Framework preset: Other
 - Root directory: repository root
 - Build command: leave blank
 - Output directory: `vercel-site`
 
-The site is static HTML/CSS/JavaScript. The local deliberation runner remains available separately through `python -m frontend.server`; it is intentionally not exposed as a public inference endpoint.
+The local interactive runner is separate and is not exposed as a public inference endpoint.
