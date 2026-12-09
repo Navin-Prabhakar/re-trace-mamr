@@ -1,0 +1,390 @@
+{
+  "project": "ReTrace-MAMR",
+  "evaluation_snapshot": {
+    "dataset": "gsm8k test subset",
+    "questions_per_seed": 25,
+    "seeds": [
+      42,
+      123,
+      456
+    ],
+    "base_model": "Qwen2.5-3B-Instruct",
+    "compute_hardware": "NVIDIA A100 80GB PCIe (PARAM Rudra)",
+    "backbone_updated": false,
+    "source": "Phase 6 events, Phase 8 controller checkpoint, and Phase 9 report/CSVs in this repository",
+    "last_updated_local": "2026-12-09T17:59+05:30"
+  },
+  "dataset_status": {
+    "GSM8K": {
+      "status": "completed_snapshot",
+      "detail": "Saved 25-question x 3-seed Phase 9 baseline & ablation aggregates on Qwen2.5-3B-Instruct (executed prior to the Dec 9 controller retrain)."
+    },
+    "MATH-500": {
+      "status": "in_progress_pipeline",
+      "detail": "Phase 6 trajectory collection (90 MATH-500 problems) and Phase 8 controller retraining (382 total samples, 1.00 validation macro-F1) are synchronized; Phase 9 MATH-500 evaluation (SLURM 124454) is queued."
+    }
+  },
+  "phase6_collection": {
+    "available": true,
+    "total_events": 829,
+    "unique_trajectories": 230,
+    "action_counts": {
+      "REVISE_LAST": 169,
+      "CONTINUE": 119,
+      "FINISH": 318,
+      "ROLLBACK_1": 21,
+      "FULL_RESTART": 202
+    },
+    "source": "results/phase6/recovery_events.jsonl"
+  },
+  "controller_training": {
+    "available": true,
+    "model_config": {
+      "architecture": "mlp",
+      "hidden_dims": [
+        32,
+        16
+      ],
+      "dropout": 0.2,
+      "activation": "relu"
+    },
+    "seed": 42,
+    "device": "cpu",
+    "epochs_run": 36,
+    "best_epoch": 26,
+    "selection_metric": "val_macro_f1",
+    "class_weighting": "balanced",
+    "split_counts": {
+      "train": 273,
+      "validation": 45,
+      "test": 64
+    },
+    "total_examples": 382,
+    "class_distributions": {
+      "train": {
+        "CONTINUE": 10,
+        "FINISH": 132,
+        "FULL_RESTART": 72,
+        "REVISE_LAST": 59
+      },
+      "validation": {
+        "CONTINUE": 5,
+        "FINISH": 26,
+        "FULL_RESTART": 4,
+        "REVISE_LAST": 10
+      },
+      "test": {
+        "FINISH": 30,
+        "FULL_RESTART": 20,
+        "REVISE_LAST": 14
+      }
+    },
+    "validation_metrics": {
+      "accuracy": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "macro_f1": 1.0,
+      "per_class": {
+        "CONTINUE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        "REVISE_LAST": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 10
+        },
+        "ROLLBACK_1": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "ROLLBACK_2": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "ROLLBACK_3": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "FULL_RESTART": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4
+        },
+        "FINISH": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 26
+        }
+      },
+      "confusion_matrix": [
+        [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          10,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          4,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          26
+        ]
+      ],
+      "num_examples": 45,
+      "loss": 0.0444
+    },
+    "python_version": "3.10.13",
+    "torch_version": "2.2.1",
+    "evaluated_in_saved_gsm8k_phase9": false
+  },
+  "baselines": [
+    {
+      "method": "rema",
+      "num_seeds": "3",
+      "pass_at_1_mean": "0.88",
+      "pass_at_1_std": "0.04",
+      "recovery_success_rate_mean": "0.0",
+      "avg_tokens_mean": "1940.0933",
+      "discarded_token_ratio_mean": "0.0",
+      "full_restart_count_mean": "0.0",
+      "rollback_count_mean": "0.0",
+      "invalid_rollback_rate_mean": "0.0"
+    },
+    {
+      "method": "dr_mamr_restart",
+      "num_seeds": "3",
+      "pass_at_1_mean": "0.8933",
+      "pass_at_1_std": "0.0231",
+      "recovery_success_rate_mean": "0.0",
+      "avg_tokens_mean": "496.5333",
+      "discarded_token_ratio_mean": "0.0",
+      "full_restart_count_mean": "0.0",
+      "rollback_count_mean": "0.0",
+      "invalid_rollback_rate_mean": "0.0"
+    },
+    {
+      "method": "continue_only",
+      "num_seeds": "3",
+      "pass_at_1_mean": "0.84",
+      "pass_at_1_std": "0.0693",
+      "recovery_success_rate_mean": "0.0",
+      "avg_tokens_mean": "879.5467",
+      "discarded_token_ratio_mean": "0.0",
+      "full_restart_count_mean": "0.0",
+      "rollback_count_mean": "0.0",
+      "invalid_rollback_rate_mean": "0.0"
+    },
+    {
+      "method": "always_revise",
+      "num_seeds": "3",
+      "pass_at_1_mean": "0.8533",
+      "pass_at_1_std": "0.0231",
+      "recovery_success_rate_mean": "0.8533",
+      "avg_tokens_mean": "1488.6133",
+      "discarded_token_ratio_mean": "0.0",
+      "full_restart_count_mean": "0.0",
+      "rollback_count_mean": "0.0",
+      "invalid_rollback_rate_mean": "0.0"
+    },
+    {
+      "method": "always_rollback_1",
+      "num_seeds": "3",
+      "pass_at_1_mean": "0.9333",
+      "pass_at_1_std": "0.0462",
+      "recovery_success_rate_mean": "0.9317",
+      "avg_tokens_mean": "1978.68",
+      "discarded_token_ratio_mean": "0.9796",
+      "full_restart_count_mean": "0.0",
+      "rollback_count_mean": "47.6667",
+      "invalid_rollback_rate_mean": "0.0"
+    },
+    {
+      "method": "full_restart",
+      "num_seeds": "3",
+      "pass_at_1_mean": "0.8933",
+      "pass_at_1_std": "0.0611",
+      "recovery_success_rate_mean": "0.8933",
+      "avg_tokens_mean": "1474.8533",
+      "discarded_token_ratio_mean": "1.3003",
+      "full_restart_count_mean": "50.0",
+      "rollback_count_mean": "0.0",
+      "invalid_rollback_rate_mean": "0.0"
+    },
+    {
+      "method": "heuristic",
+      "num_seeds": "3",
+      "pass_at_1_mean": "0.88",
+      "pass_at_1_std": "0.04",
+      "recovery_success_rate_mean": "0.5",
+      "avg_tokens_mean": "783.8933",
+      "discarded_token_ratio_mean": "0.0103",
+      "full_restart_count_mean": "0.0",
+      "rollback_count_mean": "1.0",
+      "invalid_rollback_rate_mean": "0.0"
+    },
+    {
+      "method": "learned_controller",
+      "num_seeds": "3",
+      "pass_at_1_mean": "0.8667",
+      "pass_at_1_std": "0.0611",
+      "recovery_success_rate_mean": "0.0",
+      "avg_tokens_mean": "1947.9067",
+      "discarded_token_ratio_mean": "0.0",
+      "full_restart_count_mean": "0.0",
+      "rollback_count_mean": "0.0",
+      "invalid_rollback_rate_mean": "0.0"
+    }
+  ],
+  "ablations": [
+    {
+      "ablation": "full_retrace_k3",
+      "pass_at_1_mean": "0.9067",
+      "pass_at_1_std": "0.0462",
+      "recovery_success_rate_mean": "0.8222",
+      "discarded_token_ratio_mean": "0.0292",
+      "invalid_rollback_rate_mean": "0.0",
+      "avg_tokens_mean": "966.36"
+    },
+    {
+      "ablation": "w_o_verification",
+      "pass_at_1_mean": "0.92",
+      "pass_at_1_std": "0.0",
+      "recovery_success_rate_mean": "0.3333",
+      "discarded_token_ratio_mean": "0.0102",
+      "invalid_rollback_rate_mean": "0.0",
+      "avg_tokens_mean": "845.5867"
+    },
+    {
+      "ablation": "w_o_causal_feature",
+      "pass_at_1_mean": "0.8667",
+      "pass_at_1_std": "0.0231",
+      "recovery_success_rate_mean": "1.0",
+      "discarded_token_ratio_mean": "0.0671",
+      "invalid_rollback_rate_mean": "0.0",
+      "avg_tokens_mean": "908.4133"
+    },
+    {
+      "ablation": "w_o_disagreement",
+      "pass_at_1_mean": "0.8933",
+      "pass_at_1_std": "0.0611",
+      "recovery_success_rate_mean": "0.6",
+      "discarded_token_ratio_mean": "0.018",
+      "invalid_rollback_rate_mean": "0.0",
+      "avg_tokens_mean": "869.32"
+    },
+    {
+      "ablation": "memory_k_1",
+      "pass_at_1_mean": "0.92",
+      "pass_at_1_std": "0.04",
+      "recovery_success_rate_mean": "0.9167",
+      "discarded_token_ratio_mean": "0.0262",
+      "invalid_rollback_rate_mean": "0.0",
+      "avg_tokens_mean": "895.92"
+    },
+    {
+      "ablation": "memory_k_2",
+      "pass_at_1_mean": "0.9067",
+      "pass_at_1_std": "0.0462",
+      "recovery_success_rate_mean": "0.6",
+      "discarded_token_ratio_mean": "0.0115",
+      "invalid_rollback_rate_mean": "0.0",
+      "avg_tokens_mean": "809.56"
+    },
+    {
+      "ablation": "memory_k_5",
+      "pass_at_1_mean": "0.9333",
+      "pass_at_1_std": "0.0231",
+      "recovery_success_rate_mean": "1.0",
+      "discarded_token_ratio_mean": "0.0128",
+      "invalid_rollback_rate_mean": "0.0",
+      "avg_tokens_mean": "869.2267"
+    },
+    {
+      "ablation": "w_o_token_cost",
+      "pass_at_1_mean": "0.9067",
+      "pass_at_1_std": "0.0231",
+      "recovery_success_rate_mean": "0.9167",
+      "discarded_token_ratio_mean": "0.0302",
+      "invalid_rollback_rate_mean": "0.0",
+      "avg_tokens_mean": "909.12"
+    },
+    {
+      "ablation": "learned_controller_k3",
+      "pass_at_1_mean": "0.8933",
+      "pass_at_1_std": "0.0231",
+      "recovery_success_rate_mean": "0.0",
+      "discarded_token_ratio_mean": "0.0",
+      "invalid_rollback_rate_mean": "0.0",
+      "avg_tokens_mean": "1886.9467"
+    }
+  ],
+  "limitations": [
+    "The saved Phase 9 GSM8K benchmark table is a 25-question subset over three seeds evaluated before the Dec 9 controller retrain.",
+    "MATH-500 Phase 6 trajectory collection and Phase 8 controller retraining are complete, while Phase 9 MATH-500 benchmark evaluation (SLURM 124454) is still queued.",
+    "In the Dec 9 controller validation split (45 examples), ROLLBACK_1/2/3 have zero validation support despite reaching 1.00 macro-F1 on the four present classes.",
+    "Discarded-token ratio values above 1.0 occur in the saved GSM8K Phase 9 aggregates and should not be interpreted as literal percentages."
+  ]
+}

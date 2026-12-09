@@ -1,0 +1,5 @@
+{"schema_version": "1.0", "problem_id": "demo_q1", "turn_id": 1, "checkpoint_id": "pdemo_q1_t1_reasoner", "meta_output": "Break 15 * 12 into 15 * 10 and 15 * 2.", "reasoner_output": "We first compute 15 * 10 = 150."}
+{"schema_version": "1.0", "problem_id": "demo_q1", "turn_id": 2, "checkpoint_id": "pdemo_q1_t2_reasoner", "meta_output": "Compute the second partial product 15 * 2.", "reasoner_output": "Next we compute 15 * 2 = 30."}
+{"schema_version": "1.0", "problem_id": "demo_q1", "turn_id": 3, "checkpoint_id": "pdemo_q1_t3_reasoner", "meta_output": "Combine the partial products.", "reasoner_output": "Adding partial products: 150 + 30 = 180."}
+{"schema_version": "1.0", "problem_id": "demo_q1", "turn_id": 4, "checkpoint_id": "pdemo_q1_t4_reasoner", "meta_output": "Verify by division and finalize.", "reasoner_output": "Double checking: 180 / 12 = 15. Final Answer: 180"}
+{"schema_version": "1.0", "problem_id": "demo_q1", "turn_id": 5, "checkpoint_id": "pdemo_q1_t5_reasoner", "meta_output": "Confirm final answer.", "reasoner_output": "Confirmed final answer is \\boxed{180}."}

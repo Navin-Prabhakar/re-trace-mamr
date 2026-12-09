@@ -1,0 +1,22 @@
+{
+  "DeepScaleR-Preview": {
+    "url": "https://huggingface.co/datasets/agentica-org/DeepScaleR-Preview-Dataset",
+    "license": "MIT",
+    "description": "Primary training dataset (~40,000 problem-solution pairs)"
+  },
+  "MATH500": {
+    "url": "https://github.com/hendrycks/math",
+    "license": "Public derivative",
+    "description": "500 challenging multi-step math competition problems"
+  },
+  "GSM8K": {
+    "url": "https://github.com/openai/grade-school-math",
+    "license": "MIT",
+    "description": "Grade school arithmetic and word problems (1,319 test)"
+  },
+  "AIME24": {
+    "url": "https://huggingface.co/datasets/AI-MO/aimo-validation-aime",
+    "license": "Public access",
+    "description": "AIME competition problems (integer answers 000-999)"
+  }
+}

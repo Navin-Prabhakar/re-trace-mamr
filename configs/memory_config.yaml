@@ -1,0 +1,13 @@
+# ReTrace-MAMR Phase 4: Checkpoint Creation & Bounded Episodic Memory Configuration
+
+checkpoint_memory:
+  enabled: true
+  max_window_k: 3                  # Default K=3; supports 1, 2, 3, 5 for ablations
+  supported_k_values: [1, 2, 3, 5]
+  summary_max_chars: 280
+  max_facts: 5
+  max_equations: 5
+  use_embedding_disagreement: true
+  storage_dir: "results/phase4/checkpoints"
+  persistence_format: "jsonl"
+  logging_level: "INFO"

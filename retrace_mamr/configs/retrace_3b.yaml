@@ -1,0 +1,55 @@
+# ReTrace-MAMR Proposed Architecture Configuration
+framework: "retrace_mamr"
+model:
+  backbone: "Qwen/Qwen2.5-3B-Instruct"
+  embedding_model: "Qwen/Qwen2.5-0.5B"
+  device: "cuda"
+  dtype: "bfloat16"
+  max_tokens: 1024
+  temperature: 0.7
+  top_p: 0.9
+
+multi_agent:
+  meta_agent_role: "meta-thinker"
+  reasoning_agent_role: "reasoner"
+  max_turns: 6
+  turn_normalization: false
+
+causal:
+  cosine_threshold: 0.9
+  alpha_causal: 0.1
+
+deliberation:
+  enable_restart: true
+  enable_checkpoints: true
+  checkpoint_window_k: 3         # Bounded episodic memory |M_t| <= 3
+  recovery_action_space:
+    - "CONTINUE"
+    - "REVISE_LAST"
+    - "ROLLBACK_1"
+    - "ROLLBACK_2"
+    - "ROLLBACK_3"
+    - "FULL_RESTART"
+    - "FINISH"
+
+scoring:
+  # Checkpoint score weights: S_k = w_c*c_k + w_i*C_k + w_v*V_k - w_d*D_k
+  w_confidence: 0.25
+  w_influence: 0.35
+  w_verification: 0.30
+  w_disagreement: 0.10
+  lambda_age: 0.05               # Discount penalty per turn age
+
+recovery_utility:
+  # R_rec = I[correct]*I[recovered] - eta*(discarded_tokens / budget)
+  eta_token_penalty: 0.05
+  budget_tokens: 4096
+  beta_recovery: 0.1
+  lambda_tokens: 0.01
+
+controller:
+  type: "heuristic"              # Options: "heuristic", "learned_mlp"
+  confidence_threshold: 0.65
+  disagreement_threshold: 0.50
+  causal_drop_threshold: -0.20
+

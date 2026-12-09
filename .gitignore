@@ -1,0 +1,28 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Smoke / temporary outputs (keep real results/phase9 and checkpoints/controller)
+data/*_test.jsonl
+data/*_train.jsonl
+results/phase7_demo_input/
+results/phase9_smoke/
+results/ablations/
+data/controller_dataset_demo/
+checkpoints/controller_smoke/
+logs/
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

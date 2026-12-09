@@ -1,0 +1,31 @@
+# ReTrace-MAMR Phase 5: Checkpoint Verification & Eligibility Configuration
+
+checkpoint_verification:
+  enabled: true
+
+  required_checks:
+    structural: true
+    mathematical: true
+    deterministic: true
+    internal_consistency: true
+
+  supporting_features:
+    causal_influence: true
+    agent_disagreement: true
+
+  eligibility:
+    require_passed_status: true
+    allow_pending: false
+    allow_not_checked: false
+    allow_failed: false
+
+  confidence:
+    enabled: true
+    calibrated: false   # Heuristic check-pass ratio only; NOT a calibrated probability
+
+  tolerance: 0.0001
+
+  logging:
+    save_verification_reasons: true
+    save_individual_check_results: true
+    storage_dir: "results/phase5/checkpoints"

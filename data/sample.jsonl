@@ -1,0 +1,7 @@
+{"id": 1, "question": "What is 15 multiplied by 12?", "reference_answer": "15 * 12 = 180\n#### 180", "final_answer": "180", "metadata": {"category": "integer_multiplication"}}
+{"id": 2, "question": "A runner completes a 400-meter track in 48.5 seconds. What was their time in seconds?", "reference_answer": "The recorded time is 48.5 seconds.\n#### 48.5", "final_answer": "48.5", "metadata": {"category": "decimal_timing"}}
+{"id": 3, "question": "A high school has 50 classrooms, each with 30 students. How many total students are in the school?", "reference_answer": "50 classrooms * 30 students = 1,500 students in total.\n#### 1,500", "final_answer": "1500", "metadata": {"category": "comma_number"}}
+{"id": 4, "question": "The temperature at midnight was 5 degrees Celsius. By 6 AM, it had dropped by 12 degrees. What was the temperature at 6 AM?", "reference_answer": "5 - 12 = -7 degrees.\n#### -7", "final_answer": "-7", "metadata": {"category": "negative_number"}}
+{"id": 5, "question": "Solve the linear equation for x: 3 * x + 15 = 45.", "reference_answer": "Subtracting 15 from both sides gives 3x = 30. Dividing both sides by 3 gives x = 10.\n#### 10", "final_answer": "10", "metadata": {"category": "equation_solving"}}
+{"id": 6, "question": "Sarah bought 4 apples for $2 each and 3 oranges for $3 each. How much did she spend in total?", "reference_answer": "Apples cost 4 * 2 = 8 dollars. Oranges cost 3 * 3 = 9 dollars. The total cost is 8 + 9 = 17 dollars.\n#### 17", "final_answer": "17", "metadata": {"category": "intermediate_numbers_distractor"}}
+
