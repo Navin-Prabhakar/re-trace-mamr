@@ -10,8 +10,7 @@ import os
 import json
 import argparse
 import logging
-import csv
-from datetime import datetime
+from pathlib import Path
 from typing import Dict, Any, Optional, List
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
@@ -255,58 +254,23 @@ class ReTraceHandler(SimpleHTTPRequestHandler):
             )
 
     def _load_results(self) -> Dict[str, Any]:
-        """Loads actual Phase 9 result tables and reports their local provenance."""
-        def read_csv_rows(relative_path: str) -> List[Dict[str, str]]:
-            path = os.path.join(BASE_DIR, relative_path)
-            if not os.path.isfile(path):
-                return []
-            with open(path, "r", encoding="utf-8-sig", newline="") as f:
-                return list(csv.DictReader(f))
+        """Loads all saved Phase 3/6/8/9 result tables and provenance via shared snapshot builder."""
+        from retrace_mamr.eval.dashboard_snapshot import build_dashboard_snapshot
 
-        p8_val_path = os.path.join(BASE_DIR, "checkpoints", "controller", "validation_metrics.json")
-        p8_metrics = {}
-        if os.path.exists(p8_val_path):
-            with open(p8_val_path, "r", encoding="utf-8") as f:
-                p8_metrics = json.load(f)
-
-        phase9_baselines = read_csv_rows("results/phase9/tables/main_baseline_comparison.csv")
-        phase9_ablations = read_csv_rows("results/phase9/tables/ablation_comparison.csv")
-        phase9_report_path = os.path.join(BASE_DIR, "results", "phase9", "PHASE9_EVALUATION_REPORT.md")
-        tracked_files = [
-            os.path.join(BASE_DIR, "results", "phase9", "tables", "main_baseline_comparison.csv"),
-            os.path.join(BASE_DIR, "results", "phase9", "tables", "ablation_comparison.csv"),
-            phase9_report_path,
-        ]
-        mtimes = [os.path.getmtime(p) for p in tracked_files if os.path.isfile(p)]
-        last_updated = datetime.fromtimestamp(max(mtimes)).astimezone().isoformat(timespec="minutes") if mtimes else None
-
-        return {
-            "project": "ReTrace-MAMR",
-            "phase9_baselines": phase9_baselines,
-            "phase9_ablations": phase9_ablations,
-            "phase8_controller_metrics": p8_metrics,
-            "evaluation_snapshot": {
-                "dataset": "GSM8K test subset",
-                "questions_per_seed": 25,
-                "seeds": [42, 123, 456],
-                "base_model": "Qwen2.5-3B-Instruct (frozen during these runs)",
-                "source": "Saved Phase 9 report and aggregate CSV files",
-                "last_updated_local": last_updated,
-            },
-            "dataset_status": {
-                "GSM8K": {"status": "completed_snapshot", "evidence": "Phase 9 report and aggregate tables"},
-                "MATH-500": {
-                    "status": "in_progress_user_reported",
-                    "evidence": "User reports a run is underway; no completed MATH-500 result artifact is present in this workspace snapshot.",
-                },
-            },
-            "available_artifacts": {
-                "baseline_csv": "results/phase9/tables/main_baseline_comparison.csv",
-                "ablation_csv": "results/phase9/tables/ablation_comparison.csv",
-                "evaluation_report": "results/phase9/PHASE9_EVALUATION_REPORT.md",
-                "gsm8k_raw_records": "results/phase9/raw/gsm8k/",
-            },
+        snapshot = build_dashboard_snapshot(Path(BASE_DIR))
+        ctrl = snapshot.get("controller_training", {})
+        snapshot["phase9_baselines"] = snapshot.get("baselines", [])
+        snapshot["phase9_ablations"] = snapshot.get("ablations", [])
+        snapshot["phase8_controller_metrics"] = ctrl.get("validation_metrics", {})
+        snapshot["available_artifacts"] = {
+            "baseline_csv": "results/phase9/tables/main_baseline_comparison.csv",
+            "ablation_csv": "results/phase9/tables/ablation_comparison.csv",
+            "evaluation_report": "results/phase9/PHASE9_EVALUATION_REPORT.md",
+            "gsm8k_raw_records": "results/phase9/raw/gsm8k/",
+            "phase6_events": "results/phase6/recovery_events.jsonl",
+            "controller_metadata": "checkpoints/controller/controller_metadata.json",
         }
+        return snapshot
 
     def _send_json(self, data: Any, status: int = 200):
         body = json.dumps(data).encode("utf-8")

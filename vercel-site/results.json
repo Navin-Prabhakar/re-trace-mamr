@@ -9,13 +9,14 @@
       456
     ],
     "base_model": "Qwen2.5-3B-Instruct",
-    "compute_hardware": "PARAM Rudra; CUDA availability reported for Phase 9; exact allocated GPU not recorded",
+    "compute_hardware": "PARAM Rudra; CUDA availability reported for Phase 9; exact allocated GPU not preserved in report artifact",
     "backbone_updated": false,
-    "source": "Phase 6 events, Phase 8 controller checkpoint, and Phase 9 report/CSVs in this repository",
+    "source": "Phase 3, Phase 6, Phase 8 controller, and Phase 9 report/CSVs in this repository",
     "last_updated_local": "2026-12-09T17:59+05:30"
   },
   "published_base_paper": {
     "citation": "Zhang et al., ICLR 2026, Table 11 (Appendix H.6), Qwen2.5-3B-Instruct.",
+    "note": "Published scores use the paper's MATH-trained RL protocol; local runs use frozen Qwen2.5-3B-Instruct on a 25-question subset.",
     "rows": [
       {
         "method": "ReMA",
@@ -39,6 +40,41 @@
       "detail": "The owner reports that MATH-500 work is in progress. No Phase 9 MATH-500 result files or job-status record are present in this workspace snapshot. Phase 6 events are saved, but their log does not identify the dataset."
     }
   },
+  "phase3_pilots": [
+    {
+      "file": "phase3_eval_20q_20261202_225616.json",
+      "timestamp": "20261202_225616",
+      "backend": "huggingface",
+      "model_name": "Qwen2.5-3B-Instruct",
+      "total_questions": 20,
+      "correct_answers": 17,
+      "accuracy_pct": 85.0,
+      "avg_tokens_per_q": 455.9,
+      "total_inference_time_s": 327.493
+    },
+    {
+      "file": "phase3_eval_5q_20261106_181259.json",
+      "timestamp": "20261106_181259",
+      "backend": "mock",
+      "model_name": "Qwen2.5-3B-Instruct",
+      "total_questions": 5,
+      "correct_answers": 0,
+      "accuracy_pct": 0.0,
+      "avg_tokens_per_q": 18.0,
+      "total_inference_time_s": 1.804
+    },
+    {
+      "file": "phase3_eval_5q_20261202_224907.json",
+      "timestamp": "20261202_224907",
+      "backend": "huggingface",
+      "model_name": "Qwen2.5-3B-Instruct",
+      "total_questions": 5,
+      "correct_answers": 3,
+      "accuracy_pct": 60.0,
+      "avg_tokens_per_q": 310.4,
+      "total_inference_time_s": 65.129
+    }
+  ],
   "phase6_collection": {
     "available": true,
     "total_events": 829,
@@ -211,6 +247,296 @@
       "num_examples": 45,
       "loss": 0.0444
     },
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_accuracy": 0.0403,
+        "val_accuracy": 0.1778,
+        "val_macro_f1": 0.1388,
+        "train_loss": 1.9402,
+        "val_loss": 1.7221
+      },
+      {
+        "epoch": 2,
+        "train_accuracy": 0.2381,
+        "val_accuracy": 0.2667,
+        "val_macro_f1": 0.2054,
+        "train_loss": 1.8391,
+        "val_loss": 1.5408
+      },
+      {
+        "epoch": 3,
+        "train_accuracy": 0.2418,
+        "val_accuracy": 0.2889,
+        "val_macro_f1": 0.2143,
+        "train_loss": 1.6826,
+        "val_loss": 1.3348
+      },
+      {
+        "epoch": 4,
+        "train_accuracy": 0.2601,
+        "val_accuracy": 0.2889,
+        "val_macro_f1": 0.2143,
+        "train_loss": 1.5974,
+        "val_loss": 1.1203
+      },
+      {
+        "epoch": 5,
+        "train_accuracy": 0.4029,
+        "val_accuracy": 0.3333,
+        "val_macro_f1": 0.3611,
+        "train_loss": 1.3696,
+        "val_loss": 0.9312
+      },
+      {
+        "epoch": 6,
+        "train_accuracy": 0.4542,
+        "val_accuracy": 0.3333,
+        "val_macro_f1": 0.3491,
+        "train_loss": 1.1475,
+        "val_loss": 0.7777
+      },
+      {
+        "epoch": 7,
+        "train_accuracy": 0.5238,
+        "val_accuracy": 0.4,
+        "val_macro_f1": 0.4385,
+        "train_loss": 1.0073,
+        "val_loss": 0.6566
+      },
+      {
+        "epoch": 8,
+        "train_accuracy": 0.6557,
+        "val_accuracy": 0.5333,
+        "val_macro_f1": 0.5408,
+        "train_loss": 0.826,
+        "val_loss": 0.5674
+      },
+      {
+        "epoch": 9,
+        "train_accuracy": 0.6667,
+        "val_accuracy": 0.6,
+        "val_macro_f1": 0.6267,
+        "train_loss": 0.772,
+        "val_loss": 0.4957
+      },
+      {
+        "epoch": 10,
+        "train_accuracy": 0.6886,
+        "val_accuracy": 0.6444,
+        "val_macro_f1": 0.675,
+        "train_loss": 0.7356,
+        "val_loss": 0.4289
+      },
+      {
+        "epoch": 11,
+        "train_accuracy": 0.707,
+        "val_accuracy": 0.6667,
+        "val_macro_f1": 0.7129,
+        "train_loss": 0.5863,
+        "val_loss": 0.371
+      },
+      {
+        "epoch": 12,
+        "train_accuracy": 0.7179,
+        "val_accuracy": 0.7111,
+        "val_macro_f1": 0.7563,
+        "train_loss": 0.4835,
+        "val_loss": 0.3125
+      },
+      {
+        "epoch": 13,
+        "train_accuracy": 0.8388,
+        "val_accuracy": 0.8889,
+        "val_macro_f1": 0.8652,
+        "train_loss": 0.4154,
+        "val_loss": 0.2685
+      },
+      {
+        "epoch": 14,
+        "train_accuracy": 0.956,
+        "val_accuracy": 0.9111,
+        "val_macro_f1": 0.8983,
+        "train_loss": 0.3379,
+        "val_loss": 0.2203
+      },
+      {
+        "epoch": 15,
+        "train_accuracy": 0.9634,
+        "val_accuracy": 0.9111,
+        "val_macro_f1": 0.8983,
+        "train_loss": 0.3096,
+        "val_loss": 0.1824
+      },
+      {
+        "epoch": 16,
+        "train_accuracy": 0.9744,
+        "val_accuracy": 0.9333,
+        "val_macro_f1": 0.9316,
+        "train_loss": 0.2839,
+        "val_loss": 0.1467
+      },
+      {
+        "epoch": 17,
+        "train_accuracy": 0.9744,
+        "val_accuracy": 0.9556,
+        "val_macro_f1": 0.9673,
+        "train_loss": 0.1999,
+        "val_loss": 0.1181
+      },
+      {
+        "epoch": 18,
+        "train_accuracy": 0.9744,
+        "val_accuracy": 0.9556,
+        "val_macro_f1": 0.9673,
+        "train_loss": 0.1989,
+        "val_loss": 0.0999
+      },
+      {
+        "epoch": 19,
+        "train_accuracy": 0.9744,
+        "val_accuracy": 0.9556,
+        "val_macro_f1": 0.9673,
+        "train_loss": 0.1594,
+        "val_loss": 0.0911
+      },
+      {
+        "epoch": 20,
+        "train_accuracy": 0.9744,
+        "val_accuracy": 0.9556,
+        "val_macro_f1": 0.9673,
+        "train_loss": 0.1636,
+        "val_loss": 0.0791
+      },
+      {
+        "epoch": 21,
+        "train_accuracy": 0.9744,
+        "val_accuracy": 0.9556,
+        "val_macro_f1": 0.9673,
+        "train_loss": 0.1255,
+        "val_loss": 0.0654
+      },
+      {
+        "epoch": 22,
+        "train_accuracy": 0.9744,
+        "val_accuracy": 0.9556,
+        "val_macro_f1": 0.9673,
+        "train_loss": 0.1154,
+        "val_loss": 0.06
+      },
+      {
+        "epoch": 23,
+        "train_accuracy": 0.9744,
+        "val_accuracy": 0.9556,
+        "val_macro_f1": 0.9673,
+        "train_loss": 0.0896,
+        "val_loss": 0.0528
+      },
+      {
+        "epoch": 24,
+        "train_accuracy": 0.9744,
+        "val_accuracy": 0.9556,
+        "val_macro_f1": 0.9673,
+        "train_loss": 0.0961,
+        "val_loss": 0.0504
+      },
+      {
+        "epoch": 25,
+        "train_accuracy": 0.9817,
+        "val_accuracy": 0.9556,
+        "val_macro_f1": 0.9673,
+        "train_loss": 0.1008,
+        "val_loss": 0.0441
+      },
+      {
+        "epoch": 26,
+        "train_accuracy": 1.0,
+        "val_accuracy": 1.0,
+        "val_macro_f1": 1.0,
+        "train_loss": 0.1088,
+        "val_loss": 0.0444
+      },
+      {
+        "epoch": 27,
+        "train_accuracy": 1.0,
+        "val_accuracy": 1.0,
+        "val_macro_f1": 1.0,
+        "train_loss": 0.1081,
+        "val_loss": 0.0415
+      },
+      {
+        "epoch": 28,
+        "train_accuracy": 1.0,
+        "val_accuracy": 1.0,
+        "val_macro_f1": 1.0,
+        "train_loss": 0.06,
+        "val_loss": 0.0354
+      },
+      {
+        "epoch": 29,
+        "train_accuracy": 1.0,
+        "val_accuracy": 1.0,
+        "val_macro_f1": 1.0,
+        "train_loss": 0.0655,
+        "val_loss": 0.0328
+      },
+      {
+        "epoch": 30,
+        "train_accuracy": 1.0,
+        "val_accuracy": 1.0,
+        "val_macro_f1": 1.0,
+        "train_loss": 0.0719,
+        "val_loss": 0.0304
+      },
+      {
+        "epoch": 31,
+        "train_accuracy": 0.9853,
+        "val_accuracy": 0.9778,
+        "val_macro_f1": 0.9832,
+        "train_loss": 0.0816,
+        "val_loss": 0.031
+      },
+      {
+        "epoch": 32,
+        "train_accuracy": 1.0,
+        "val_accuracy": 1.0,
+        "val_macro_f1": 1.0,
+        "train_loss": 0.0562,
+        "val_loss": 0.0283
+      },
+      {
+        "epoch": 33,
+        "train_accuracy": 1.0,
+        "val_accuracy": 1.0,
+        "val_macro_f1": 1.0,
+        "train_loss": 0.0453,
+        "val_loss": 0.0244
+      },
+      {
+        "epoch": 34,
+        "train_accuracy": 1.0,
+        "val_accuracy": 1.0,
+        "val_macro_f1": 1.0,
+        "train_loss": 0.048,
+        "val_loss": 0.024
+      },
+      {
+        "epoch": 35,
+        "train_accuracy": 1.0,
+        "val_accuracy": 1.0,
+        "val_macro_f1": 1.0,
+        "train_loss": 0.0447,
+        "val_loss": 0.0193
+      },
+      {
+        "epoch": 36,
+        "train_accuracy": 1.0,
+        "val_accuracy": 1.0,
+        "val_macro_f1": 1.0,
+        "train_loss": 0.0389,
+        "val_loss": 0.0171
+      }
+    ],
     "python_version": "3.10.13",
     "torch_version": "2.2.1",
     "evaluated_in_saved_gsm8k_phase9": false
@@ -396,13 +722,22 @@
       "avg_tokens_mean": "1886.9467"
     }
   ],
+  "paired_tests": {
+    "full_restart_vs_heuristic_seed0": {
+      "n_pairs": 25,
+      "mean_diff_b_minus_a": 0.0,
+      "t_statistic": 0.0,
+      "discordant_a0_b1": 1,
+      "discordant_a1_b0": 1,
+      "mcnemar_chi2": 0.5
+    }
+  },
   "limitations": [
     "The saved Phase 9 GSM8K benchmark table is a 25-question subset over three seeds evaluated before the Dec 9 controller retrain.",
     "The owner reports MATH-500 work in progress, but this workspace has no Phase 9 MATH-500 outputs or scheduler-status record. Phase 6 events do not include a dataset label, so they cannot be attributed to MATH-500 from this file alone.",
     "The Dec 9 controller checkpoint reports 382 examples split 273/45/64 and best validation macro-F1 1.00 at epoch 26; validation contains no ROLLBACK_1/2/3 examples, and no saved test-split metrics or dataset split files are available for independent audit.",
     "Phase 6 event logs contain 829 action events across 230 trajectory identifiers; the log labels the controller/policy as heuristic in the trajectory id, not the dataset.",
     "The exact PARAM Rudra GPU allocation, CPU, RAM, CUDA driver, and Phase 9 decoding settings are not recorded in the saved report.",
-    "In the Dec 9 controller validation split (45 examples), ROLLBACK_1/2/3 have zero validation support despite reaching 1.00 macro-F1 on the four present classes.",
     "Discarded-token ratio values above 1.0 occur in the saved GSM8K Phase 9 aggregates and should not be interpreted as literal percentages."
   ]
 }
