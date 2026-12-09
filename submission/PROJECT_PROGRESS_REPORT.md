@@ -18,7 +18,7 @@
 - Component ablations for verification, causal feature, disagreement, token cost, memory capacity, and controller variant.
 - Newly retrained controller model, training history, metadata, and validation metrics.
 - Evidence-corrected frontend and Vercel static read-only site files; the public deployment itself is not completed.
-- A full detailed report, two-page write-up, and submission ZIP are being refreshed from the current folder contents.
+- The detailed report, two-page write-up, PDFs, figures, and submission ZIP have been refreshed from the current workspace artifacts.
 
 ## Measured GSM8K snapshot (pre-retraining)
 

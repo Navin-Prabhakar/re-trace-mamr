@@ -9,7 +9,7 @@
       456
     ],
     "base_model": "Qwen2.5-3B-Instruct",
-    "compute_hardware": "NVIDIA A100 80GB PCIe (PARAM Rudra)",
+    "compute_hardware": "PARAM Rudra; CUDA availability reported for Phase 9; exact allocated GPU not recorded",
     "backbone_updated": false,
     "source": "Phase 6 events, Phase 8 controller checkpoint, and Phase 9 report/CSVs in this repository",
     "last_updated_local": "2026-12-09T17:59+05:30"
@@ -21,7 +21,7 @@
     },
     "MATH-500": {
       "status": "in_progress_pipeline",
-      "detail": "Phase 6 trajectory collection (90 MATH-500 problems) and Phase 8 controller retraining (382 total samples, 1.00 validation macro-F1) are synchronized; Phase 9 MATH-500 evaluation (SLURM 124454) is queued."
+      "detail": "The owner reports that MATH-500 work is in progress. No Phase 9 MATH-500 result files or job-status record are present in this workspace snapshot. Phase 6 events are saved, but their log does not identify the dataset."
     }
   },
   "phase6_collection": {
@@ -383,7 +383,10 @@
   ],
   "limitations": [
     "The saved Phase 9 GSM8K benchmark table is a 25-question subset over three seeds evaluated before the Dec 9 controller retrain.",
-    "MATH-500 Phase 6 trajectory collection and Phase 8 controller retraining are complete, while Phase 9 MATH-500 benchmark evaluation (SLURM 124454) is still queued.",
+    "The owner reports MATH-500 work in progress, but this workspace has no Phase 9 MATH-500 outputs or scheduler-status record. Phase 6 events do not include a dataset label, so they cannot be attributed to MATH-500 from this file alone.",
+    "The Dec 9 controller checkpoint reports 382 examples split 273/45/64 and best validation macro-F1 1.00 at epoch 26; validation contains no ROLLBACK_1/2/3 examples, and no saved test-split metrics or dataset split files are available for independent audit.",
+    "Phase 6 event logs contain 829 action events across 230 trajectory identifiers; the log labels the controller/policy as heuristic in the trajectory id, not the dataset.",
+    "The exact PARAM Rudra GPU allocation, CPU, RAM, CUDA driver, and Phase 9 decoding settings are not recorded in the saved report.",
     "In the Dec 9 controller validation split (45 examples), ROLLBACK_1/2/3 have zero validation support despite reaching 1.00 macro-F1 on the four present classes.",
     "Discarded-token ratio values above 1.0 occur in the saved GSM8K Phase 9 aggregates and should not be interpreted as literal percentages."
   ]

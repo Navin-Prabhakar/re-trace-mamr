@@ -32,6 +32,8 @@ The newly retrained MLP has hidden dimensions [32,16], ReLU, dropout 0.2; seed 4
 
 These are 25-question GSM8K aggregates over three seeds, recorded before the Dec 9 controller retrain. Always rollback-1 has the highest listed Pass@1 but uses substantially more tokens. The heuristic does not exceed the Dr. MAMR-style row. The older learned controller has no recovery events in the main table. In ablations, removing verification (0.920) and increasing memory to K=5 (0.933) both exceed full K=3 (0.907), so component effectiveness is not established. A saved discarded-token ratio of 1.3003 for full restart also needs auditing before being interpreted as a percentage.
 
+For context, the base paper’s 3B-model Table 11 reports 85.37% GSM8K Pass@1 for Dr. MAMR. The local full K=3 point estimate is 90.67%, but the comparison is not controlled: the local run uses only 25 questions and a frozen backbone, while the paper uses its own trained model and evaluation protocol. It is not evidence that this project outperforms the paper.
+
 ![Saved GSM8K Pass@1 comparison](figures/01_accuracy_comparison.png)
 
 ## Current status and conclusion
