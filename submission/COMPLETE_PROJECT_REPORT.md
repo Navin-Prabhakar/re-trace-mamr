@@ -203,6 +203,8 @@ The defensible conclusion is that selective checkpoint recovery and its experime
 
 ## References
 
-1. Z. Zhang, X. Li, Y. Lin, H. Liu, R. Chandradevan, L. Wu, M. Lin, F. Wang, X. Tang, Q. He, and S. Wang. “Unlocking the Power of Multi-Agent LLM for Reasoning: From Lazy Agents to Deliberation.” *Proceedings of the International Conference on Learning Representations (ICLR)*, 2026. See Table 11, Appendix H.6 for Qwen2.5-3B-Instruct results.
-2. *ReTrace-MAMR: Selective Rollback and Verified Episodic Memory for Multi-Agent Reasoning, Publication-Oriented B.Tech Research Project Guide.* Supplied project guide, 2026.
-3. GSM8K test data and MATH-500 test data as present in the project archive; Phase 9 saved report and aggregate CSVs are the sources for local metrics.
+[1] Z. Zhang et al. “Unlocking the Power of Multi-Agent LLM for Reasoning: From Lazy Agents to Deliberation.” ICLR 2026, Table 11 and Appendix H.6.
+
+[2] *ReTrace-MAMR: Selective Rollback and Verified Episodic Memory for Multi-Agent Reasoning, Publication-Oriented B.Tech Research Project Guide.* Supplied project guide, 2026.
+
+[3] Project artifacts: GSM8K and MATH-500 test data files, Phase 9 evaluation report, and aggregate result CSVs.
