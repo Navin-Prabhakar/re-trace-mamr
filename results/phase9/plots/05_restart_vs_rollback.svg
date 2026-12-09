@@ -16,14 +16,14 @@
 <rect x="435.8" y="265.0" width="56.0" height="0.0" fill="#2b6cb0" rx="3" />
 <text x="463.8" y="259.0" text-anchor="middle" font-size="11" fill="#1a202c">0.000</text>
 <text x="463.8" y="283.0" text-anchor="end" transform="rotate(-25 463.8 283.0)" font-size="11" fill="#2d3748">always_revise</text>
-<rect x="548.2" y="193.3" width="56.0" height="71.7" fill="#2b6cb0" rx="3" />
-<text x="576.2" y="187.3" text-anchor="middle" font-size="11" fill="#1a202c">0.333</text>
+<rect x="548.2" y="50.0" width="56.0" height="215.0" fill="#2b6cb0" rx="3" />
+<text x="576.2" y="44.0" text-anchor="middle" font-size="11" fill="#1a202c">47.667</text>
 <text x="576.2" y="283.0" text-anchor="end" transform="rotate(-25 576.2 283.0)" font-size="11" fill="#2d3748">always_rollback_1</text>
 <rect x="660.8" y="265.0" width="56.0" height="0.0" fill="#2b6cb0" rx="3" />
 <text x="688.8" y="259.0" text-anchor="middle" font-size="11" fill="#1a202c">0.000</text>
 <text x="688.8" y="283.0" text-anchor="end" transform="rotate(-25 688.8 283.0)" font-size="11" fill="#2d3748">full_restart</text>
-<rect x="773.2" y="265.0" width="56.0" height="0.0" fill="#2b6cb0" rx="3" />
-<text x="801.2" y="259.0" text-anchor="middle" font-size="11" fill="#1a202c">0.000</text>
+<rect x="773.2" y="260.5" width="56.0" height="4.5" fill="#2b6cb0" rx="3" />
+<text x="801.2" y="254.5" text-anchor="middle" font-size="11" fill="#1a202c">1.000</text>
 <text x="801.2" y="283.0" text-anchor="end" transform="rotate(-25 801.2 283.0)" font-size="11" fill="#2d3748">heuristic</text>
 <rect x="885.8" y="265.0" width="56.0" height="0.0" fill="#2b6cb0" rx="3" />
 <text x="913.8" y="259.0" text-anchor="middle" font-size="11" fill="#1a202c">0.000</text>

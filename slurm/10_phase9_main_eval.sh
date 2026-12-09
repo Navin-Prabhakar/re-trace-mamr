@@ -47,7 +47,7 @@ fi
 DATASET="${DATASET:-gsm8k}"
 NUM_QUESTIONS="${NUM_QUESTIONS:-25}"
 OUTPUT_DIR="${OUTPUT_DIR:-results/phase9}"
-OVERWRITE_FLAG="${OVERWRITE_FLAG:---overwrite}"
+OVERWRITE_FLAG="${OVERWRITE_FLAG---overwrite}"
 
 python phase9.py \
     --mode eval \

@@ -1,20 +1,20 @@
 {
-  "accuracy": 0.5,
-  "macro_precision": 0.3333,
-  "macro_recall": 0.5,
-  "macro_f1": 0.3889,
+  "accuracy": 0.125,
+  "macro_precision": 0.1111,
+  "macro_recall": 0.6667,
+  "macro_f1": 0.1846,
   "per_class": {
     "CONTINUE": {
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1": 0.0,
-      "support": 0
+      "precision": 0.0833,
+      "recall": 1.0,
+      "f1": 0.1538,
+      "support": 1
     },
     "REVISE_LAST": {
-      "precision": 0.5,
+      "precision": 0.25,
       "recall": 1.0,
-      "f1": 0.6667,
-      "support": 3
+      "f1": 0.4,
+      "support": 1
     },
     "ROLLBACK_1": {
       "precision": 0.0,
@@ -35,20 +35,38 @@
       "support": 0
     },
     "FULL_RESTART": {
-      "precision": 0.5,
-      "recall": 0.5,
-      "f1": 0.5,
-      "support": 6
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0
     },
     "FINISH": {
       "precision": 0.0,
       "recall": 0.0,
       "f1": 0.0,
-      "support": 3
+      "support": 14
     }
   },
   "confusion_matrix": [
     [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
       0,
       0,
       0,
@@ -59,59 +77,41 @@
     ],
     [
       0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      11,
       3,
       0,
       0,
       0,
       0,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      3,
-      0,
-      0,
-      0,
-      3,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      0,
-      3,
       0
     ]
   ],
-  "num_examples": 12,
-  "loss": 1.4347
+  "num_examples": 16,
+  "loss": 1.6457
 }

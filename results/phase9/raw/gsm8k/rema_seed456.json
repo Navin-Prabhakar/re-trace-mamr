@@ -13,22 +13,22 @@
       "reference_answer": "He was travelling at full speed for 4-1=<<4-1=3>>3 hours\nSo he went 3*10=<<3*10=30>>30 miles\nThat means it takes 30/6=<<30/6=5>>5 hours to get back\n#### 5",
       "final_answer": "5",
       "baseline_mode": "rema",
-      "extracted_answer": "5 \\text{ hours}",
-      "is_correct": false,
+      "extracted_answer": "5",
+      "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 2323,
+      "total_tokens": 2074,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 71.248,
+      "inference_time_s": 132.513,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p52_t1_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
-          "extracted_answer": "\\frac{2D}{15} \\text{ hours}",
+          "verification_status": "PASSED",
+          "eligible": true,
+          "extracted_answer": "5",
           "action": "CONTINUE",
           "execution_status": "succeeded",
           "decision_reason": "rema_baseline_no_recovery"
@@ -36,9 +36,9 @@
         {
           "turn": 2,
           "checkpoint_id": "p52_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
-          "extracted_answer": "3.33 \\, \\text{hours}",
+          "verification_status": "PASSED",
+          "eligible": true,
+          "extracted_answer": "5",
           "action": "CONTINUE",
           "execution_status": "succeeded",
           "decision_reason": "rema_baseline_no_recovery"
@@ -46,9 +46,9 @@
         {
           "turn": 3,
           "checkpoint_id": "p52_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
-          "extracted_answer": "\\frac{D}{6}",
+          "verification_status": "PASSED",
+          "eligible": true,
+          "extracted_answer": "5",
           "action": "CONTINUE",
           "execution_status": "succeeded",
           "decision_reason": "rema_baseline_no_recovery"
@@ -56,9 +56,9 @@
         {
           "turn": 4,
           "checkpoint_id": "p52_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
-          "extracted_answer": "5 \\text{ hours}",
+          "verification_status": "PASSED",
+          "eligible": true,
+          "extracted_answer": "5",
           "action": "FINISH",
           "execution_status": "succeeded",
           "decision_reason": "rema_baseline_no_recovery"
@@ -80,10 +80,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 795,
-          "tokens_after_action": 795,
-          "latency": 24.273,
-          "timestamp": "2026-12-04T10:23:57.322761+00:00"
+          "tokens_before_action": 421,
+          "tokens_after_action": 421,
+          "latency": 23.977,
+          "timestamp": "2026-12-08T08:39:21.406243+00:00"
         },
         {
           "problem_id": "52",
@@ -100,10 +100,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1187,
-          "tokens_after_action": 1187,
-          "latency": 12.263,
-          "timestamp": "2026-12-04T10:24:09.590064+00:00"
+          "tokens_before_action": 917,
+          "tokens_after_action": 917,
+          "latency": 29.304,
+          "timestamp": "2026-12-08T08:39:50.733327+00:00"
         },
         {
           "problem_id": "52",
@@ -120,10 +120,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1751,
-          "tokens_after_action": 1751,
-          "latency": 17.279,
-          "timestamp": "2026-12-04T10:24:26.872462+00:00"
+          "tokens_before_action": 1571,
+          "tokens_after_action": 1571,
+          "latency": 47.384,
+          "timestamp": "2026-12-08T08:40:38.211397+00:00"
         },
         {
           "problem_id": "52",
@@ -140,10 +140,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 2323,
-          "tokens_after_action": 2323,
-          "latency": 17.416,
-          "timestamp": "2026-12-04T10:24:44.292120+00:00"
+          "tokens_before_action": 2074,
+          "tokens_after_action": 2074,
+          "latency": 31.599,
+          "timestamp": "2026-12-08T08:41:09.819160+00:00"
         }
       ]
     },
@@ -156,18 +156,18 @@
       "extracted_answer": "40",
       "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 2208,
+      "total_tokens": 1731,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 65.914,
+      "inference_time_s": 112.383,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p55_t1_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "40",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -176,8 +176,8 @@
         {
           "turn": 2,
           "checkpoint_id": "p55_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "40",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -186,8 +186,8 @@
         {
           "turn": 3,
           "checkpoint_id": "p55_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "40",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -196,8 +196,8 @@
         {
           "turn": 4,
           "checkpoint_id": "p55_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "40",
           "action": "FINISH",
           "execution_status": "succeeded",
@@ -220,10 +220,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 445,
-          "tokens_after_action": 445,
-          "latency": 13.573,
-          "timestamp": "2026-12-04T10:24:57.870279+00:00"
+          "tokens_before_action": 345,
+          "tokens_after_action": 345,
+          "latency": 20.375,
+          "timestamp": "2026-12-08T08:41:30.232791+00:00"
         },
         {
           "problem_id": "55",
@@ -240,10 +240,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 792,
-          "tokens_after_action": 792,
-          "latency": 10.34,
-          "timestamp": "2026-12-04T10:25:08.213009+00:00"
+          "tokens_before_action": 854,
+          "tokens_after_action": 854,
+          "latency": 31.107,
+          "timestamp": "2026-12-08T08:42:01.346519+00:00"
         },
         {
           "problem_id": "55",
@@ -260,10 +260,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1344,
-          "tokens_after_action": 1344,
-          "latency": 16.368,
-          "timestamp": "2026-12-04T10:25:24.583762+00:00"
+          "tokens_before_action": 1251,
+          "tokens_after_action": 1251,
+          "latency": 30.244,
+          "timestamp": "2026-12-08T08:42:31.818325+00:00"
         },
         {
           "problem_id": "55",
@@ -280,10 +280,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 2208,
-          "tokens_after_action": 2208,
-          "latency": 25.619,
-          "timestamp": "2026-12-04T10:25:50.207106+00:00"
+          "tokens_before_action": 1731,
+          "tokens_after_action": 1731,
+          "latency": 30.375,
+          "timestamp": "2026-12-08T08:43:02.202148+00:00"
         }
       ]
     },
@@ -296,18 +296,18 @@
       "extracted_answer": "1430",
       "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 1412,
+      "total_tokens": 1671,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 42.935,
+      "inference_time_s": 111.995,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p62_t1_reasoner",
-          "verification_status": "FAILED",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "1430",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -316,9 +316,9 @@
         {
           "turn": 2,
           "checkpoint_id": "p62_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
-          "extracted_answer": null,
+          "verification_status": "PASSED",
+          "eligible": true,
+          "extracted_answer": "1430",
           "action": "CONTINUE",
           "execution_status": "succeeded",
           "decision_reason": "rema_baseline_no_recovery"
@@ -326,8 +326,8 @@
         {
           "turn": 3,
           "checkpoint_id": "p62_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "1430",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -336,8 +336,8 @@
         {
           "turn": 4,
           "checkpoint_id": "p62_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "1430",
           "action": "FINISH",
           "execution_status": "succeeded",
@@ -360,10 +360,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 332,
-          "tokens_after_action": 332,
-          "latency": 10.144,
-          "timestamp": "2026-12-04T10:26:00.355243+00:00"
+          "tokens_before_action": 309,
+          "tokens_after_action": 309,
+          "latency": 18.513,
+          "timestamp": "2026-12-08T08:43:20.820226+00:00"
         },
         {
           "problem_id": "62",
@@ -380,10 +380,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 717,
-          "tokens_after_action": 717,
-          "latency": 11.458,
-          "timestamp": "2026-12-04T10:26:11.816201+00:00"
+          "tokens_before_action": 766,
+          "tokens_after_action": 766,
+          "latency": 28.292,
+          "timestamp": "2026-12-08T08:43:49.119296+00:00"
         },
         {
           "problem_id": "62",
@@ -400,10 +400,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1067,
-          "tokens_after_action": 1067,
-          "latency": 10.881,
-          "timestamp": "2026-12-04T10:26:22.700605+00:00"
+          "tokens_before_action": 1174,
+          "tokens_after_action": 1174,
+          "latency": 25.754,
+          "timestamp": "2026-12-08T08:44:14.879748+00:00"
         },
         {
           "problem_id": "62",
@@ -420,10 +420,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1412,
-          "tokens_after_action": 1412,
-          "latency": 10.438,
-          "timestamp": "2026-12-04T10:26:33.141982+00:00"
+          "tokens_before_action": 1671,
+          "tokens_after_action": 1671,
+          "latency": 39.19,
+          "timestamp": "2026-12-08T08:44:54.197235+00:00"
         }
       ]
     },
@@ -436,18 +436,18 @@
       "extracted_answer": "36",
       "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 2076,
+      "total_tokens": 1763,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 62.989,
+      "inference_time_s": 104.79,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p66_t1_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "36",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -456,8 +456,8 @@
         {
           "turn": 2,
           "checkpoint_id": "p66_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "36",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -466,8 +466,8 @@
         {
           "turn": 3,
           "checkpoint_id": "p66_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "36",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -476,8 +476,8 @@
         {
           "turn": 4,
           "checkpoint_id": "p66_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "36",
           "action": "FINISH",
           "execution_status": "succeeded",
@@ -500,10 +500,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 509,
-          "tokens_after_action": 509,
-          "latency": 15.224,
-          "timestamp": "2026-12-04T10:26:48.369647+00:00"
+          "tokens_before_action": 563,
+          "tokens_after_action": 563,
+          "latency": 32.581,
+          "timestamp": "2026-12-08T08:45:26.834350+00:00"
         },
         {
           "problem_id": "66",
@@ -520,10 +520,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1066,
-          "tokens_after_action": 1066,
-          "latency": 17.463,
-          "timestamp": "2026-12-04T10:27:05.836479+00:00"
+          "tokens_before_action": 1112,
+          "tokens_after_action": 1112,
+          "latency": 32.638,
+          "timestamp": "2026-12-08T08:45:59.482360+00:00"
         },
         {
           "problem_id": "66",
@@ -540,10 +540,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1609,
-          "tokens_after_action": 1609,
-          "latency": 16.286,
-          "timestamp": "2026-12-04T10:27:22.126320+00:00"
+          "tokens_before_action": 1458,
+          "tokens_after_action": 1458,
+          "latency": 20.72,
+          "timestamp": "2026-12-08T08:46:20.209462+00:00"
         },
         {
           "problem_id": "66",
@@ -560,10 +560,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 2076,
-          "tokens_after_action": 2076,
-          "latency": 14.001,
-          "timestamp": "2026-12-04T10:27:36.130950+00:00"
+          "tokens_before_action": 1763,
+          "tokens_after_action": 1763,
+          "latency": 18.772,
+          "timestamp": "2026-12-08T08:46:38.989058+00:00"
         }
       ]
     },
@@ -576,18 +576,18 @@
       "extracted_answer": "122",
       "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 2180,
+      "total_tokens": 1906,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 66.251,
+      "inference_time_s": 123.546,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p179_t1_reasoner",
-          "verification_status": "FAILED",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "122",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -596,8 +596,8 @@
         {
           "turn": 2,
           "checkpoint_id": "p179_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "122",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -606,8 +606,8 @@
         {
           "turn": 3,
           "checkpoint_id": "p179_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "122",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -616,8 +616,8 @@
         {
           "turn": 4,
           "checkpoint_id": "p179_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "122",
           "action": "FINISH",
           "execution_status": "succeeded",
@@ -640,10 +640,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 682,
-          "tokens_after_action": 682,
-          "latency": 20.343,
-          "timestamp": "2026-12-04T10:27:56.477865+00:00"
+          "tokens_before_action": 431,
+          "tokens_after_action": 431,
+          "latency": 31.631,
+          "timestamp": "2026-12-08T08:47:10.801937+00:00"
         },
         {
           "problem_id": "179",
@@ -660,10 +660,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1183,
-          "tokens_after_action": 1183,
-          "latency": 15.564,
-          "timestamp": "2026-12-04T10:28:12.045447+00:00"
+          "tokens_before_action": 942,
+          "tokens_after_action": 942,
+          "latency": 34.42,
+          "timestamp": "2026-12-08T08:47:45.331192+00:00"
         },
         {
           "problem_id": "179",
@@ -680,10 +680,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1716,
-          "tokens_after_action": 1716,
-          "latency": 16.008,
-          "timestamp": "2026-12-04T10:28:28.057055+00:00"
+          "tokens_before_action": 1458,
+          "tokens_after_action": 1458,
+          "latency": 30.526,
+          "timestamp": "2026-12-08T08:48:15.864003+00:00"
         },
         {
           "problem_id": "179",
@@ -700,10 +700,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 2180,
-          "tokens_after_action": 2180,
-          "latency": 14.321,
-          "timestamp": "2026-12-04T10:28:42.381746+00:00"
+          "tokens_before_action": 1906,
+          "tokens_after_action": 1906,
+          "latency": 26.664,
+          "timestamp": "2026-12-08T08:48:42.535264+00:00"
         }
       ]
     },
@@ -713,22 +713,22 @@
       "reference_answer": "The flock needs 35 pounds per week because 10 x 3.5 = <<10*3.5=35>>35\nThey need 5 pounds per day because 35 / 7 = <<35/7=5>>5\n#### 5",
       "final_answer": "5",
       "baseline_mode": "rema",
-      "extracted_answer": "5",
-      "is_correct": true,
+      "extracted_answer": "50",
+      "is_correct": false,
       "turns_executed": 4,
-      "total_tokens": 1590,
+      "total_tokens": 2423,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 49.199,
+      "inference_time_s": 147.215,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p192_t1_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
-          "extracted_answer": "5",
+          "verification_status": "PASSED",
+          "eligible": true,
+          "extracted_answer": "50",
           "action": "CONTINUE",
           "execution_status": "succeeded",
           "decision_reason": "rema_baseline_no_recovery"
@@ -736,9 +736,9 @@
         {
           "turn": 2,
           "checkpoint_id": "p192_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
-          "extracted_answer": "5",
+          "verification_status": "PASSED",
+          "eligible": true,
+          "extracted_answer": "50",
           "action": "CONTINUE",
           "execution_status": "succeeded",
           "decision_reason": "rema_baseline_no_recovery"
@@ -746,9 +746,9 @@
         {
           "turn": 3,
           "checkpoint_id": "p192_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
-          "extracted_answer": "5",
+          "verification_status": "PASSED",
+          "eligible": true,
+          "extracted_answer": "50",
           "action": "CONTINUE",
           "execution_status": "succeeded",
           "decision_reason": "rema_baseline_no_recovery"
@@ -756,9 +756,9 @@
         {
           "turn": 4,
           "checkpoint_id": "p192_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
-          "extracted_answer": "5",
+          "verification_status": "PASSED",
+          "eligible": true,
+          "extracted_answer": "50",
           "action": "FINISH",
           "execution_status": "succeeded",
           "decision_reason": "rema_baseline_no_recovery"
@@ -780,10 +780,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 575,
-          "tokens_after_action": 575,
-          "latency": 17.209,
-          "timestamp": "2026-12-04T10:28:59.594588+00:00"
+          "tokens_before_action": 549,
+          "tokens_after_action": 549,
+          "latency": 31.862,
+          "timestamp": "2026-12-08T08:49:14.577004+00:00"
         },
         {
           "problem_id": "192",
@@ -800,10 +800,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 949,
-          "tokens_after_action": 949,
-          "latency": 11.64,
-          "timestamp": "2026-12-04T10:29:11.237402+00:00"
+          "tokens_before_action": 1195,
+          "tokens_after_action": 1195,
+          "latency": 38.829,
+          "timestamp": "2026-12-08T08:49:53.413837+00:00"
         },
         {
           "problem_id": "192",
@@ -820,10 +820,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1285,
-          "tokens_after_action": 1285,
-          "latency": 11.029,
-          "timestamp": "2026-12-04T10:29:22.269095+00:00"
+          "tokens_before_action": 1796,
+          "tokens_after_action": 1796,
+          "latency": 37.106,
+          "timestamp": "2026-12-08T08:50:30.528712+00:00"
         },
         {
           "problem_id": "192",
@@ -840,10 +840,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1590,
-          "tokens_after_action": 1590,
-          "latency": 9.308,
-          "timestamp": "2026-12-04T10:29:31.580656+00:00"
+          "tokens_before_action": 2423,
+          "tokens_after_action": 2423,
+          "latency": 39.146,
+          "timestamp": "2026-12-08T08:51:09.683383+00:00"
         }
       ]
     },
@@ -856,19 +856,19 @@
       "extracted_answer": "145",
       "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 2950,
+      "total_tokens": 2570,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 89.234,
+      "inference_time_s": 178.399,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p210_t1_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
-          "extracted_answer": "20",
+          "verification_status": "PASSED",
+          "eligible": true,
+          "extracted_answer": "145",
           "action": "CONTINUE",
           "execution_status": "succeeded",
           "decision_reason": "rema_baseline_no_recovery"
@@ -876,8 +876,8 @@
         {
           "turn": 2,
           "checkpoint_id": "p210_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "145",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -886,9 +886,9 @@
         {
           "turn": 3,
           "checkpoint_id": "p210_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
-          "extracted_answer": "145",
+          "verification_status": "PASSED",
+          "eligible": true,
+          "extracted_answer": "155",
           "action": "CONTINUE",
           "execution_status": "succeeded",
           "decision_reason": "rema_baseline_no_recovery"
@@ -896,8 +896,8 @@
         {
           "turn": 4,
           "checkpoint_id": "p210_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "145",
           "action": "FINISH",
           "execution_status": "succeeded",
@@ -920,10 +920,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 472,
-          "tokens_after_action": 472,
-          "latency": 14.306,
-          "timestamp": "2026-12-04T10:29:45.890189+00:00"
+          "tokens_before_action": 518,
+          "tokens_after_action": 518,
+          "latency": 39.422,
+          "timestamp": "2026-12-08T08:51:49.468212+00:00"
         },
         {
           "problem_id": "210",
@@ -940,10 +940,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1237,
-          "tokens_after_action": 1237,
-          "latency": 23.132,
-          "timestamp": "2026-12-04T10:30:09.025037+00:00"
+          "tokens_before_action": 1102,
+          "tokens_after_action": 1102,
+          "latency": 45.197,
+          "timestamp": "2026-12-08T08:52:34.781057+00:00"
         },
         {
           "problem_id": "210",
@@ -960,10 +960,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1914,
-          "tokens_after_action": 1914,
-          "latency": 20.841,
-          "timestamp": "2026-12-04T10:30:29.869459+00:00"
+          "tokens_before_action": 1619,
+          "tokens_after_action": 1619,
+          "latency": 33.155,
+          "timestamp": "2026-12-08T08:53:07.944139+00:00"
         },
         {
           "problem_id": "210",
@@ -980,10 +980,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 2950,
-          "tokens_after_action": 2950,
-          "latency": 30.941,
-          "timestamp": "2026-12-04T10:31:00.814509+00:00"
+          "tokens_before_action": 2570,
+          "tokens_after_action": 2570,
+          "latency": 60.195,
+          "timestamp": "2026-12-08T08:54:08.149663+00:00"
         }
       ]
     },
@@ -996,18 +996,18 @@
       "extracted_answer": "1",
       "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 1914,
+      "total_tokens": 1918,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 58.734,
+      "inference_time_s": 113.15,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p229_t1_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "1",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -1016,8 +1016,8 @@
         {
           "turn": 2,
           "checkpoint_id": "p229_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "1",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -1026,8 +1026,8 @@
         {
           "turn": 3,
           "checkpoint_id": "p229_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "1",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -1036,8 +1036,8 @@
         {
           "turn": 4,
           "checkpoint_id": "p229_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "1",
           "action": "FINISH",
           "execution_status": "succeeded",
@@ -1060,10 +1060,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 567,
-          "tokens_after_action": 567,
-          "latency": 17.813,
-          "timestamp": "2026-12-04T10:31:18.631219+00:00"
+          "tokens_before_action": 563,
+          "tokens_after_action": 563,
+          "latency": 32.401,
+          "timestamp": "2026-12-08T08:54:40.608200+00:00"
         },
         {
           "problem_id": "229",
@@ -1080,10 +1080,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1003,
-          "tokens_after_action": 1003,
-          "latency": 13.093,
-          "timestamp": "2026-12-04T10:31:31.727680+00:00"
+          "tokens_before_action": 1071,
+          "tokens_after_action": 1071,
+          "latency": 30.207,
+          "timestamp": "2026-12-08T08:55:10.857863+00:00"
         },
         {
           "problem_id": "229",
@@ -1100,10 +1100,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1430,
-          "tokens_after_action": 1430,
-          "latency": 12.826,
-          "timestamp": "2026-12-04T10:31:44.557046+00:00"
+          "tokens_before_action": 1409,
+          "tokens_after_action": 1409,
+          "latency": 20.0,
+          "timestamp": "2026-12-08T08:55:30.865675+00:00"
         },
         {
           "problem_id": "229",
@@ -1120,10 +1120,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1914,
-          "tokens_after_action": 1914,
-          "latency": 14.989,
-          "timestamp": "2026-12-04T10:31:59.548939+00:00"
+          "tokens_before_action": 1918,
+          "tokens_after_action": 1918,
+          "latency": 30.426,
+          "timestamp": "2026-12-08T08:56:01.299715+00:00"
         }
       ]
     },
@@ -1136,18 +1136,18 @@
       "extracted_answer": "21",
       "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 1157,
+      "total_tokens": 1608,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 35.206,
+      "inference_time_s": 92.994,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p286_t1_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "21",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -1156,8 +1156,8 @@
         {
           "turn": 2,
           "checkpoint_id": "p286_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "21",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -1166,8 +1166,8 @@
         {
           "turn": 3,
           "checkpoint_id": "p286_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "21",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -1176,8 +1176,8 @@
         {
           "turn": 4,
           "checkpoint_id": "p286_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "21",
           "action": "FINISH",
           "execution_status": "succeeded",
@@ -1200,10 +1200,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 289,
-          "tokens_after_action": 289,
-          "latency": 8.709,
-          "timestamp": "2026-12-04T10:32:08.261441+00:00"
+          "tokens_before_action": 316,
+          "tokens_after_action": 316,
+          "latency": 18.046,
+          "timestamp": "2026-12-08T08:56:19.424775+00:00"
         },
         {
           "problem_id": "286",
@@ -1220,10 +1220,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 554,
-          "tokens_after_action": 554,
-          "latency": 8.221,
-          "timestamp": "2026-12-04T10:32:16.485683+00:00"
+          "tokens_before_action": 655,
+          "tokens_after_action": 655,
+          "latency": 19.038,
+          "timestamp": "2026-12-08T08:56:38.468923+00:00"
         },
         {
           "problem_id": "286",
@@ -1240,10 +1240,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 807,
-          "tokens_after_action": 807,
-          "latency": 7.738,
-          "timestamp": "2026-12-04T10:32:24.226833+00:00"
+          "tokens_before_action": 1131,
+          "tokens_after_action": 1131,
+          "latency": 27.338,
+          "timestamp": "2026-12-08T08:57:05.813717+00:00"
         },
         {
           "problem_id": "286",
@@ -1260,10 +1260,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1157,
-          "tokens_after_action": 1157,
-          "latency": 10.525,
-          "timestamp": "2026-12-04T10:32:34.754921+00:00"
+          "tokens_before_action": 1608,
+          "tokens_after_action": 1608,
+          "latency": 28.473,
+          "timestamp": "2026-12-08T08:57:34.293804+00:00"
         }
       ]
     },
@@ -1273,22 +1273,22 @@
       "reference_answer": "Elliott took half of his steps on his school journey, which was 10,000 steps / 2 = <<10000/2=5000>>5,000 steps.\nAdding this to his short walk means he has taken 5,000 + 1,000 = <<6000=6000>>6,000 steps.\nHe only has 2,000 steps left, which means that during the day, he has taken 10,000 goal steps \u2013 2,000 remaining steps = <<10000-2000=8000>>8,000 steps.\nThe difference between these is therefore the steps he took during his jog, which was 8,000 total steps \u2013 6,000 steps on his school walks and short walks = <<8000-6000=2000>>2,000 steps.\n#### 2000",
       "final_answer": "2000",
       "baseline_mode": "rema",
-      "extracted_answer": "2000",
-      "is_correct": true,
+      "extracted_answer": "4000",
+      "is_correct": false,
       "turns_executed": 4,
-      "total_tokens": 2298,
+      "total_tokens": 3087,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 69.972,
+      "inference_time_s": 191.805,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p408_t1_reasoner",
-          "verification_status": "PENDING",
+          "verification_status": "FAILED",
           "eligible": false,
-          "extracted_answer": "2000",
+          "extracted_answer": "4000",
           "action": "CONTINUE",
           "execution_status": "succeeded",
           "decision_reason": "rema_baseline_no_recovery"
@@ -1296,8 +1296,8 @@
         {
           "turn": 2,
           "checkpoint_id": "p408_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "2000",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -1306,9 +1306,9 @@
         {
           "turn": 3,
           "checkpoint_id": "p408_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
-          "extracted_answer": "4000",
+          "verification_status": "PASSED",
+          "eligible": true,
+          "extracted_answer": "2000",
           "action": "CONTINUE",
           "execution_status": "succeeded",
           "decision_reason": "rema_baseline_no_recovery"
@@ -1316,9 +1316,9 @@
         {
           "turn": 4,
           "checkpoint_id": "p408_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
-          "extracted_answer": "2000",
+          "verification_status": "PASSED",
+          "eligible": true,
+          "extracted_answer": "4000",
           "action": "FINISH",
           "execution_status": "succeeded",
           "decision_reason": "rema_baseline_no_recovery"
@@ -1340,10 +1340,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 520,
-          "tokens_after_action": 520,
-          "latency": 16.315,
-          "timestamp": "2026-12-04T10:32:51.073917+00:00"
+          "tokens_before_action": 760,
+          "tokens_after_action": 760,
+          "latency": 48.575,
+          "timestamp": "2026-12-08T08:58:23.155099+00:00"
         },
         {
           "problem_id": "408",
@@ -1360,10 +1360,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1140,
-          "tokens_after_action": 1140,
-          "latency": 19.055,
-          "timestamp": "2026-12-04T10:33:10.132426+00:00"
+          "tokens_before_action": 1506,
+          "tokens_after_action": 1506,
+          "latency": 44.587,
+          "timestamp": "2026-12-08T08:59:07.752206+00:00"
         },
         {
           "problem_id": "408",
@@ -1380,10 +1380,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1922,
-          "tokens_after_action": 1922,
-          "latency": 23.253,
-          "timestamp": "2026-12-04T10:33:33.388786+00:00"
+          "tokens_before_action": 2419,
+          "tokens_after_action": 2419,
+          "latency": 56.46,
+          "timestamp": "2026-12-08T09:00:04.221007+00:00"
         },
         {
           "problem_id": "408",
@@ -1400,10 +1400,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 2298,
-          "tokens_after_action": 2298,
-          "latency": 11.335,
-          "timestamp": "2026-12-04T10:33:44.727243+00:00"
+          "tokens_before_action": 3087,
+          "tokens_after_action": 3087,
+          "latency": 41.843,
+          "timestamp": "2026-12-08T09:00:46.073231+00:00"
         }
       ]
     },
@@ -1416,18 +1416,18 @@
       "extracted_answer": "5",
       "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 1482,
+      "total_tokens": 1616,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 45.593,
+      "inference_time_s": 100.746,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p448_t1_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "5",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -1436,8 +1436,8 @@
         {
           "turn": 2,
           "checkpoint_id": "p448_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "5",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -1446,8 +1446,8 @@
         {
           "turn": 3,
           "checkpoint_id": "p448_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "5",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -1456,8 +1456,8 @@
         {
           "turn": 4,
           "checkpoint_id": "p448_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "5",
           "action": "FINISH",
           "execution_status": "succeeded",
@@ -1480,10 +1480,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 392,
-          "tokens_after_action": 392,
-          "latency": 12.277,
-          "timestamp": "2026-12-04T10:33:57.007825+00:00"
+          "tokens_before_action": 412,
+          "tokens_after_action": 412,
+          "latency": 24.834,
+          "timestamp": "2026-12-08T09:01:10.976539+00:00"
         },
         {
           "problem_id": "448",
@@ -1500,10 +1500,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 709,
-          "tokens_after_action": 709,
-          "latency": 9.587,
-          "timestamp": "2026-12-04T10:34:06.597740+00:00"
+          "tokens_before_action": 794,
+          "tokens_after_action": 794,
+          "latency": 23.748,
+          "timestamp": "2026-12-08T09:01:34.730487+00:00"
         },
         {
           "problem_id": "448",
@@ -1520,10 +1520,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1156,
-          "tokens_after_action": 1156,
-          "latency": 13.491,
-          "timestamp": "2026-12-04T10:34:20.091611+00:00"
+          "tokens_before_action": 1206,
+          "tokens_after_action": 1206,
+          "latency": 25.907,
+          "timestamp": "2026-12-08T09:02:00.663471+00:00"
         },
         {
           "problem_id": "448",
@@ -1540,10 +1540,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1482,
-          "tokens_after_action": 1482,
-          "latency": 10.226,
-          "timestamp": "2026-12-04T10:34:30.320242+00:00"
+          "tokens_before_action": 1616,
+          "tokens_after_action": 1616,
+          "latency": 26.174,
+          "timestamp": "2026-12-08T09:02:26.844596+00:00"
         }
       ]
     },
@@ -1556,18 +1556,18 @@
       "extracted_answer": "11050",
       "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 2334,
+      "total_tokens": 2695,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 71.697,
+      "inference_time_s": 178.575,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p452_t1_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "11050",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -1576,8 +1576,8 @@
         {
           "turn": 2,
           "checkpoint_id": "p452_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "11050",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -1586,8 +1586,8 @@
         {
           "turn": 3,
           "checkpoint_id": "p452_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "11050",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -1596,8 +1596,8 @@
         {
           "turn": 4,
           "checkpoint_id": "p452_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "11050",
           "action": "FINISH",
           "execution_status": "succeeded",
@@ -1620,10 +1620,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 827,
-          "tokens_after_action": 827,
-          "latency": 26.076,
-          "timestamp": "2026-12-04T10:34:56.400597+00:00"
+          "tokens_before_action": 460,
+          "tokens_after_action": 460,
+          "latency": 37.402,
+          "timestamp": "2026-12-08T09:03:04.344991+00:00"
         },
         {
           "problem_id": "452",
@@ -1640,10 +1640,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1330,
-          "tokens_after_action": 1330,
-          "latency": 15.06,
-          "timestamp": "2026-12-04T10:35:11.463808+00:00"
+          "tokens_before_action": 1057,
+          "tokens_after_action": 1057,
+          "latency": 38.578,
+          "timestamp": "2026-12-08T09:03:42.947257+00:00"
         },
         {
           "problem_id": "452",
@@ -1660,10 +1660,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1818,
-          "tokens_after_action": 1818,
-          "latency": 14.971,
-          "timestamp": "2026-12-04T10:35:26.437789+00:00"
+          "tokens_before_action": 1986,
+          "tokens_after_action": 1986,
+          "latency": 58.948,
+          "timestamp": "2026-12-08T09:04:41.904064+00:00"
         },
         {
           "problem_id": "452",
@@ -1680,10 +1680,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 2334,
-          "tokens_after_action": 2334,
-          "latency": 15.576,
-          "timestamp": "2026-12-04T10:35:42.017806+00:00"
+          "tokens_before_action": 2695,
+          "tokens_after_action": 2695,
+          "latency": 43.506,
+          "timestamp": "2026-12-08T09:05:25.419417+00:00"
         }
       ]
     },
@@ -1696,18 +1696,18 @@
       "extracted_answer": "45",
       "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 1769,
+      "total_tokens": 1597,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 53.875,
+      "inference_time_s": 107.111,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p458_t1_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "45",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -1716,8 +1716,8 @@
         {
           "turn": 2,
           "checkpoint_id": "p458_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "45",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -1726,8 +1726,8 @@
         {
           "turn": 3,
           "checkpoint_id": "p458_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "45",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -1736,8 +1736,8 @@
         {
           "turn": 4,
           "checkpoint_id": "p458_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "45",
           "action": "FINISH",
           "execution_status": "succeeded",
@@ -1760,10 +1760,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 323,
-          "tokens_after_action": 323,
-          "latency": 9.988,
-          "timestamp": "2026-12-04T10:35:52.010107+00:00"
+          "tokens_before_action": 442,
+          "tokens_after_action": 442,
+          "latency": 37.049,
+          "timestamp": "2026-12-08T09:06:02.573340+00:00"
         },
         {
           "problem_id": "458",
@@ -1780,10 +1780,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 792,
-          "tokens_after_action": 792,
-          "latency": 13.994,
-          "timestamp": "2026-12-04T10:36:06.006967+00:00"
+          "tokens_before_action": 816,
+          "tokens_after_action": 816,
+          "latency": 22.596,
+          "timestamp": "2026-12-08T09:06:25.176720+00:00"
         },
         {
           "problem_id": "458",
@@ -1800,10 +1800,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1376,
-          "tokens_after_action": 1376,
-          "latency": 17.64,
-          "timestamp": "2026-12-04T10:36:23.650462+00:00"
+          "tokens_before_action": 1212,
+          "tokens_after_action": 1212,
+          "latency": 23.882,
+          "timestamp": "2026-12-08T09:06:49.065207+00:00"
         },
         {
           "problem_id": "458",
@@ -1820,10 +1820,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1769,
-          "tokens_after_action": 1769,
-          "latency": 12.239,
-          "timestamp": "2026-12-04T10:36:35.892440+00:00"
+          "tokens_before_action": 1597,
+          "tokens_after_action": 1597,
+          "latency": 23.456,
+          "timestamp": "2026-12-08T09:07:12.530836+00:00"
         }
       ]
     },
@@ -1836,18 +1836,18 @@
       "extracted_answer": "5",
       "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 1349,
+      "total_tokens": 1514,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 41.257,
+      "inference_time_s": 92.285,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p477_t1_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "5",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -1856,8 +1856,8 @@
         {
           "turn": 2,
           "checkpoint_id": "p477_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "5",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -1866,8 +1866,8 @@
         {
           "turn": 3,
           "checkpoint_id": "p477_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "5",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -1876,8 +1876,8 @@
         {
           "turn": 4,
           "checkpoint_id": "p477_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "5",
           "action": "FINISH",
           "execution_status": "succeeded",
@@ -1900,10 +1900,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 332,
-          "tokens_after_action": 332,
-          "latency": 10.058,
-          "timestamp": "2026-12-04T10:36:45.954446+00:00"
+          "tokens_before_action": 298,
+          "tokens_after_action": 298,
+          "latency": 17.444,
+          "timestamp": "2026-12-08T09:07:30.021578+00:00"
         },
         {
           "problem_id": "477",
@@ -1920,10 +1920,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 699,
-          "tokens_after_action": 699,
-          "latency": 11.546,
-          "timestamp": "2026-12-04T10:36:57.519001+00:00"
+          "tokens_before_action": 708,
+          "tokens_after_action": 708,
+          "latency": 24.279,
+          "timestamp": "2026-12-08T09:07:54.307106+00:00"
         },
         {
           "problem_id": "477",
@@ -1942,8 +1942,8 @@
           "revision_count": 0,
           "tokens_before_action": 1081,
           "tokens_after_action": 1081,
-          "latency": 11.541,
-          "timestamp": "2026-12-04T10:37:09.084912+00:00"
+          "latency": 22.986,
+          "timestamp": "2026-12-08T09:08:17.300215+00:00"
         },
         {
           "problem_id": "477",
@@ -1960,10 +1960,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1349,
-          "tokens_after_action": 1349,
-          "latency": 8.061,
-          "timestamp": "2026-12-04T10:37:17.149578+00:00"
+          "tokens_before_action": 1514,
+          "tokens_after_action": 1514,
+          "latency": 27.508,
+          "timestamp": "2026-12-08T09:08:44.816203+00:00"
         }
       ]
     },
@@ -1976,18 +1976,18 @@
       "extracted_answer": "273",
       "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 1803,
+      "total_tokens": 1613,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 62.925,
+      "inference_time_s": 102.814,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p502_t1_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "273",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -1996,8 +1996,8 @@
         {
           "turn": 2,
           "checkpoint_id": "p502_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "273",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -2006,8 +2006,8 @@
         {
           "turn": 3,
           "checkpoint_id": "p502_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "273",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -2016,8 +2016,8 @@
         {
           "turn": 4,
           "checkpoint_id": "p502_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "273",
           "action": "FINISH",
           "execution_status": "succeeded",
@@ -2040,10 +2040,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 503,
-          "tokens_after_action": 503,
-          "latency": 15.677,
-          "timestamp": "2026-12-04T10:37:32.844706+00:00"
+          "tokens_before_action": 413,
+          "tokens_after_action": 413,
+          "latency": 24.818,
+          "timestamp": "2026-12-08T09:09:09.729406+00:00"
         },
         {
           "problem_id": "502",
@@ -2060,10 +2060,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 930,
-          "tokens_after_action": 930,
-          "latency": 13.642,
-          "timestamp": "2026-12-04T10:37:46.490236+00:00"
+          "tokens_before_action": 854,
+          "tokens_after_action": 854,
+          "latency": 28.135,
+          "timestamp": "2026-12-08T09:09:37.870779+00:00"
         },
         {
           "problem_id": "502",
@@ -2080,10 +2080,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1286,
-          "tokens_after_action": 1286,
-          "latency": 17.626,
-          "timestamp": "2026-12-04T10:38:04.119449+00:00"
+          "tokens_before_action": 1299,
+          "tokens_after_action": 1299,
+          "latency": 29.215,
+          "timestamp": "2026-12-08T09:10:07.092940+00:00"
         },
         {
           "problem_id": "502",
@@ -2100,10 +2100,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1803,
-          "tokens_after_action": 1803,
-          "latency": 15.952,
-          "timestamp": "2026-12-04T10:38:20.074521+00:00"
+          "tokens_before_action": 1613,
+          "tokens_after_action": 1613,
+          "latency": 20.53,
+          "timestamp": "2026-12-08T09:10:27.630034+00:00"
         }
       ]
     },
@@ -2116,19 +2116,19 @@
       "extracted_answer": "12",
       "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 1810,
+      "total_tokens": 1637,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 55.616,
+      "inference_time_s": 101.46,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p564_t1_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
-          "extracted_answer": "3",
+          "verification_status": "PASSED",
+          "eligible": true,
+          "extracted_answer": "12",
           "action": "CONTINUE",
           "execution_status": "succeeded",
           "decision_reason": "rema_baseline_no_recovery"
@@ -2136,8 +2136,8 @@
         {
           "turn": 2,
           "checkpoint_id": "p564_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "12",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -2146,9 +2146,9 @@
         {
           "turn": 3,
           "checkpoint_id": "p564_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
-          "extracted_answer": "3",
+          "verification_status": "PASSED",
+          "eligible": true,
+          "extracted_answer": "12",
           "action": "CONTINUE",
           "execution_status": "succeeded",
           "decision_reason": "rema_baseline_no_recovery"
@@ -2156,8 +2156,8 @@
         {
           "turn": 4,
           "checkpoint_id": "p564_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "12",
           "action": "FINISH",
           "execution_status": "succeeded",
@@ -2180,10 +2180,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 588,
-          "tokens_after_action": 588,
-          "latency": 17.446,
-          "timestamp": "2026-12-04T10:38:37.526217+00:00"
+          "tokens_before_action": 294,
+          "tokens_after_action": 294,
+          "latency": 17.892,
+          "timestamp": "2026-12-08T09:10:45.576358+00:00"
         },
         {
           "problem_id": "564",
@@ -2200,10 +2200,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 942,
-          "tokens_after_action": 942,
-          "latency": 11.438,
-          "timestamp": "2026-12-04T10:38:48.967282+00:00"
+          "tokens_before_action": 747,
+          "tokens_after_action": 747,
+          "latency": 28.513,
+          "timestamp": "2026-12-08T09:11:14.096707+00:00"
         },
         {
           "problem_id": "564",
@@ -2220,10 +2220,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1318,
-          "tokens_after_action": 1318,
-          "latency": 11.87,
-          "timestamp": "2026-12-04T10:39:00.840456+00:00"
+          "tokens_before_action": 1181,
+          "tokens_after_action": 1181,
+          "latency": 26.849,
+          "timestamp": "2026-12-08T09:11:40.952503+00:00"
         },
         {
           "problem_id": "564",
@@ -2240,10 +2240,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1810,
-          "tokens_after_action": 1810,
-          "latency": 14.847,
-          "timestamp": "2026-12-04T10:39:15.690447+00:00"
+          "tokens_before_action": 1637,
+          "tokens_after_action": 1637,
+          "latency": 28.13,
+          "timestamp": "2026-12-08T09:12:09.089924+00:00"
         }
       ]
     },
@@ -2256,18 +2256,18 @@
       "extracted_answer": "1520",
       "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 1701,
+      "total_tokens": 2019,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 51.954,
+      "inference_time_s": 126.685,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p860_t1_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "1520",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -2276,8 +2276,8 @@
         {
           "turn": 2,
           "checkpoint_id": "p860_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "1520",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -2286,8 +2286,8 @@
         {
           "turn": 3,
           "checkpoint_id": "p860_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "1520",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -2296,8 +2296,8 @@
         {
           "turn": 4,
           "checkpoint_id": "p860_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "1520",
           "action": "FINISH",
           "execution_status": "succeeded",
@@ -2320,10 +2320,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 415,
-          "tokens_after_action": 415,
-          "latency": 12.843,
-          "timestamp": "2026-12-04T10:39:28.538166+00:00"
+          "tokens_before_action": 733,
+          "tokens_after_action": 733,
+          "latency": 44.28,
+          "timestamp": "2026-12-08T09:12:53.514082+00:00"
         },
         {
           "problem_id": "860",
@@ -2340,10 +2340,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 843,
-          "tokens_after_action": 843,
-          "latency": 13.246,
-          "timestamp": "2026-12-04T10:39:41.787385+00:00"
+          "tokens_before_action": 1095,
+          "tokens_after_action": 1095,
+          "latency": 22.428,
+          "timestamp": "2026-12-08T09:13:15.947983+00:00"
         },
         {
           "problem_id": "860",
@@ -2360,10 +2360,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1316,
-          "tokens_after_action": 1316,
-          "latency": 14.332,
-          "timestamp": "2026-12-04T10:39:56.123345+00:00"
+          "tokens_before_action": 1557,
+          "tokens_after_action": 1557,
+          "latency": 29.873,
+          "timestamp": "2026-12-08T09:13:45.827748+00:00"
         },
         {
           "problem_id": "860",
@@ -2380,10 +2380,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1701,
-          "tokens_after_action": 1701,
-          "latency": 11.517,
-          "timestamp": "2026-12-04T10:40:07.644015+00:00"
+          "tokens_before_action": 2019,
+          "tokens_after_action": 2019,
+          "latency": 29.94,
+          "timestamp": "2026-12-08T09:14:15.775090+00:00"
         }
       ]
     },
@@ -2396,18 +2396,18 @@
       "extracted_answer": "80",
       "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 1842,
+      "total_tokens": 2265,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 55.837,
+      "inference_time_s": 146.357,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p865_t1_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "80",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -2416,8 +2416,8 @@
         {
           "turn": 2,
           "checkpoint_id": "p865_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "80",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -2426,8 +2426,8 @@
         {
           "turn": 3,
           "checkpoint_id": "p865_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "80",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -2436,8 +2436,8 @@
         {
           "turn": 4,
           "checkpoint_id": "p865_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "80",
           "action": "FINISH",
           "execution_status": "succeeded",
@@ -2460,10 +2460,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 604,
-          "tokens_after_action": 604,
-          "latency": 18.164,
-          "timestamp": "2026-12-04T10:40:25.813336+00:00"
+          "tokens_before_action": 554,
+          "tokens_after_action": 554,
+          "latency": 34.314,
+          "timestamp": "2026-12-08T09:14:50.126915+00:00"
         },
         {
           "problem_id": "865",
@@ -2480,10 +2480,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1098,
-          "tokens_after_action": 1098,
-          "latency": 15.212,
-          "timestamp": "2026-12-04T10:40:41.029037+00:00"
+          "tokens_before_action": 1107,
+          "tokens_after_action": 1107,
+          "latency": 35.271,
+          "timestamp": "2026-12-08T09:15:25.405362+00:00"
         },
         {
           "problem_id": "865",
@@ -2500,10 +2500,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1481,
-          "tokens_after_action": 1481,
-          "latency": 11.71,
-          "timestamp": "2026-12-04T10:40:52.742443+00:00"
+          "tokens_before_action": 1689,
+          "tokens_after_action": 1689,
+          "latency": 39.596,
+          "timestamp": "2026-12-08T09:16:05.009531+00:00"
         },
         {
           "problem_id": "865",
@@ -2520,10 +2520,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1842,
-          "tokens_after_action": 1842,
-          "latency": 10.735,
-          "timestamp": "2026-12-04T10:41:03.480846+00:00"
+          "tokens_before_action": 2265,
+          "tokens_after_action": 2265,
+          "latency": 37.115,
+          "timestamp": "2026-12-08T09:16:42.132136+00:00"
         }
       ]
     },
@@ -2536,18 +2536,18 @@
       "extracted_answer": "90",
       "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 2575,
+      "total_tokens": 2203,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 76.954,
+      "inference_time_s": 139.351,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p920_t1_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "90",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -2556,8 +2556,8 @@
         {
           "turn": 2,
           "checkpoint_id": "p920_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "90",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -2566,8 +2566,8 @@
         {
           "turn": 3,
           "checkpoint_id": "p920_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "90",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -2576,8 +2576,8 @@
         {
           "turn": 4,
           "checkpoint_id": "p920_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "90",
           "action": "FINISH",
           "execution_status": "succeeded",
@@ -2600,10 +2600,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 452,
-          "tokens_after_action": 452,
-          "latency": 13.423,
-          "timestamp": "2026-12-04T10:41:16.909597+00:00"
+          "tokens_before_action": 522,
+          "tokens_after_action": 522,
+          "latency": 30.903,
+          "timestamp": "2026-12-08T09:17:13.084333+00:00"
         },
         {
           "problem_id": "920",
@@ -2622,8 +2622,8 @@
           "revision_count": 0,
           "tokens_before_action": 1218,
           "tokens_after_action": 1218,
-          "latency": 22.594,
-          "timestamp": "2026-12-04T10:41:39.506375+00:00"
+          "latency": 43.635,
+          "timestamp": "2026-12-08T09:17:56.726841+00:00"
         },
         {
           "problem_id": "920",
@@ -2640,10 +2640,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1866,
-          "tokens_after_action": 1866,
-          "latency": 19.949,
-          "timestamp": "2026-12-04T10:41:59.458835+00:00"
+          "tokens_before_action": 1811,
+          "tokens_after_action": 1811,
+          "latency": 39.195,
+          "timestamp": "2026-12-08T09:18:35.929914+00:00"
         },
         {
           "problem_id": "920",
@@ -2660,10 +2660,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 2575,
-          "tokens_after_action": 2575,
-          "latency": 20.973,
-          "timestamp": "2026-12-04T10:42:20.435236+00:00"
+          "tokens_before_action": 2203,
+          "tokens_after_action": 2203,
+          "latency": 25.546,
+          "timestamp": "2026-12-08T09:19:01.483677+00:00"
         }
       ]
     },
@@ -2676,18 +2676,18 @@
       "extracted_answer": "66",
       "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 1329,
+      "total_tokens": 1831,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 40.148,
+      "inference_time_s": 115.983,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p1035_t1_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "66",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -2696,9 +2696,9 @@
         {
           "turn": 2,
           "checkpoint_id": "p1035_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
-          "extracted_answer": null,
+          "verification_status": "PASSED",
+          "eligible": true,
+          "extracted_answer": "134",
           "action": "CONTINUE",
           "execution_status": "succeeded",
           "decision_reason": "rema_baseline_no_recovery"
@@ -2706,8 +2706,8 @@
         {
           "turn": 3,
           "checkpoint_id": "p1035_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "66",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -2716,8 +2716,8 @@
         {
           "turn": 4,
           "checkpoint_id": "p1035_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "66",
           "action": "FINISH",
           "execution_status": "succeeded",
@@ -2740,10 +2740,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 365,
-          "tokens_after_action": 365,
-          "latency": 10.825,
-          "timestamp": "2026-12-04T10:42:31.282175+00:00"
+          "tokens_before_action": 403,
+          "tokens_after_action": 403,
+          "latency": 24.649,
+          "timestamp": "2026-12-08T09:19:26.205512+00:00"
         },
         {
           "problem_id": "1035",
@@ -2760,10 +2760,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 729,
-          "tokens_after_action": 729,
-          "latency": 10.823,
-          "timestamp": "2026-12-04T10:42:42.108544+00:00"
+          "tokens_before_action": 825,
+          "tokens_after_action": 825,
+          "latency": 26.837,
+          "timestamp": "2026-12-08T09:19:53.049291+00:00"
         },
         {
           "problem_id": "1035",
@@ -2780,10 +2780,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1054,
-          "tokens_after_action": 1054,
-          "latency": 9.662,
-          "timestamp": "2026-12-04T10:42:51.773502+00:00"
+          "tokens_before_action": 1253,
+          "tokens_after_action": 1253,
+          "latency": 27.855,
+          "timestamp": "2026-12-08T09:20:20.910513+00:00"
         },
         {
           "problem_id": "1035",
@@ -2800,10 +2800,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1329,
-          "tokens_after_action": 1329,
-          "latency": 8.807,
-          "timestamp": "2026-12-04T10:43:00.583396+00:00"
+          "tokens_before_action": 1831,
+          "tokens_after_action": 1831,
+          "latency": 36.548,
+          "timestamp": "2026-12-08T09:20:57.466398+00:00"
         }
       ]
     },
@@ -2816,18 +2816,18 @@
       "extracted_answer": "60",
       "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 1330,
+      "total_tokens": 1158,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 40.429,
+      "inference_time_s": 70.078,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p1117_t1_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "60",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -2836,8 +2836,8 @@
         {
           "turn": 2,
           "checkpoint_id": "p1117_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "60",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -2846,8 +2846,8 @@
         {
           "turn": 3,
           "checkpoint_id": "p1117_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "60",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -2856,9 +2856,9 @@
         {
           "turn": 4,
           "checkpoint_id": "p1117_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
-          "extracted_answer": "60",
+          "verification_status": "PASSED",
+          "eligible": true,
+          "extracted_answer": null,
           "action": "FINISH",
           "execution_status": "succeeded",
           "decision_reason": "rema_baseline_no_recovery"
@@ -2880,10 +2880,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 281,
-          "tokens_after_action": 281,
-          "latency": 8.413,
-          "timestamp": "2026-12-04T10:43:09.014801+00:00"
+          "tokens_before_action": 374,
+          "tokens_after_action": 374,
+          "latency": 22.271,
+          "timestamp": "2026-12-08T09:21:19.775423+00:00"
         },
         {
           "problem_id": "1117",
@@ -2900,10 +2900,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 555,
-          "tokens_after_action": 555,
-          "latency": 8.177,
-          "timestamp": "2026-12-04T10:43:17.195171+00:00"
+          "tokens_before_action": 678,
+          "tokens_after_action": 678,
+          "latency": 17.855,
+          "timestamp": "2026-12-08T09:21:37.637174+00:00"
         },
         {
           "problem_id": "1117",
@@ -2920,10 +2920,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 986,
-          "tokens_after_action": 986,
-          "latency": 12.917,
-          "timestamp": "2026-12-04T10:43:30.115752+00:00"
+          "tokens_before_action": 925,
+          "tokens_after_action": 925,
+          "latency": 15.086,
+          "timestamp": "2026-12-08T09:21:52.729813+00:00"
         },
         {
           "problem_id": "1117",
@@ -2940,10 +2940,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1330,
-          "tokens_after_action": 1330,
-          "latency": 10.894,
-          "timestamp": "2026-12-04T10:43:41.012261+00:00"
+          "tokens_before_action": 1158,
+          "tokens_after_action": 1158,
+          "latency": 14.807,
+          "timestamp": "2026-12-08T09:22:07.544826+00:00"
         }
       ]
     },
@@ -2956,12 +2956,12 @@
       "extracted_answer": "93",
       "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 1496,
+      "total_tokens": 1406,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 45.485,
+      "inference_time_s": 85.229,
       "turn_history": [
         {
           "turn": 1,
@@ -2986,8 +2986,8 @@
         {
           "turn": 3,
           "checkpoint_id": "p1150_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "93",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -2996,8 +2996,8 @@
         {
           "turn": 4,
           "checkpoint_id": "p1150_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "93",
           "action": "FINISH",
           "execution_status": "succeeded",
@@ -3020,10 +3020,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 365,
-          "tokens_after_action": 365,
-          "latency": 10.936,
-          "timestamp": "2026-12-04T10:43:52.017212+00:00"
+          "tokens_before_action": 358,
+          "tokens_after_action": 358,
+          "latency": 21.185,
+          "timestamp": "2026-12-08T09:22:28.772053+00:00"
         },
         {
           "problem_id": "1150",
@@ -3040,10 +3040,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 697,
-          "tokens_after_action": 697,
-          "latency": 9.978,
-          "timestamp": "2026-12-04T10:44:01.998606+00:00"
+          "tokens_before_action": 695,
+          "tokens_after_action": 695,
+          "latency": 20.513,
+          "timestamp": "2026-12-08T09:22:49.291164+00:00"
         },
         {
           "problem_id": "1150",
@@ -3060,10 +3060,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1218,
-          "tokens_after_action": 1218,
-          "latency": 15.555,
-          "timestamp": "2026-12-04T10:44:17.556512+00:00"
+          "tokens_before_action": 1026,
+          "tokens_after_action": 1026,
+          "latency": 19.999,
+          "timestamp": "2026-12-08T09:23:09.295544+00:00"
         },
         {
           "problem_id": "1150",
@@ -3080,10 +3080,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1496,
-          "tokens_after_action": 1496,
-          "latency": 8.937,
-          "timestamp": "2026-12-04T10:44:26.496896+00:00"
+          "tokens_before_action": 1406,
+          "tokens_after_action": 1406,
+          "latency": 23.472,
+          "timestamp": "2026-12-08T09:23:32.773539+00:00"
         }
       ]
     },
@@ -3096,18 +3096,18 @@
       "extracted_answer": "29",
       "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 2579,
+      "total_tokens": 2578,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 78.059,
+      "inference_time_s": 163.312,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p1210_t1_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "29",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -3116,8 +3116,8 @@
         {
           "turn": 2,
           "checkpoint_id": "p1210_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "29",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -3126,8 +3126,8 @@
         {
           "turn": 3,
           "checkpoint_id": "p1210_t3_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "29",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -3136,8 +3136,8 @@
         {
           "turn": 4,
           "checkpoint_id": "p1210_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "29",
           "action": "FINISH",
           "execution_status": "succeeded",
@@ -3160,10 +3160,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 565,
-          "tokens_after_action": 565,
-          "latency": 17.083,
-          "timestamp": "2026-12-04T10:44:43.600282+00:00"
+          "tokens_before_action": 665,
+          "tokens_after_action": 665,
+          "latency": 41.566,
+          "timestamp": "2026-12-08T09:24:14.387275+00:00"
         },
         {
           "problem_id": "1210",
@@ -3180,10 +3180,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1249,
-          "tokens_after_action": 1249,
-          "latency": 20.404,
-          "timestamp": "2026-12-04T10:45:04.007427+00:00"
+          "tokens_before_action": 1230,
+          "tokens_after_action": 1230,
+          "latency": 36.59,
+          "timestamp": "2026-12-08T09:24:50.984637+00:00"
         },
         {
           "problem_id": "1210",
@@ -3200,10 +3200,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1944,
-          "tokens_after_action": 1944,
-          "latency": 20.868,
-          "timestamp": "2026-12-04T10:45:24.878184+00:00"
+          "tokens_before_action": 1954,
+          "tokens_after_action": 1954,
+          "latency": 45.684,
+          "timestamp": "2026-12-08T09:25:36.676622+00:00"
         },
         {
           "problem_id": "1210",
@@ -3220,10 +3220,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 2579,
-          "tokens_after_action": 2579,
-          "latency": 19.674,
-          "timestamp": "2026-12-04T10:45:44.555715+00:00"
+          "tokens_before_action": 2578,
+          "tokens_after_action": 2578,
+          "latency": 39.401,
+          "timestamp": "2026-12-08T09:26:16.085786+00:00"
         }
       ]
     },
@@ -3233,21 +3233,21 @@
       "reference_answer": "Eve is left with 20 x 1/4 = <<20*1/4=5>>5 pieces of pomelos.\nSo she gave away 20 - 5 = <<20-5=15>>15 pieces of pomelos to her friend.\n#### 15",
       "final_answer": "15",
       "baseline_mode": "rema",
-      "extracted_answer": "45",
-      "is_correct": false,
+      "extracted_answer": "15",
+      "is_correct": true,
       "turns_executed": 4,
-      "total_tokens": 2193,
+      "total_tokens": 1609,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 67.025,
+      "inference_time_s": 100.761,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p1233_t1_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "15",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -3256,8 +3256,8 @@
         {
           "turn": 2,
           "checkpoint_id": "p1233_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "15",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -3276,9 +3276,9 @@
         {
           "turn": 4,
           "checkpoint_id": "p1233_t4_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
-          "extracted_answer": "45",
+          "verification_status": "PASSED",
+          "eligible": true,
+          "extracted_answer": "15",
           "action": "FINISH",
           "execution_status": "succeeded",
           "decision_reason": "rema_baseline_no_recovery"
@@ -3300,10 +3300,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 483,
-          "tokens_after_action": 483,
-          "latency": 14.642,
-          "timestamp": "2026-12-04T10:45:59.203240+00:00"
+          "tokens_before_action": 477,
+          "tokens_after_action": 477,
+          "latency": 29.14,
+          "timestamp": "2026-12-08T09:26:45.284263+00:00"
         },
         {
           "problem_id": "1233",
@@ -3320,10 +3320,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 771,
-          "tokens_after_action": 771,
-          "latency": 8.653,
-          "timestamp": "2026-12-04T10:46:07.859002+00:00"
+          "tokens_before_action": 894,
+          "tokens_after_action": 894,
+          "latency": 25.746,
+          "timestamp": "2026-12-08T09:27:11.036963+00:00"
         },
         {
           "problem_id": "1233",
@@ -3340,10 +3340,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1280,
-          "tokens_after_action": 1280,
-          "latency": 15.18,
-          "timestamp": "2026-12-04T10:46:23.042324+00:00"
+          "tokens_before_action": 1226,
+          "tokens_after_action": 1226,
+          "latency": 21.068,
+          "timestamp": "2026-12-08T09:27:32.111600+00:00"
         },
         {
           "problem_id": "1233",
@@ -3360,10 +3360,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 2193,
-          "tokens_after_action": 2193,
-          "latency": 28.335,
-          "timestamp": "2026-12-04T10:46:51.518429+00:00"
+          "tokens_before_action": 1609,
+          "tokens_after_action": 1609,
+          "latency": 24.729,
+          "timestamp": "2026-12-08T09:27:56.847019+00:00"
         }
       ]
     },
@@ -3376,18 +3376,18 @@
       "extracted_answer": "2180",
       "is_correct": false,
       "turns_executed": 4,
-      "total_tokens": 1828,
+      "total_tokens": 1566,
       "discarded_tokens": 0,
       "recovery_action_count": 0,
       "restart_count": 0,
       "heuristic_utility_metric": 0.0,
-      "inference_time_s": 55.064,
+      "inference_time_s": 101.172,
       "turn_history": [
         {
           "turn": 1,
           "checkpoint_id": "p1310_t1_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "2180",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -3396,8 +3396,8 @@
         {
           "turn": 2,
           "checkpoint_id": "p1310_t2_reasoner",
-          "verification_status": "PENDING",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "2180",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -3406,8 +3406,8 @@
         {
           "turn": 3,
           "checkpoint_id": "p1310_t3_reasoner",
-          "verification_status": "FAILED",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "2180",
           "action": "CONTINUE",
           "execution_status": "succeeded",
@@ -3416,8 +3416,8 @@
         {
           "turn": 4,
           "checkpoint_id": "p1310_t4_reasoner",
-          "verification_status": "FAILED",
-          "eligible": false,
+          "verification_status": "PASSED",
+          "eligible": true,
           "extracted_answer": "2180",
           "action": "FINISH",
           "execution_status": "succeeded",
@@ -3440,10 +3440,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 427,
-          "tokens_after_action": 427,
-          "latency": 13.171,
-          "timestamp": "2026-12-04T10:47:04.787035+00:00"
+          "tokens_before_action": 439,
+          "tokens_after_action": 439,
+          "latency": 28.18,
+          "timestamp": "2026-12-08T09:28:25.085719+00:00"
         },
         {
           "problem_id": "1310",
@@ -3460,10 +3460,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 820,
-          "tokens_after_action": 820,
-          "latency": 11.746,
-          "timestamp": "2026-12-04T10:47:16.536176+00:00"
+          "tokens_before_action": 932,
+          "tokens_after_action": 932,
+          "latency": 31.382,
+          "timestamp": "2026-12-08T09:28:56.473813+00:00"
         },
         {
           "problem_id": "1310",
@@ -3480,10 +3480,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1270,
-          "tokens_after_action": 1270,
-          "latency": 13.462,
-          "timestamp": "2026-12-04T10:47:30.002065+00:00"
+          "tokens_before_action": 1293,
+          "tokens_after_action": 1293,
+          "latency": 23.463,
+          "timestamp": "2026-12-08T09:29:19.942553+00:00"
         },
         {
           "problem_id": "1310",
@@ -3500,10 +3500,10 @@
           "discarded_token_count": 0,
           "restart_count": 0,
           "revision_count": 0,
-          "tokens_before_action": 1828,
-          "tokens_after_action": 1828,
-          "latency": 16.639,
-          "timestamp": "2026-12-04T10:47:46.644392+00:00"
+          "tokens_before_action": 1566,
+          "tokens_after_action": 1566,
+          "latency": 18.022,
+          "timestamp": "2026-12-08T09:29:37.970936+00:00"
         }
       ]
     }
