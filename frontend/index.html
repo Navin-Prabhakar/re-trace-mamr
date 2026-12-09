@@ -3,115 +3,273 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ReTrace-MAMR | Deliberation & Selective Rollback Research Studio</title>
-  
-  <!-- Tailwind CSS CDN -->
+  <title>ReTrace-MAMR | Saved Data &amp; Benchmark Comparison</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  
-  <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-  <!-- KaTeX for math rendering -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
-
-  <!-- Custom CSS -->
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="min-h-screen text-slate-100 flex flex-col">
+<body class="min-h-screen bg-[#edf1f7] text-slate-900 flex flex-col">
 
   <!-- Top Navbar -->
-  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-50 px-6 py-3.5 flex items-center justify-between">
+  <header class="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-50 px-6 py-3.5 flex items-center justify-between flex-wrap gap-3">
     <div class="flex items-center space-x-3">
-      <div class="w-9 h-9 rounded-lg bg-gradient-to-tr from-purple-600 to-blue-500 flex items-center justify-center shadow-lg shadow-purple-500/20">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center shadow-sm">
         <i data-lucide="git-branch" class="w-5 h-5 text-white"></i>
       </div>
       <div>
         <div class="flex items-center space-x-2">
-          <h1 class="text-lg font-bold tracking-tight text-white">ReTrace-MAMR</h1>
-          <span class="px-2 py-0.5 text-xs font-semibold rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">
-            Research Prototype
+          <h1 class="text-base font-bold tracking-tight text-slate-900">ReTrace-MAMR</h1>
+          <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider font-semibold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+            Data Comparison
           </span>
         </div>
-        <p class="text-xs text-slate-400">Selective Rollback & Verified Episodic Memory for Multi-Agent Reasoning</p>
+        <p class="text-xs text-slate-500">All saved benchmark results, controller metrics, and phase logs</p>
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <nav class="flex items-center space-x-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800/80">
-      <button onclick="switchTab('sandbox')" id="tab-sandbox" class="tab-btn px-4 py-1.5 text-xs font-medium rounded-lg text-white bg-slate-800 shadow transition-all flex items-center space-x-1.5">
-        <i data-lucide="play" class="w-3.5 h-3.5 text-emerald-400"></i>
-        <span>Deliberation Studio</span>
+    <nav class="flex items-center space-x-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+      <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn px-4 py-1.5 text-xs font-semibold rounded-lg text-white bg-indigo-600 shadow-sm transition-all flex items-center space-x-1.5">
+        <i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i>
+        <span>All Saved Data &amp; Comparisons</span>
       </button>
-      <button onclick="switchTab('buffer')" id="tab-buffer" class="tab-btn px-4 py-1.5 text-xs font-medium rounded-lg text-slate-400 hover:text-white transition-all flex items-center space-x-1.5">
-        <i data-lucide="database" class="w-3.5 h-3.5 text-purple-400"></i>
-        <span>Memory & Rollback</span>
+      <button onclick="switchTab('sandbox')" id="tab-sandbox" class="tab-btn px-4 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all flex items-center space-x-1.5">
+        <i data-lucide="play" class="w-3.5 h-3.5"></i>
+        <span>Interactive Demo</span>
       </button>
-      <button onclick="switchTab('benchmarks')" id="tab-benchmarks" class="tab-btn px-4 py-1.5 text-xs font-medium rounded-lg text-slate-400 hover:text-white transition-all flex items-center space-x-1.5">
-        <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-blue-400"></i>
-        <span>Benchmark Metrics</span>
-      </button>
-      <button onclick="switchTab('ablations')" id="tab-ablations" class="tab-btn px-4 py-1.5 text-xs font-medium rounded-lg text-slate-400 hover:text-white transition-all flex items-center space-x-1.5">
-        <i data-lucide="sliders" class="w-3.5 h-3.5 text-amber-400"></i>
-        <span>Ablation Matrix</span>
+      <button onclick="switchTab('buffer')" id="tab-buffer" class="tab-btn px-4 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all flex items-center space-x-1.5">
+        <i data-lucide="database" class="w-3.5 h-3.5"></i>
+        <span>Demo Memory Buffer</span>
       </button>
     </nav>
 
-    <!-- Status & API Indicator -->
-    <div class="flex items-center space-x-3 text-xs">
-      <div class="flex items-center space-x-1.5 text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span class="font-medium">System Ready</span>
-      </div>
+    <div class="flex items-center space-x-2 text-xs">
+      <span id="serverBadge" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-[11px] font-medium">
+        LOCAL DATA SYNCED
+      </span>
     </div>
   </header>
 
-  <!-- Main Container -->
   <main class="flex-1 p-6 max-w-7xl w-full mx-auto space-y-6">
 
-    <!-- TAB 1: DELIBERATION STUDIO -->
-    <section id="view-sandbox" class="tab-view block space-y-6">
-      <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-100">
-        <strong>Interactive demo, separate from benchmark results.</strong> The default mock backend uses scripted example traces. Only the Benchmark Metrics and Ablation tabs show saved experiment aggregates.
+    <!-- DEFAULT LANDING VIEW: ALL AVAILABLE DATA & COMPARISONS (NO CLICKS REQUIRED) -->
+    <section id="view-overview" class="tab-view block space-y-6">
+      <div id="evaluationSnapshot" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+        Loading saved workspace results and provenance…
       </div>
-      
-      <!-- Top Control Bar -->
-      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        
-        <!-- Problem Input Panel -->
-        <div class="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+
+      <!-- KPI Summary Strip -->
+      <div id="kpiStrip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+
+      <!-- Dataset Status -->
+      <div id="datasetStatus" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Cross-Study Comparison & Phase 3 Pilots -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 panel-box box-blue rounded-2xl p-5 space-y-3">
+          <div class="pb-2.5 border-b border-slate-200/80">
+            <h2 class="text-sm font-bold text-slate-900">Base Paper vs Local Frozen-Backbone Comparison</h2>
+            <p class="text-xs text-slate-500">Published Zhang et al. (ICLR 2026 Table 11, 3B) vs saved local GSM8K subset</p>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs text-slate-700">
+              <thead class="bg-slate-50 text-slate-500 font-mono text-[10px] uppercase border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 px-3">Source &amp; Method</th>
+                  <th class="py-2.5 px-3 text-right">GSM8K Pass@1</th>
+                  <th class="py-2.5 px-3 text-right">MATH-500 Pass@1</th>
+                  <th class="py-2.5 px-3">Evaluation Scope</th>
+                </tr>
+              </thead>
+              <tbody id="crossStudyBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-slate-500">Not a head-to-head match: base-paper rows use RL-trained 3B models, while local rows keep Qwen2.5-3B-Instruct frozen on 25 questions × 3 seeds.</p>
+        </div>
+
+        <div class="lg:col-span-5 panel-box box-cyan rounded-2xl p-5 space-y-3">
+          <div class="pb-2.5 border-b border-slate-200/80">
+            <h2 class="text-sm font-bold text-slate-900">Phase 3 Pilots &amp; Paired Statistical Check</h2>
+            <p class="text-xs text-slate-500">Earlier evaluation logs and seed-0 McNemar comparison</p>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs text-slate-700">
+              <thead class="bg-slate-50 text-slate-500 font-mono text-[10px] uppercase border-b border-slate-200">
+                <tr>
+                  <th class="py-2 px-3">Pilot</th>
+                  <th class="py-2 px-3 text-right">Score</th>
+                  <th class="py-2 px-3 text-right">Pass@1</th>
+                  <th class="py-2 px-3 text-right">Avg Tok</th>
+                  <th class="py-2 px-3">Backend</th>
+                </tr>
+              </thead>
+              <tbody id="phase3Body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+          <div id="pairedStatsGrid" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Phase 9 Main Baseline Comparison -->
+      <div class="panel-box box-indigo rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-200/80">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Phase 9 Main Method Comparison (GSM8K, 25 Questions × 3 Seeds)</h2>
+            <p class="text-xs text-slate-500">Pass@1 accuracy (%) and average generated tokens across all 8 saved baseline and controller policies</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">Pre-Dec 9 Retrain Snapshot</span>
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 h-72">
+          <canvas id="benchmarkChart"></canvas>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs text-slate-700">
+            <thead class="bg-slate-50 text-slate-500 font-mono text-[10px] uppercase border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-4">Method</th>
+                <th class="py-2.5 px-4 text-right">Pass@1 (Mean ± Std)</th>
+                <th class="py-2.5 px-4 text-right">Recovery Success</th>
+                <th class="py-2.5 px-4 text-right">Avg Tokens</th>
+                <th class="py-2.5 px-4 text-right">Discarded Ratio¹</th>
+                <th class="py-2.5 px-4 text-right">Restarts / Rollbacks</th>
+              </tr>
+            </thead>
+            <tbody id="benchmarkTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+        <p class="text-[11px] text-slate-500">¹ Saved discarded-token ratios exceed 1.0 for Full Restart (1.3003); treat it as the project’s normalized aggregate metric rather than a literal percentage.</p>
+      </div>
+
+      <!-- Phase 9 Component Ablation Study -->
+      <div class="panel-box box-violet rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-200/80">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Phase 9 Component &amp; Memory Capacity Ablations (GSM8K, 25 × 3 Seeds)</h2>
+            <p class="text-xs text-slate-500">Exploratory ablation matrix across memory K ∈ {1, 2, 3, 5}, feature removals, and controller variants</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-indigo-50 text-indigo-700 border border-indigo-200">9 Variants</span>
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 h-72">
+          <canvas id="ablationChart"></canvas>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs text-slate-700">
+            <thead class="bg-slate-50 text-slate-500 font-mono text-[10px] uppercase border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-4">Ablation Variant</th>
+                <th class="py-2.5 px-4 text-right">Pass@1 (Mean ± Std)</th>
+                <th class="py-2.5 px-4 text-right">Recovery Success</th>
+                <th class="py-2.5 px-4 text-right">Avg Tokens</th>
+                <th class="py-2.5 px-4 text-right">Discarded Ratio¹</th>
+                <th class="py-2.5 px-4 text-right">Invalid Rollback</th>
+              </tr>
+            </thead>
+            <tbody id="ablationTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Phase 6 Action Log & Phase 8 Controller Retrain -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="panel-box box-amber rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between pb-2.5 border-b border-slate-200/80">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Phase 6 Recovery Event Log</h2>
+              <p id="phase6Sub" class="text-xs text-slate-500">Loading recovery_events.jsonl…</p>
+            </div>
+            <span id="phase6Badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-slate-100 text-slate-700 border border-slate-200">0 events</span>
+          </div>
+          <div id="phase6Bars" class="space-y-2.5 py-1"></div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs text-slate-700">
+              <thead class="bg-slate-50 text-slate-500 font-mono text-[10px] uppercase border-b border-slate-200">
+                <tr>
+                  <th class="py-2 px-3">Action</th>
+                  <th class="py-2 px-3 text-right">Events</th>
+                  <th class="py-2 px-3 text-right">Share</th>
+                </tr>
+              </thead>
+              <tbody id="phase6Body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-slate-500">`recovery_events.jsonl` does not log a benchmark/dataset field, so counts cannot be split between GSM8K and MATH-500 from this file alone.</p>
+        </div>
+
+        <div class="panel-box box-emerald rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between pb-2.5 border-b border-slate-200/80">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Phase 8 MLP Controller (Dec 9 Retrain)</h2>
+              <p id="ctrlSub" class="text-xs text-slate-500">Loading controller metadata &amp; validation metrics…</p>
+            </div>
+            <span id="ctrlBadge" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">Val Macro-F1</span>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs text-slate-700">
+              <thead class="bg-slate-50 text-slate-500 font-mono text-[10px] uppercase border-b border-slate-200">
+                <tr>
+                  <th class="py-2 px-3">Action Class</th>
+                  <th class="py-2 px-3 text-right">Precision</th>
+                  <th class="py-2 px-3 text-right">Recall</th>
+                  <th class="py-2 px-3 text-right">F1</th>
+                  <th class="py-2 px-3 text-right">Train / Val / Test</th>
+                </tr>
+              </thead>
+              <tbody id="ctrlBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+          <div id="ctrlCurveBox" class="bg-slate-50 border border-slate-200 rounded-xl p-3"></div>
+          <p id="ctrlNote" class="text-[11px] text-slate-500"></p>
+        </div>
+      </div>
+
+      <!-- Limitations -->
+      <div class="panel-box box-slate rounded-2xl p-5 space-y-2">
+        <h2 class="text-sm font-bold text-slate-900 pb-2 border-b border-slate-200/80">Research Integrity &amp; Saved Limitations</h2>
+        <ul id="limitationsList" class="list-disc pl-5 text-xs text-slate-600 space-y-1"></ul>
+      </div>
+    </section>
+
+    <!-- SECONDARY TAB: INTERACTIVE DEMO (HIDDEN BY DEFAULT) -->
+    <section id="view-sandbox" class="tab-view hidden space-y-6">
+      <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+        <strong>Interactive demo (optional):</strong> the default mock backend runs scripted example traces. Saved Phase 3/6/8/9 benchmark comparisons remain on the landing tab.
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-5">
+        <div class="lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-2">
-              <i data-lucide="file-question" class="w-4 h-4 text-purple-400"></i>
-              <h2 class="text-sm font-semibold text-white">Target Problem & Benchmark Preset</h2>
+              <i data-lucide="file-question" class="w-4 h-4 text-indigo-600"></i>
+              <h2 class="text-sm font-semibold text-slate-900">Target Problem &amp; Benchmark Preset</h2>
             </div>
-            <select id="presetSelect" onchange="loadPresetProblem()" class="bg-slate-950 border border-slate-700 text-xs rounded-lg px-3 py-1.5 text-slate-200 focus:outline-none focus:border-purple-500">
-              <!-- Populated dynamically via JS -->
-            </select>
+            <select id="presetSelect" onchange="loadPresetProblem()" class="bg-white border border-slate-300 text-xs rounded-lg px-3 py-1.5 text-slate-800 focus:outline-none focus:border-indigo-500"></select>
           </div>
 
-          <textarea id="problemInput" rows="3" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-500 font-mono" placeholder="Enter mathematical or logical reasoning question..."></textarea>
+          <textarea id="problemInput" rows="3" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 font-mono" placeholder="Enter mathematical or logical reasoning question..."></textarea>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
             <div>
-              <label class="block text-xs font-medium text-slate-400 mb-1">Ground Truth Answer</label>
-              <input type="text" id="groundTruthInput" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs font-mono text-purple-300 focus:outline-none focus:border-purple-500" placeholder="e.g. 1260 or 4\sqrt{3}">
+              <label class="block text-xs font-medium text-slate-600 mb-1">Ground Truth Answer</label>
+              <input type="text" id="groundTruthInput" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-mono text-indigo-700 focus:outline-none focus:border-indigo-500" placeholder="e.g. 1260">
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-400 mb-1">Execution Backend</label>
-              <select id="backendSelect" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-purple-500">
+              <label class="block text-xs font-medium text-slate-600 mb-1">Execution Backend</label>
+              <select id="backendSelect" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-indigo-500">
                 <option value="mock">Synthetic / Deterministic Runner</option>
                 <option value="api">OpenAI / Local vLLM Server</option>
                 <option value="huggingface">HuggingFace Qwen2.5-3B (CUDA/CPU)</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-400 mb-1">Max Turns</label>
-              <select id="maxTurnsSelect" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-purple-500">
+              <label class="block text-xs font-medium text-slate-600 mb-1">Max Turns</label>
+              <select id="maxTurnsSelect" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-indigo-500">
                 <option value="4">4 Turns</option>
                 <option value="6" selected>6 Turns (Standard)</option>
                 <option value="8">8 Turns</option>
@@ -120,133 +278,116 @@
           </div>
         </div>
 
-        <!-- Strategy & Execution Panel -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between space-y-4">
           <div>
             <div class="flex items-center space-x-2 mb-3">
-              <i data-lucide="cpu" class="w-4 h-4 text-blue-400"></i>
-              <h2 class="text-sm font-semibold text-white">Deliberation Paradigm</h2>
+              <i data-lucide="cpu" class="w-4 h-4 text-blue-600"></i>
+              <h2 class="text-sm font-semibold text-slate-900">Deliberation Paradigm</h2>
             </div>
-            
+
             <div class="space-y-2">
-              <label class="flex items-center space-x-2.5 p-2 rounded-xl bg-slate-950/60 border border-slate-800/80 cursor-pointer hover:border-slate-700 transition">
-                <input type="radio" name="frameworkMode" value="rema" class="text-blue-500 focus:ring-0">
+              <label class="flex items-center space-x-2.5 p-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-slate-300 transition">
+                <input type="radio" name="frameworkMode" value="rema" class="text-blue-600 focus:ring-0">
                 <div>
-                  <div class="text-xs font-semibold text-slate-200">ReMA Baseline</div>
-                  <div class="text-[10px] text-slate-400">1/T Turn Normalization (Lazy Risk)</div>
+                  <div class="text-xs font-semibold text-slate-800">ReMA Baseline</div>
+                  <div class="text-[10px] text-slate-500">1/T Turn Normalization</div>
                 </div>
               </label>
 
-              <label class="flex items-center space-x-2.5 p-2 rounded-xl bg-slate-950/60 border border-slate-800/80 cursor-pointer hover:border-slate-700 transition">
-                <input type="radio" name="frameworkMode" value="dr_mamr" class="text-blue-500 focus:ring-0">
+              <label class="flex items-center space-x-2.5 p-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-slate-300 transition">
+                <input type="radio" name="frameworkMode" value="dr_mamr" class="text-blue-600 focus:ring-0">
                 <div>
-                  <div class="text-xs font-semibold text-slate-200">Dr. MAMR (ICLR 2026)</div>
-                  <div class="text-[10px] text-slate-400">Causal Credit + Full Restart</div>
+                  <div class="text-xs font-semibold text-slate-800">Dr. MAMR (ICLR 2026)</div>
+                  <div class="text-[10px] text-slate-500">Causal Credit + Full Restart</div>
                 </div>
               </label>
 
-              <label class="flex items-center space-x-2.5 p-2 rounded-xl bg-purple-950/20 border border-purple-500/40 cursor-pointer hover:border-purple-500/60 transition">
-                <input type="radio" name="frameworkMode" value="retrace" checked class="text-purple-500 focus:ring-0">
+              <label class="flex items-center space-x-2.5 p-2 rounded-xl bg-indigo-50 border border-indigo-300 cursor-pointer transition">
+                <input type="radio" name="frameworkMode" value="retrace" checked class="text-indigo-600 focus:ring-0">
                 <div>
-                  <div class="text-xs font-semibold text-purple-200">ReTrace-MAMR (Proposed)</div>
-                  <div class="text-[10px] text-purple-300/80">Verified Memory + Selective Rollback</div>
+                  <div class="text-xs font-semibold text-indigo-900">ReTrace-MAMR (Proposed)</div>
+                  <div class="text-[10px] text-indigo-700">Verified Memory + Rollback</div>
                 </div>
               </label>
             </div>
 
-            <!-- Window K Slider (Only active for ReTrace) -->
-            <div class="mt-4 pt-3 border-t border-slate-800/80">
-              <div class="flex justify-between text-xs text-slate-400 mb-1">
+            <div class="mt-4 pt-3 border-t border-slate-200">
+              <div class="flex justify-between text-xs text-slate-600 mb-1">
                 <span>Memory Buffer Window (K):</span>
-                <span id="windowKVal" class="font-bold text-purple-300">3</span>
+                <span id="windowKVal" class="font-bold text-indigo-700">3</span>
               </div>
-              <input type="range" id="windowKSlider" min="1" max="5" value="3" oninput="document.getElementById('windowKVal').innerText = this.value" class="w-full accent-purple-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer">
+              <input type="range" id="windowKSlider" min="1" max="5" value="3" oninput="document.getElementById('windowKVal').innerText = this.value" class="w-full accent-indigo-600 h-1.5 bg-slate-200 rounded-lg cursor-pointer">
             </div>
           </div>
 
-          <button id="runBtn" onclick="runDeliberation()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 font-semibold text-xs tracking-wide shadow-lg shadow-purple-600/25 flex items-center justify-center space-x-2 transition">
-            <i data-lucide="play" class="w-4 h-4 fill-white"></i>
+          <button id="runBtn" onclick="runDeliberation()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs tracking-wide shadow-sm flex items-center justify-center space-x-2 transition">
+            <i data-lucide="play" class="w-4 h-4"></i>
             <span>Execute Deliberation</span>
           </button>
         </div>
-
       </div>
 
-      <!-- Execution Realtime Metrics HUD -->
       <div id="metricsHUD" class="grid grid-cols-2 md:grid-cols-6 gap-3">
-        <div class="bg-slate-900/80 border border-slate-800 p-3.5 rounded-xl">
-          <div class="text-[11px] text-slate-400 uppercase font-medium">Outcome Status</div>
-          <div id="metricStatus" class="text-base font-bold text-slate-300 mt-1">Pending</div>
+        <div class="bg-white border border-slate-200 p-3.5 rounded-xl">
+          <div class="text-[11px] text-slate-500 uppercase font-medium">Outcome Status</div>
+          <div id="metricStatus" class="text-base font-bold text-slate-800 mt-1">Pending</div>
         </div>
-        <div class="bg-slate-900/80 border border-slate-800 p-3.5 rounded-xl">
-          <div class="text-[11px] text-slate-400 uppercase font-medium">Predicted Boxed</div>
-          <div id="metricAnswer" class="text-base font-bold font-mono text-purple-400 mt-1">-</div>
+        <div class="bg-white border border-slate-200 p-3.5 rounded-xl">
+          <div class="text-[11px] text-slate-500 uppercase font-medium">Predicted Boxed</div>
+          <div id="metricAnswer" class="text-base font-bold font-mono text-indigo-700 mt-1">-</div>
         </div>
-        <div class="bg-slate-900/80 border border-slate-800 p-3.5 rounded-xl">
-          <div class="text-[11px] text-slate-400 uppercase font-medium">Tokens Generated</div>
-          <div id="metricTokens" class="text-base font-bold text-slate-200 mt-1">0</div>
+        <div class="bg-white border border-slate-200 p-3.5 rounded-xl">
+          <div class="text-[11px] text-slate-500 uppercase font-medium">Tokens Generated</div>
+          <div id="metricTokens" class="text-base font-bold text-slate-800 mt-1">0</div>
         </div>
-        <div class="bg-slate-900/80 border border-slate-800 p-3.5 rounded-xl">
-          <div class="text-[11px] text-slate-400 uppercase font-medium" title="Cumulative discarded tokens may exceed a single-pass total after repeated restarts or revisions.">Discarded Tokens (cumulative)</div>
-          <div id="metricDiscarded" class="text-base font-bold text-rose-400 mt-1">0 (0%)</div>
+        <div class="bg-white border border-slate-200 p-3.5 rounded-xl">
+          <div class="text-[11px] text-slate-500 uppercase font-medium">Discarded Tokens</div>
+          <div id="metricDiscarded" class="text-base font-bold text-rose-600 mt-1">0 (0%)</div>
         </div>
-        <div class="bg-slate-900/80 border border-slate-800 p-3.5 rounded-xl">
-          <div class="text-[11px] text-slate-400 uppercase font-medium">Recovery Actions</div>
-          <div id="metricRecoveryActions" class="text-base font-bold text-amber-400 mt-1">None</div>
+        <div class="bg-white border border-slate-200 p-3.5 rounded-xl">
+          <div class="text-[11px] text-slate-500 uppercase font-medium">Recovery Actions</div>
+          <div id="metricRecoveryActions" class="text-base font-bold text-amber-600 mt-1">None</div>
         </div>
-        <div class="bg-slate-900/80 border border-slate-800 p-3.5 rounded-xl">
-          <div class="text-[11px] text-slate-400 uppercase font-medium">Causal Balance</div>
-          <div id="metricCausalBalance" class="text-base font-bold text-slate-300 mt-1">Not measured</div>
+        <div class="bg-white border border-slate-200 p-3.5 rounded-xl">
+          <div class="text-[11px] text-slate-500 uppercase font-medium">Causal Balance</div>
+          <div id="metricCausalBalance" class="text-base font-bold text-slate-800 mt-1">Not measured</div>
         </div>
       </div>
 
-      <!-- Deliberation Conversation Stream -->
-      <div class="space-y-4">
+      <div class="space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-slate-200 flex items-center space-x-2">
-            <i data-lucide="messages-square" class="w-4 h-4 text-purple-400"></i>
-            <span>Multi-Agent Trajectory Stream</span>
-          </h3>
-          <span id="turnCounter" class="text-xs text-slate-400">0 Turns recorded</span>
+          <h3 class="text-sm font-bold text-slate-800">Multi-Agent Trajectory Stream</h3>
+          <span id="turnCounter" class="text-xs text-slate-500">0 Turns recorded</span>
         </div>
-
-        <div id="trajectoryStream" class="space-y-4">
-          <!-- Populated dynamically turn by turn -->
-          <div class="p-8 text-center text-slate-500 border border-dashed border-slate-800 rounded-2xl">
-            Select a problem preset and click <strong>"Execute Deliberation"</strong> to view the multi-agent reasoning trajectory.
+        <div id="trajectoryStream" class="space-y-3">
+          <div class="p-8 text-center text-slate-500 bg-white border border-dashed border-slate-300 rounded-2xl">
+            Click <strong>"Execute Deliberation"</strong> above to run a live demo trajectory.
           </div>
         </div>
       </div>
-
     </section>
 
-    <!-- TAB 2: EPISODIC MEMORY & ROLLBACK INSPECTOR -->
+    <!-- SECONDARY TAB: MEMORY BUFFER FOR INTERACTIVE DEMO -->
     <section id="view-buffer" class="tab-view hidden space-y-6">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-base font-bold text-white flex items-center space-x-2">
-              <i data-lucide="layers" class="w-5 h-5 text-purple-400"></i>
-              <span>Episodic Checkpoint Buffer & Scoring Matrix</span>
-            </h2>
-            <p class="text-xs text-slate-400 mt-0.5">
-              Visualizes bounded buffer state \(|M_t| \le K\), quality scores \(S_k = w_c c_k + w_i C_k + w_v V_k - w_d D_k\), and age-discounted target selection.
-            </p>
+            <h2 class="text-base font-bold text-slate-900">Episodic Checkpoint Buffer (Interactive Demo)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Visualizes checkpoints created during an interactive demo run.</p>
           </div>
-          <span id="bufferCapBadge" class="text-xs px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">
+          <span id="bufferCapBadge" class="text-xs px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
             Active Buffer: 0 / 3
           </span>
         </div>
 
         <div id="checkpointContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-          <div class="col-span-3 text-center py-10 text-slate-500 border border-dashed border-slate-800 rounded-xl">
-            No active checkpoints. Run a deliberation episode to populate the memory buffer.
+          <div class="col-span-3 text-center py-10 text-slate-500 border border-dashed border-slate-300 rounded-xl">
+            No active demo checkpoints. Run the Interactive Demo tab to populate this buffer.
           </div>
         </div>
 
-        <!-- Pruned Suffixes History -->
-        <div class="pt-4 border-t border-slate-800">
-          <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Pruned Contaminated Suffixes (Rollback Discards)</h3>
+        <div class="pt-4 border-t border-slate-200">
+          <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Pruned Contaminated Suffixes</h3>
           <div id="prunedContainer" class="space-y-2">
             <div class="text-xs text-slate-500 italic">No contaminated turns pruned yet.</div>
           </div>
@@ -254,97 +395,12 @@
       </div>
     </section>
 
-    <!-- TAB 3: BENCHMARK RESULTS -->
-    <section id="view-benchmarks" class="tab-view hidden space-y-6">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
-        <div>
-          <h2 class="text-base font-bold text-white flex items-center space-x-2">
-            <i data-lucide="trophy" class="w-5 h-5 text-amber-400"></i>
-            <span>Saved Phase 9 Results (Qwen2.5-3B)</span>
-          </h2>
-          <p class="text-xs text-slate-400 mt-1">
-            GSM8K results from the saved Phase 9 aggregate files only. Published references and projected scores are not mixed into these measured results.
-          </p>
-        </div>
-
-        <div id="evaluationSnapshot" class="rounded-xl border border-blue-500/30 bg-blue-500/10 p-4 text-sm text-blue-100">
-          Loading saved evaluation provenance...
-        </div>
-        <div id="datasetStatus" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-
-        <!-- Chart Container -->
-        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 h-80">
-          <canvas id="benchmarkChart"></canvas>
-        </div>
-
-        <!-- Detailed Table -->
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs text-slate-300">
-            <thead class="bg-slate-950 text-slate-400 uppercase border-b border-slate-800">
-              <tr>
-                <th class="py-3 px-4 font-semibold">Method</th>
-                <th class="py-3 px-4 font-semibold">Pass@1 (mean ± std)</th>
-                <th class="py-3 px-4 font-semibold">Recovery success</th>
-                <th class="py-3 px-4 font-semibold">Avg. tokens</th>
-                <th class="py-3 px-4 font-semibold">Discarded-token ratio¹</th>
-                <th class="py-3 px-4 font-semibold">Restarts / rollbacks</th>
-              </tr>
-            </thead>
-            <tbody id="benchmarkTableBody" class="divide-y divide-slate-800">
-              <!-- Populated by JS -->
-            </tbody>
-          </table>
-        </div>
-        <p class="text-[11px] text-slate-500">¹ The saved aggregate ratio exceeds 1.0 for some methods. Treat it as the project’s normalized metric, not a literal percentage, until its aggregation is audited.</p>
-      </div>
-    </section>
-
-    <!-- TAB 4: ABLATION MATRIX -->
-    <section id="view-ablations" class="tab-view hidden space-y-6">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
-        <div>
-          <h2 class="text-base font-bold text-white flex items-center space-x-2">
-            <i data-lucide="flask-conical" class="w-5 h-5 text-rose-400"></i>
-            <span>Saved Phase 9 Component Ablations</span>
-          </h2>
-          <p class="text-xs text-slate-400 mt-1">
-            These values are loaded from the repository aggregate CSV; they are exploratory results on the saved GSM8K subset.
-          </p>
-        </div>
-
-        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 h-80">
-          <canvas id="ablationChart"></canvas>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs text-slate-300">
-            <thead class="bg-slate-950 text-slate-400 uppercase border-b border-slate-800">
-              <tr>
-                <th class="py-3 px-4 font-semibold">Ablation Variant</th>
-                <th class="py-3 px-4 font-semibold">Pass@1 (mean ± std)</th>
-                <th class="py-3 px-4 font-semibold">Recovery success</th>
-                <th class="py-3 px-4 font-semibold">Avg. tokens</th>
-                <th class="py-3 px-4 font-semibold">Discarded-token ratio¹</th>
-                <th class="py-3 px-4 font-semibold">Invalid rollback rate</th>
-              </tr>
-            </thead>
-            <tbody id="ablationTableBody" class="divide-y divide-slate-800">
-              <!-- Populated by JS -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
   </main>
 
-  <!-- Footer -->
-  <footer class="border-t border-slate-800 py-4 px-6 text-center text-xs text-slate-500 bg-slate-950">
-    ReTrace-MAMR research prototype · interactive demonstrations and saved experiment results
+  <footer class="border-t border-slate-200 py-4 px-6 text-center text-xs text-slate-500 bg-white">
+    ReTrace-MAMR · Light-mode saved experimental data comparison and optional demo runner
   </footer>
 
-  <!-- Frontend Logic -->
   <script src="app.js"></script>
 </body>
 </html>
-
