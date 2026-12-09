@@ -17,7 +17,7 @@
 - Frozen Qwen2.5-3B-Instruct Phase 9 GSM8K comparison, 25 questions per seed, seeds 42/123/456; aggregate tables, raw logs, and plots are present.
 - Component ablations for verification, causal feature, disagreement, token cost, memory capacity, and controller variant.
 - Newly retrained controller model, training history, metadata, and validation metrics.
-- Evidence-corrected frontend and Vercel static read-only site files; the public deployment itself is not completed.
+- Evidence-corrected frontend and deployed static read-only website at https://re-trace-mamr.vercel.app (serving Phase 6 event counts, retrained Phase 8 controller metrics, and saved GSM8K Phase 9 aggregates).
 - The detailed report, two-page write-up, PDFs, figures, and submission ZIP have been refreshed from the current workspace artifacts.
 
 ## Measured GSM8K snapshot (pre-retraining)
@@ -38,10 +38,10 @@ These are exploratory aggregates on a small subset. Always rollback-1 has higher
 2. **Controller evaluation:** Run the new checkpoint on its held-out test split, save predictions/metrics, include all action classes in evaluation, and package the split data or reproducible split-generation source.
 3. **Benchmark rerun and breadth:** Rerun GSM8K with the new checkpoint; finish MATH-500; add two or three similar datasets as requested. Current results cover only the small GSM8K subset.
 4. **Experimental audit:** Resolve the discarded-token ratio definition (saved full-restart aggregate is 1.3003); record paired item-level outcomes, decoding settings, exact hardware allocation, software/driver versions, latency, and compute.
-5. **Deployment:** The read-only static Vercel site files are ready, but there is no deployment URL. Deployment requires an authenticated Vercel deployment step.
+5. **Deployment:** Completed — read-only static results dashboard is deployed at https://re-trace-mamr.vercel.app (local interactive inference UI remains separate via `python -m frontend.server`).
 
 ## Submission interpretation
 
 Present the project as a substantial implementation with preliminary results. Report the new 1.00 validation score only with its 45-example size and missing rollback-class support; do not call it test accuracy. Label the old controller GSM8K result as pre-retraining. Do not claim MATH-500 results, dataset-specific Phase 6 counts, or superiority over the base paper until corresponding auditable artifacts are saved.
 
-See `DETAILED_PROJECT_REPORT.md` for the full methodology, results, architecture, setup, limitations, and next steps.
+See `DETAILED_PROJECT_REPORT.md` (and `COMPLETE_PROJECT_REPORT.md`) for the full methodology, results, architecture, setup, limitations, and next steps.
