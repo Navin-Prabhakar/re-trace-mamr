@@ -10,8 +10,10 @@ import os
 import json
 import argparse
 import logging
+import csv
+from datetime import datetime
 from typing import Dict, Any, Optional, List
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
 # Ensure root workspace directory is in python sys.path
@@ -32,7 +34,7 @@ PRESET_PROBLEMS = [
     {
         "id": "ellipse_case_study",
         "title": "Dr. MAMR Case Study: Word 'ELLIPSE' Permutations",
-        "benchmark": "MATH500 / Case Study",
+        "benchmark": "Illustrative Case Study",
         "problem": "Determine the number of ways to arrange the letters of the word 'ELLIPSE'.",
         "answer": "1260",
         "description": "Demonstrates lazy-agent collapse in ReMA (reasoner outputs empty and copies wrong meta answer 2520) vs collaborative resolution in Dr. MAMR & ReTrace-MAMR."
@@ -40,7 +42,7 @@ PRESET_PROBLEMS = [
     {
         "id": "quadrilateral_area",
         "title": "Dr. MAMR Case Study: Quadrilateral Area (Extraneous Root)",
-        "benchmark": "MATH500 / Geometry",
+        "benchmark": "Illustrative Case Study",
         "problem": "Find the area of the quadrilateral formed by the intersection points of the parabolas y^2 = 3x, y^2 = -3x, and the circle x^2 + y^2 = 4.",
         "answer": "4\\sqrt{3}",
         "description": "Demonstrates recovery from contaminated reasoning when extraneous negative values appear for real curves."
@@ -55,8 +57,8 @@ PRESET_PROBLEMS = [
     },
     {
         "id": "math500_modular",
-        "title": "MATH500: Modular Exponentiation",
-        "benchmark": "MATH500 / Number Theory",
+        "title": "Illustrative Demo: Modular Exponentiation",
+        "benchmark": "Demo Problem (not a benchmark item)",
         "problem": "What is the remainder when 3^{2023} is divided by 5?",
         "answer": "2",
         "description": "Testing modular pattern recognition and cyclic exponent reduction."
@@ -105,10 +107,28 @@ class ReTraceHandler(SimpleHTTPRequestHandler):
             problem = payload.get("problem", "")
             ground_truth = payload.get("ground_truth", "")
             mode = payload.get("mode", "retrace")
-            k_window = int(payload.get("k", 3))
-            token_budget = int(payload.get("token_budget", 4096))
+            try:
+                k_window = int(payload.get("k", 3))
+                token_budget = int(payload.get("token_budget", 4096))
+                max_turns = int(payload.get("max_turns", 6))
+            except (TypeError, ValueError):
+                self._send_json({"error": "k, token_budget and max_turns must be integers"}, status=400)
+                return
             backend = payload.get("backend", "mock")
             model_name = payload.get("model", "Qwen/Qwen2.5-3B-Instruct")
+
+            if mode not in {"single", "rema", "dr_mamr", "always_restart", "always_rollback_1", "retrace"}:
+                self._send_json({"error": "Unsupported deliberation mode"}, status=400)
+                return
+            if backend not in {"mock", "api", "huggingface"}:
+                self._send_json({"error": "Unsupported execution backend"}, status=400)
+                return
+            if not 1 <= k_window <= 5 or not 1 <= max_turns <= 8 or not 256 <= token_budget <= 8192:
+                self._send_json({"error": "Use K=1..5, max turns=1..8 and token budget=256..8192"}, status=400)
+                return
+            if not isinstance(problem, str) or not problem.strip() or len(problem) > 12000:
+                self._send_json({"error": "Problem must contain 1 to 12000 characters"}, status=400)
+                return
 
             logger.info("Running deliberation request: mode=%s, backend=%s, problem=%s...", mode, backend, problem[:40])
 
@@ -122,7 +142,7 @@ class ReTraceHandler(SimpleHTTPRequestHandler):
                 meta_agent=meta,
                 reasoning_agent=reasoner,
                 mode=mode,
-                max_turns=6,
+                max_turns=max_turns,
                 token_budget=token_budget,
                 checkpoint_window_k=k_window,
             )
@@ -134,11 +154,18 @@ class ReTraceHandler(SimpleHTTPRequestHandler):
             result["all_checkpoints"] = checkpoints_data
             result["active_checkpoints"] = [cp.to_dict() for cp in runner.buffer.checkpoints]
 
-            # Causal balance assessment
-            meta_ci = 0.8 if mode == "rema" else 0.45
-            reas_ci = 0.04 if mode == "rema" else 0.42
-            causal_balance = runner.causal_engine.compute_causal_balance([meta_ci], [reas_ci])
-            result["causal_balance"] = causal_balance
+            # The interactive runner does not estimate causal influence. Do not
+            # display a fabricated balance score in the UI.
+            result["causal_balance"] = None
+            result["run_config"] = {
+                "mode": mode,
+                "backend": backend,
+                "max_turns": max_turns,
+                "memory_k": k_window,
+                "token_budget": token_budget,
+                "model": model_name,
+                "evaluation_kind": "single-problem interactive run; not benchmark evaluation",
+            }
 
             self._send_json(result)
             return
@@ -228,59 +255,63 @@ class ReTraceHandler(SimpleHTTPRequestHandler):
             )
 
     def _load_results(self) -> Dict[str, Any]:
-        """Loads saved benchmark comparisons and ablations."""
-        bench_path = os.path.join(BASE_DIR, "results", "benchmark_comparison.json")
-        ablation_path = os.path.join(BASE_DIR, "results", "ablations", "ablation_summary.json")
+        """Loads actual Phase 9 result tables and reports their local provenance."""
+        def read_csv_rows(relative_path: str) -> List[Dict[str, str]]:
+            path = os.path.join(BASE_DIR, relative_path)
+            if not os.path.isfile(path):
+                return []
+            with open(path, "r", encoding="utf-8-sig", newline="") as f:
+                return list(csv.DictReader(f))
 
-        benchmark_data = {}
-        ablation_data = {}
-
-        if os.path.exists(bench_path):
-            with open(bench_path, "r", encoding="utf-8") as f:
-                benchmark_data = json.load(f)
-
-        if os.path.exists(ablation_path):
-            with open(ablation_path, "r", encoding="utf-8") as f:
-                ablation_data = json.load(f)
-
-        p9_bench_path = os.path.join(BASE_DIR, "results", "phase9", "baseline_comparison_gsm8k.json")
-        p9_abl_path = os.path.join(BASE_DIR, "results", "phase9", "ablations", "ablation_summary_gsm8k.json")
         p8_val_path = os.path.join(BASE_DIR, "checkpoints", "controller", "validation_metrics.json")
-
-        p9_benchmarks = {}
-        p9_ablations = {}
         p8_metrics = {}
-        if os.path.exists(p9_bench_path):
-            with open(p9_bench_path, "r", encoding="utf-8") as f:
-                p9_benchmarks = json.load(f)
-        if os.path.exists(p9_abl_path):
-            with open(p9_abl_path, "r", encoding="utf-8") as f:
-                p9_ablations = json.load(f)
         if os.path.exists(p8_val_path):
             with open(p8_val_path, "r", encoding="utf-8") as f:
                 p8_metrics = json.load(f)
 
+        phase9_baselines = read_csv_rows("results/phase9/tables/main_baseline_comparison.csv")
+        phase9_ablations = read_csv_rows("results/phase9/tables/ablation_comparison.csv")
+        phase9_report_path = os.path.join(BASE_DIR, "results", "phase9", "PHASE9_EVALUATION_REPORT.md")
+        tracked_files = [
+            os.path.join(BASE_DIR, "results", "phase9", "tables", "main_baseline_comparison.csv"),
+            os.path.join(BASE_DIR, "results", "phase9", "tables", "ablation_comparison.csv"),
+            phase9_report_path,
+        ]
+        mtimes = [os.path.getmtime(p) for p in tracked_files if os.path.isfile(p)]
+        last_updated = datetime.fromtimestamp(max(mtimes)).astimezone().isoformat(timespec="minutes") if mtimes else None
+
         return {
-            "benchmarks": benchmark_data,
-            "ablations": ablation_data,
-            "phase9_benchmarks": p9_benchmarks,
-            "phase9_ablations": p9_ablations,
+            "project": "ReTrace-MAMR",
+            "phase9_baselines": phase9_baselines,
+            "phase9_ablations": phase9_ablations,
             "phase8_controller_metrics": p8_metrics,
-            "official_3b_targets": {
-                "MATH500": {"GRPO": 65.6, "VRP_CoT": 65.2, "ReMA": 62.6, "Dr_MAMR": 66.2},
-                "GSM8K": {"GRPO": 85.3, "VRP_CoT": 72.0, "ReMA": 83.2, "Dr_MAMR": 85.4},
-                "AIME24": {"GRPO": 13.3, "VRP_CoT": 3.3, "ReMA": 3.3, "Dr_MAMR": 16.7},
-                "AMC23": {"GRPO": 40.0, "VRP_CoT": 20.0, "ReMA": 42.5, "Dr_MAMR": 50.0},
-                "Average": {"GRPO": 45.7, "VRP_CoT": 30.6, "ReMA": 42.6, "Dr_MAMR": 48.1},
-            }
+            "evaluation_snapshot": {
+                "dataset": "GSM8K test subset",
+                "questions_per_seed": 25,
+                "seeds": [42, 123, 456],
+                "base_model": "Qwen2.5-3B-Instruct (frozen during these runs)",
+                "source": "Saved Phase 9 report and aggregate CSV files",
+                "last_updated_local": last_updated,
+            },
+            "dataset_status": {
+                "GSM8K": {"status": "completed_snapshot", "evidence": "Phase 9 report and aggregate tables"},
+                "MATH-500": {
+                    "status": "in_progress_user_reported",
+                    "evidence": "User reports a run is underway; no completed MATH-500 result artifact is present in this workspace snapshot.",
+                },
+            },
+            "available_artifacts": {
+                "baseline_csv": "results/phase9/tables/main_baseline_comparison.csv",
+                "ablation_csv": "results/phase9/tables/ablation_comparison.csv",
+                "evaluation_report": "results/phase9/PHASE9_EVALUATION_REPORT.md",
+                "gsm8k_raw_records": "results/phase9/raw/gsm8k/",
+            },
         }
 
     def _send_json(self, data: Any, status: int = 200):
         body = json.dumps(data).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -288,14 +319,12 @@ class ReTraceHandler(SimpleHTTPRequestHandler):
     def do_OPTIONS(self):
         """Handles CORS pre-flight."""
         self.send_response(200)
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Allow", "GET, POST, OPTIONS")
         self.end_headers()
 
 
 def start_server(host: str = "127.0.0.1", port: int = 8080):
-    server = HTTPServer((host, port), ReTraceHandler)
+    server = ThreadingHTTPServer((host, port), ReTraceHandler)
     logger.info("================================================================")
     logger.info("ReTrace-MAMR Web Dashboard running at http://%s:%d", host, port)
     logger.info("Open this URL in your web browser to explore deliberation.")

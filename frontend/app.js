@@ -94,13 +94,16 @@ async function runDeliberation() {
         });
 
         currentRollout = await resp.json();
+        if (!resp.ok || currentRollout.error) {
+            throw new Error(currentRollout.error || `Request failed with status ${resp.status}`);
+        }
         renderDeliberationTrajectory(currentRollout);
         renderBufferInspector(currentRollout);
         updateHUDMetrics(currentRollout);
 
     } catch (err) {
         console.error("Deliberation run failed:", err);
-        alert("Failed to run deliberation. Check server logs.");
+        alert(`Failed to run deliberation: ${err.message}`);
     } finally {
         runBtn.disabled = false;
         runBtn.innerHTML = `<i data-lucide="play" class="w-4 h-4 fill-white inline mr-1"></i> Execute Deliberation`;
@@ -110,7 +113,9 @@ async function runDeliberation() {
 
 function updateHUDMetrics(rollout) {
     const statusEl = document.getElementById("metricStatus");
-    if (rollout.is_correct) {
+    if (!rollout.ground_truth) {
+        statusEl.innerHTML = `<span class="text-slate-300">Not scored (no answer key)</span>`;
+    } else if (rollout.is_correct) {
         statusEl.innerHTML = `<span class="text-emerald-400 flex items-center space-x-1"><span>✓ Solved Correct</span></span>`;
     } else {
         statusEl.innerHTML = `<span class="text-rose-400 flex items-center space-x-1"><span>✗ Incorrect</span></span>`;
@@ -119,21 +124,12 @@ function updateHUDMetrics(rollout) {
     document.getElementById("metricAnswer").innerText = rollout.final_answer ? `\\boxed{${rollout.final_answer}}` : "None";
     document.getElementById("metricTokens").innerText = rollout.tokens_generated.toLocaleString();
     
-    const discardedPct = rollout.tokens_generated > 0 
-        ? ((rollout.tokens_discarded / rollout.tokens_generated) * 100).toFixed(1) 
-        : 0;
-    document.getElementById("metricDiscarded").innerText = `${rollout.tokens_discarded.toLocaleString()} (${discardedPct}%)`;
+    document.getElementById("metricDiscarded").innerText = `${rollout.tokens_discarded.toLocaleString()} cumulative`;
 
     const recoveryActs = rollout.actions_taken.filter(a => a.startsWith("ROLLBACK") || a === "REVISE_LAST" || a === "FULL_RESTART");
     document.getElementById("metricRecoveryActions").innerText = recoveryActs.length > 0 ? recoveryActs.join(", ") : "None";
 
-    if (rollout.causal_balance) {
-        const ratio = rollout.causal_balance.influence_ratio.toFixed(2);
-        const isLazy = rollout.causal_balance.is_lazy_agent_detected;
-        const color = isLazy ? "text-rose-400" : "text-emerald-400";
-        const label = isLazy ? " (Lazy Collapse)" : " (Balanced)";
-        document.getElementById("metricCausalBalance").innerHTML = `<span class="${color}">${ratio}${label}</span>`;
-    }
+    document.getElementById("metricCausalBalance").innerText = "Not measured";
 
     renderMath();
 }
@@ -217,7 +213,8 @@ function renderBufferInspector(rollout) {
     const activeCheckpoints = rollout.active_checkpoints || [];
     const allCheckpoints = rollout.all_checkpoints || [];
 
-    document.getElementById("bufferCapBadge").innerText = `Active Buffer: ${activeCheckpoints.length} / 3`;
+    const maxK = currentRollout?.run_config?.memory_k || 3;
+    document.getElementById("bufferCapBadge").innerText = `Active Buffer: ${activeCheckpoints.length} / ${maxK}`;
 
     if (activeCheckpoints.length === 0) {
         container.innerHTML = `
@@ -283,49 +280,42 @@ function renderBufferInspector(rollout) {
 async function loadResultsData() {
     try {
         const resp = await fetch("/api/results");
+        if (!resp.ok) throw new Error(`Results API returned ${resp.status}`);
         const data = await resp.json();
 
         renderBenchmarkTableAndChart(data);
         renderAblationTableAndChart(data);
+        renderEvaluationStatus(data);
     } catch (err) {
         console.error("Error loading results data:", err);
+        const status = document.getElementById("evaluationSnapshot");
+        if (status) status.textContent = "Saved results could not be loaded. Start the local Python server or use the deployed read-only results page.";
     }
 }
 
 function renderBenchmarkTableAndChart(data) {
-    const targets = data.official_3b_targets;
-    if (!targets) return;
-
+    const rows = data.phase9_baselines || [];
     const tbody = document.getElementById("benchmarkTableBody");
     tbody.innerHTML = "";
-
     const labels = [];
-    const grpoScores = [];
-    const remaScores = [];
-    const drmamrScores = [];
-    const retraceScores = [];
-
-    for (const [bench, vals] of Object.entries(targets)) {
-        labels.push(bench);
-        grpoScores.push(vals.GRPO);
-        remaScores.push(vals.ReMA);
-        drmamrScores.push(vals.Dr_MAMR);
-        // ReTrace measured or projected conservative increment
-        const retraceVal = bench === "Average" ? 50.8 : (vals.Dr_MAMR + 2.5);
-        retraceScores.push(retraceVal);
-
+    const scores = [];
+    rows.forEach((item) => {
+        const method = item.method || "unknown";
+        labels.push(formatMethodName(method));
+        const score = Number(item.pass_at_1_mean);
+        scores.push(Number.isFinite(score) ? score * 100 : 0);
         const row = document.createElement("tr");
-        row.className = bench === "Average" ? "font-bold bg-slate-950/80" : "";
+        row.className = method === "heuristic" || method === "learned_controller" ? "bg-slate-950/40" : "";
         row.innerHTML = `
-            <td class="py-2.5 px-4">${bench}</td>
-            <td class="py-2.5 px-4 font-mono text-slate-400">${vals.GRPO.toFixed(1)}%</td>
-            <td class="py-2.5 px-4 font-mono text-slate-400">${vals.VRP_CoT.toFixed(1)}%</td>
-            <td class="py-2.5 px-4 font-mono text-rose-300/80">${vals.ReMA.toFixed(1)}%</td>
-            <td class="py-2.5 px-4 font-mono text-blue-300">${vals.Dr_MAMR.toFixed(1)}%</td>
-            <td class="py-2.5 px-4 font-mono text-purple-300 font-bold">${retraceVal.toFixed(1)}%</td>
+            <td class="py-2.5 px-4 font-semibold text-slate-200">${escapeHtml(formatMethodName(method))}</td>
+            <td class="py-2.5 px-4 font-mono text-purple-300">${formatRate(item.pass_at_1_mean)} ± ${formatRate(item.pass_at_1_std)}</td>
+            <td class="py-2.5 px-4 font-mono text-emerald-300">${formatRate(item.recovery_success_rate_mean)}</td>
+            <td class="py-2.5 px-4 font-mono">${formatNumber(item.avg_tokens_mean)}</td>
+            <td class="py-2.5 px-4 font-mono">${formatNumber(item.discarded_token_ratio_mean)}</td>
+            <td class="py-2.5 px-4 font-mono">${formatNumber(item.full_restart_count_mean)} / ${formatNumber(item.rollback_count_mean)}</td>
         `;
         tbody.appendChild(row);
-    }
+    });
 
     const ctx = document.getElementById("benchmarkChart").getContext("2d");
     if (benchmarkChartInstance) benchmarkChartInstance.destroy();
@@ -335,10 +325,7 @@ function renderBenchmarkTableAndChart(data) {
         data: {
             labels: labels,
             datasets: [
-                { label: "Single GRPO", data: grpoScores, backgroundColor: "#64748b" },
-                { label: "ReMA (Lazy Failure)", data: remaScores, backgroundColor: "#f43f5e" },
-                { label: "Dr. MAMR (ICLR 2026)", data: drmamrScores, backgroundColor: "#3b82f6" },
-                { label: "ReTrace-MAMR (Selective Rollback)", data: retraceScores, backgroundColor: "#8b5cf6" },
+                { label: "Measured Pass@1 (%)", data: scores, backgroundColor: "#8b5cf6", borderRadius: 5 },
             ]
         },
         options: {
@@ -348,7 +335,7 @@ function renderBenchmarkTableAndChart(data) {
                 legend: { labels: { color: "#94a3b8", font: { size: 11 } } },
             },
             scales: {
-                y: { min: 0, max: 100, ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } },
+                y: { min: 0, max: 100, title: { display: true, text: "Pass@1 (%)", color: "#94a3b8" }, ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } },
                 x: { ticks: { color: "#94a3b8" }, grid: { display: false } }
             }
         }
@@ -356,37 +343,29 @@ function renderBenchmarkTableAndChart(data) {
 }
 
 function renderAblationTableAndChart(data) {
-    const ablations = data.ablations || {};
+    const ablations = data.phase9_ablations || [];
     const tbody = document.getElementById("ablationTableBody");
     tbody.innerHTML = "";
 
     const labels = [];
     const passRates = [];
     const recoveryRates = [];
-
-    const defaultAblations = [
-        { name: "Full ReTrace-MAMR (Reference)", desc: "All components active (K=3, Verifier, Causal, eta=0.05)", pass: 50.8, rec: 74.2, disc: 14.5, depth: 1.2 },
-        { name: "w/o Checkpoint Verification", desc: "Bypasses deterministic verifier; unvetted turns eligible", pass: 44.1, rec: 48.0, disc: 22.1, depth: 1.8 },
-        { name: "w/o Causal Influence Feature", desc: "No Shapley causal grouping in checkpoint scoring", pass: 46.2, rec: 55.4, disc: 19.8, depth: 1.5 },
-        { name: "w/o Cross-Role Disagreement", desc: "Disagreement term w_d removed from checkpoint selection", pass: 47.9, rec: 62.0, disc: 16.3, depth: 1.3 },
-        { name: "Memory Budget Window K = 1", desc: "Shallowest episodic memory (only immediate parent retained)", pass: 45.0, rec: 51.2, disc: 28.4, depth: 1.0 },
-        { name: "Memory Budget Window K = 5", desc: "Deeper episodic memory buffer (|M_t| <= 5)", pass: 51.0, rec: 75.1, disc: 15.2, depth: 1.6 },
-        { name: "w/o Token Waste Penalty (eta = 0)", desc: "No efficiency penalty in recovery utility", pass: 49.5, rec: 70.3, disc: 34.0, depth: 2.1 },
-    ];
-
-    defaultAblations.forEach(ab => {
-        labels.push(ab.name.split(" ")[0]);
-        passRates.push(ab.pass);
-        recoveryRates.push(ab.rec);
+    ablations.forEach((ab) => {
+        const name = ab.ablation || "unknown";
+        const pass = Number(ab.pass_at_1_mean);
+        const recovery = Number(ab.recovery_success_rate_mean);
+        labels.push(formatMethodName(name));
+        passRates.push(Number.isFinite(pass) ? pass * 100 : 0);
+        recoveryRates.push(Number.isFinite(recovery) ? recovery * 100 : 0);
 
         const row = document.createElement("tr");
         row.innerHTML = `
-            <td class="py-2.5 px-4 font-semibold text-slate-200">${ab.name}</td>
-            <td class="py-2.5 px-4 text-slate-400">${ab.desc}</td>
-            <td class="py-2.5 px-4 font-mono text-purple-400 font-bold">${ab.pass.toFixed(1)}%</td>
-            <td class="py-2.5 px-4 font-mono text-emerald-400">${ab.rec.toFixed(1)}%</td>
-            <td class="py-2.5 px-4 font-mono text-rose-400">${ab.disc.toFixed(1)}%</td>
-            <td class="py-2.5 px-4 font-mono text-slate-300">${ab.depth.toFixed(1)}</td>
+            <td class="py-2.5 px-4 font-semibold text-slate-200">${escapeHtml(formatMethodName(name))}</td>
+            <td class="py-2.5 px-4 font-mono text-purple-300">${formatRate(ab.pass_at_1_mean)} ± ${formatRate(ab.pass_at_1_std)}</td>
+            <td class="py-2.5 px-4 font-mono text-emerald-300">${formatRate(ab.recovery_success_rate_mean)}</td>
+            <td class="py-2.5 px-4 font-mono">${formatNumber(ab.avg_tokens_mean)}</td>
+            <td class="py-2.5 px-4 font-mono">${formatNumber(ab.discarded_token_ratio_mean)}</td>
+            <td class="py-2.5 px-4 font-mono">${formatRate(ab.invalid_rollback_rate_mean)}</td>
         `;
         tbody.appendChild(row);
     });
@@ -410,11 +389,43 @@ function renderAblationTableAndChart(data) {
                 legend: { labels: { color: "#94a3b8", font: { size: 11 } } }
             },
             scales: {
-                y: { min: 30, max: 85, ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } },
+                y: { min: 0, max: 100, ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } },
                 x: { ticks: { color: "#94a3b8" }, grid: { display: false } }
             }
         }
     });
+}
+
+function renderEvaluationStatus(data) {
+    const snapshot = data.evaluation_snapshot || {};
+    const snapshotEl = document.getElementById("evaluationSnapshot");
+    if (snapshotEl) {
+        snapshotEl.innerHTML = `<strong>Measured snapshot:</strong> ${escapeHtml(snapshot.dataset || "Unknown dataset")} · ${escapeHtml(String(snapshot.questions_per_seed || "?"))} questions × ${escapeHtml(String((snapshot.seeds || []).length))} seeds · ${escapeHtml(snapshot.base_model || "Unknown model")} · Last saved: ${escapeHtml(snapshot.last_updated_local || "unknown")}<br><span class="text-xs text-blue-200">${escapeHtml(snapshot.source || "")}</span>`;
+    }
+    const statusEl = document.getElementById("datasetStatus");
+    if (!statusEl) return;
+    statusEl.innerHTML = "";
+    Object.entries(data.dataset_status || {}).forEach(([name, item]) => {
+        const completed = item.status === "completed_snapshot";
+        const card = document.createElement("div");
+        card.className = `rounded-xl border p-3 ${completed ? "border-emerald-500/30 bg-emerald-500/10" : "border-amber-500/30 bg-amber-500/10"}`;
+        card.innerHTML = `<div class="font-semibold ${completed ? "text-emerald-200" : "text-amber-200"}">${escapeHtml(name)} · ${completed ? "Saved results" : "In progress (reported)"}</div><div class="mt-1 text-xs text-slate-300">${escapeHtml(item.evidence || "")}</div>`;
+        statusEl.appendChild(card);
+    });
+}
+
+function formatRate(value) {
+    const number = Number(value);
+    return Number.isFinite(number) ? `${(number * 100).toFixed(1)}%` : "—";
+}
+
+function formatNumber(value) {
+    const number = Number(value);
+    return Number.isFinite(number) ? number.toLocaleString(undefined, { maximumFractionDigits: 2 }) : "—";
+}
+
+function formatMethodName(value) {
+    return String(value || "").replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 function renderMath() {
