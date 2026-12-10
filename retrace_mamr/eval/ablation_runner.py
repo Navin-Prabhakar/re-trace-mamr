@@ -26,6 +26,7 @@ class Phase9AblationRunner:
         cache_dir: Optional[str] = None,
         max_turns: int = 4,
         token_budget: int = 4096,
+        shared_client: Optional[LLMClient] = None,
     ):
         self.model_name = model_name
         self.backend = backend
@@ -34,6 +35,18 @@ class Phase9AblationRunner:
         self.cache_dir = cache_dir
         self.max_turns = max_turns
         self.token_budget = token_budget
+        self._shared_client: Optional[LLMClient] = shared_client
+
+    def _get_client(self) -> LLMClient:
+        if self._shared_client is None:
+            self._shared_client = LLMClient(
+                backend=self.backend,
+                model_name=self.model_name,
+                device=self.device,
+                cache_dir=self.cache_dir,
+                local_files_only=self.local_files_only,
+            )
+        return self._shared_client
 
     def run_ablations(
         self,
@@ -47,14 +60,6 @@ class Phase9AblationRunner:
     ) -> Dict[str, Any]:
         out_root = Path(output_dir)
         out_root.mkdir(parents=True, exist_ok=True)
-
-        client = LLMClient(
-            backend=self.backend,
-            model_name=self.model_name,
-            device=self.device,
-            cache_dir=self.cache_dir,
-            local_files_only=self.local_files_only,
-        )
 
         learned_controller = None
         if learned_controller_dir:
@@ -76,12 +81,7 @@ class Phase9AblationRunner:
                 incomplete_ablations[name] = "NOT EVALUATED: learned controller checkpoint missing."
                 continue
 
-            pipeline = TwoAgentPipeline(
-                client=client,
-                enable_memory=True,
-                enable_verification=True,
-                memory_k=k_val,
-            )
+            pipeline: Optional[TwoAgentPipeline] = None
 
             rec_cfg = {
                 "max_actions_per_problem": 5,
@@ -103,6 +103,13 @@ class Phase9AblationRunner:
                 if raw_path.exists() and not overwrite:
                     results = json.loads(raw_path.read_text(encoding="utf-8"))["results"]
                 else:
+                    if pipeline is None:
+                        pipeline = TwoAgentPipeline(
+                            client=self._get_client(),
+                            enable_memory=True,
+                            enable_verification=True,
+                            memory_k=k_val,
+                        )
                     random.seed(seed)
                     results = []
                     for idx, rec in enumerate(records, start=1):

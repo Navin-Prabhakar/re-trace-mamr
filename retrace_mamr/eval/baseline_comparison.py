@@ -83,13 +83,7 @@ class BaselineComparisonRunner:
             else:
                 learned_status = f"NOT_FOUND:{ckpt_path}"
 
-        client = self._get_client()
-        pipeline = TwoAgentPipeline(
-            client=client,
-            enable_memory=True,
-            enable_verification=True,
-            memory_k=self.memory_k,
-        )
+        pipeline: Optional[TwoAgentPipeline] = None
 
         rec_cfg = {
             "max_actions_per_problem": self.max_actions_per_problem,
@@ -114,6 +108,13 @@ class BaselineComparisonRunner:
                     payload = json.loads(raw_file.read_text(encoding="utf-8"))
                     results = payload["results"]
                 else:
+                    if pipeline is None:
+                        pipeline = TwoAgentPipeline(
+                            client=self._get_client(),
+                            enable_memory=True,
+                            enable_verification=True,
+                            memory_k=self.memory_k,
+                        )
                     random.seed(seed)
                     results = []
                     for idx, rec in enumerate(records, start=1):

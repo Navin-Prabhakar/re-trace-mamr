@@ -92,6 +92,7 @@ def run_main_evaluation(
             cache_dir=cache_dir,
             max_turns=int(budgets.get("max_turns", 4)),
             token_budget=int(budgets.get("token_budget", 4096)),
+            shared_client=comp_runner._shared_client,
         )
         ablation_summary = abl_runner.run_ablations(
             dataset_name=dataset_label,
