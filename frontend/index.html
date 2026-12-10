@@ -62,7 +62,7 @@
       </div>
 
       <!-- KPI Summary Strip -->
-      <div id="kpiStrip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      <div id="kpiStrip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3"></div>
 
       <!-- Dataset Status -->
       <div id="datasetStatus" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
@@ -87,7 +87,7 @@
               <tbody id="crossStudyBody" class="divide-y divide-slate-200"></tbody>
             </table>
           </div>
-          <p class="text-[11px] text-slate-500">Not a head-to-head match: base-paper rows use RL-trained 3B models, while local rows keep Qwen2.5-3B-Instruct frozen on 25 questions × 3 seeds.</p>
+          <p class="text-[11px] text-slate-500">Not a head-to-head match: base-paper rows use RL-trained 3B models, while local rows keep Qwen2.5-3B-Instruct frozen on 25-question GSM8K and MATH-500 subsets.</p>
         </div>
 
         <div class="lg:col-span-5 panel-box box-cyan rounded-2xl p-5 space-y-3">
@@ -113,11 +113,43 @@
         </div>
       </div>
 
-      <!-- Phase 9 Main Baseline Comparison -->
+      <!-- Phase 9 Main Baseline Comparison — MATH-500 -->
+      <div class="panel-box box-blue rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-200/80">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Phase 9 Main Method Comparison — MATH-500 (25 Questions × 3 Seeds)</h2>
+            <p class="text-xs text-slate-500">Pass@1 accuracy (%) and average generated tokens across all 8 policies (with Dec 9 retrained controller loaded)</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-indigo-50 text-indigo-700 border border-indigo-200">24 Main Runs Saved · Ablations Running</span>
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 h-72">
+          <canvas id="math500Chart"></canvas>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs text-slate-700">
+            <thead class="bg-slate-50 text-slate-500 font-mono text-[10px] uppercase border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-4">Method</th>
+                <th class="py-2.5 px-4 text-right">Pass@1 (Mean ± Std)</th>
+                <th class="py-2.5 px-4 text-right">Recovery Success</th>
+                <th class="py-2.5 px-4 text-right">Avg Tokens</th>
+                <th class="py-2.5 px-4 text-right">Discarded Ratio</th>
+                <th class="py-2.5 px-4 text-right">Restarts / Rollbacks</th>
+              </tr>
+            </thead>
+            <tbody id="math500TableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+        <p class="text-[11px] text-slate-500">27-variant MATH-500 ablation sweep is currently running on PARAM Rudra; this view updates automatically once synced.</p>
+      </div>
+
+      <!-- Phase 9 Main Baseline Comparison — GSM8K -->
       <div class="panel-box box-indigo rounded-2xl p-5 space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-200/80">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Phase 9 Main Method Comparison (GSM8K, 25 Questions × 3 Seeds)</h2>
+            <h2 class="text-base font-bold text-slate-900">Phase 9 Main Method Comparison — GSM8K (25 Questions × 3 Seeds)</h2>
             <p class="text-xs text-slate-500">Pass@1 accuracy (%) and average generated tokens across all 8 saved baseline and controller policies</p>
           </div>
           <span class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">Pre-Dec 9 Retrain Snapshot</span>

@@ -5,6 +5,7 @@
 let presetProblems = [];
 let currentRollout = null;
 let benchmarkChartInstance = null;
+let math500ChartInstance = null;
 let ablationChartInstance = null;
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -287,6 +288,7 @@ async function loadResultsData() {
 
 function renderKPIs(data) {
     const baselines = data.baselines || data.phase9_baselines || [];
+    const mathBaselines = data.math500_baselines || [];
     const ablations = data.ablations || data.phase9_ablations || [];
     const ctrl = data.controller_training || {};
     const val = ctrl.validation_metrics || data.phase8_controller_metrics || {};
@@ -294,8 +296,9 @@ function renderKPIs(data) {
 
     const fullK3 = ablations.find(x => x.ablation === "full_retrace_k3");
     const drMamr = baselines.find(x => x.method === "dr_mamr_restart");
-    const heuristic = baselines.find(x => x.method === "heuristic");
-    const rollback1 = baselines.find(x => x.method === "always_rollback_1");
+    const mathHeuristic = mathBaselines.find(x => x.method === "heuristic");
+    const mathDrMamr = mathBaselines.find(x => x.method === "dr_mamr_restart");
+    const mathRema = mathBaselines.find(x => x.method === "rema");
 
     const kpiEl = document.getElementById("kpiStrip");
     if (!kpiEl) return;
@@ -309,21 +312,31 @@ function renderKPIs(data) {
     `;
 
     kpiEl.innerHTML = [
-        card("Full ReTrace K=3 (Ablation)", formatRate(fullK3?.pass_at_1_mean, 2), `± ${formatRate(fullK3?.pass_at_1_std, 2)} · ${formatNumber(fullK3?.avg_tokens_mean)} avg tok`, "box-indigo", true),
-        card("Dr. MAMR-Style Restart", formatRate(drMamr?.pass_at_1_mean, 2), `± ${formatRate(drMamr?.pass_at_1_std, 2)} · ${formatNumber(drMamr?.avg_tokens_mean)} avg tok`, "box-blue"),
-        card("Heuristic Controller", formatRate(heuristic?.pass_at_1_mean, 2), `${formatRate(heuristic?.recovery_success_rate_mean, 1)} rec · ${formatNumber(heuristic?.avg_tokens_mean)} avg tok`, "box-cyan"),
-        card("Always Rollback-1", formatRate(rollback1?.pass_at_1_mean, 2), `${formatNumber(rollback1?.avg_tokens_mean)} avg tok (highest cost)`, "box-emerald"),
+        card("GSM8K Full ReTrace K=3", formatRate(fullK3?.pass_at_1_mean, 2), `± ${formatRate(fullK3?.pass_at_1_std, 2)} · ${formatNumber(fullK3?.avg_tokens_mean)} avg tok`, "box-indigo", true),
+        card("GSM8K Dr. MAMR Restart", formatRate(drMamr?.pass_at_1_mean, 2), `± ${formatRate(drMamr?.pass_at_1_std, 2)} · ${formatNumber(drMamr?.avg_tokens_mean)} avg tok`, "box-blue"),
+        card("MATH-500 Heuristic", formatRate(mathHeuristic?.pass_at_1_mean, 2), `± ${formatRate(mathHeuristic?.pass_at_1_std, 2)} · ${formatNumber(mathHeuristic?.rollback_count_mean)} rb / ${formatNumber(mathHeuristic?.full_restart_count_mean)} rst`, "box-indigo", true),
+        card("MATH-500 Dr. MAMR", formatRate(mathDrMamr?.pass_at_1_mean, 2), `± ${formatRate(mathDrMamr?.pass_at_1_std, 2)} · ${formatNumber(mathDrMamr?.avg_tokens_mean)} avg tok`, "box-cyan"),
+        card("MATH-500 ReMA", formatRate(mathRema?.pass_at_1_mean, 2), `± ${formatRate(mathRema?.pass_at_1_std, 2)} · ${formatNumber(mathRema?.avg_tokens_mean)} avg tok`, "box-emerald"),
         card("Dec 9 Controller Val F1", val.macro_f1 != null ? formatRate(val.macro_f1, 1) : "—", `${splits.train ?? 0}/${splits.validation ?? 0}/${splits.test ?? 0} split · 4 val classes`, "box-violet"),
     ].join("");
 }
 
 function renderCrossStudyAndPhase3(data) {
     const baselines = data.baselines || data.phase9_baselines || [];
+    const mathBaselines = data.math500_baselines || [];
     const ablations = data.ablations || data.phase9_ablations || [];
     const basePaper = data.published_base_paper || {};
+    const remaGsm = baselines.find(x => x.method === "rema");
     const drMamr = baselines.find(x => x.method === "dr_mamr_restart");
     const heuristic = baselines.find(x => x.method === "heuristic");
+    const learnedGsm = baselines.find(x => x.method === "learned_controller");
     const fullK3 = ablations.find(x => x.ablation === "full_retrace_k3");
+
+    const mathRema = mathBaselines.find(x => x.method === "rema");
+    const mathDrMamr = mathBaselines.find(x => x.method === "dr_mamr_restart");
+    const mathHeuristic = mathBaselines.find(x => x.method === "heuristic");
+    const mathLearned = mathBaselines.find(x => x.method === "learned_controller");
+    const fmtCell = row => row ? `${formatRate(row.pass_at_1_mean, 2)} ± ${formatRate(row.pass_at_1_std, 2)}` : "Not synced";
 
     const crossBody = document.getElementById("crossStudyBody");
     if (crossBody) {
@@ -335,9 +348,11 @@ function renderCrossStudyAndPhase3(data) {
                 scope: "Published Table 11 (RL-trained)",
                 proposed: false,
             })),
-            { name: "Local · Dr. MAMR-Style Restart", gsm: `${formatRate(drMamr?.pass_at_1_mean, 2)} ± ${formatRate(drMamr?.pass_at_1_std, 2)}`, math: "Not synced", scope: "Frozen 3B · 25Q × 3 seeds", proposed: false },
-            { name: "Local · Heuristic Controller", gsm: `${formatRate(heuristic?.pass_at_1_mean, 2)} ± ${formatRate(heuristic?.pass_at_1_std, 2)}`, math: "Not synced", scope: "Frozen 3B · 25Q × 3 seeds", proposed: true },
-            { name: "Local · Full ReTrace K=3 (Ablation)", gsm: `${formatRate(fullK3?.pass_at_1_mean, 2)} ± ${formatRate(fullK3?.pass_at_1_std, 2)}`, math: "Not synced", scope: "Frozen 3B · 25Q × 3 seeds", proposed: true },
+            { name: "Local · ReMA-Style", gsm: fmtCell(remaGsm), math: fmtCell(mathRema), scope: "Frozen 3B · 25Q × 3 seeds", proposed: false },
+            { name: "Local · Dr. MAMR-Style Restart", gsm: fmtCell(drMamr), math: fmtCell(mathDrMamr), scope: "Frozen 3B · 25Q × 3 seeds", proposed: false },
+            { name: "Local · Heuristic Controller", gsm: fmtCell(heuristic), math: fmtCell(mathHeuristic), scope: "Frozen 3B · 25Q × 3 seeds", proposed: true },
+            { name: "Local · Learned Controller", gsm: fmtCell(learnedGsm), math: fmtCell(mathLearned), scope: "GSM8K pre-retrain / MATH-500 Dec 9", proposed: true },
+            { name: "Local · Full ReTrace K=3 (Ablation)", gsm: fmtCell(fullK3), math: "Ablation running", scope: "Frozen 3B · 25Q × 3 seeds", proposed: true },
         ];
         crossBody.innerHTML = rows.map(r => `
             <tr class="${r.proposed ? "bg-indigo-50/50" : ""}">
@@ -364,26 +379,35 @@ function renderCrossStudyAndPhase3(data) {
 
     const pairedEl = document.getElementById("pairedStatsGrid");
     if (pairedEl) {
-        const entry = Object.entries(data.paired_tests || {})[0];
-        if (entry) {
-            const [name, st] = entry;
-            pairedEl.innerHTML = `
+        const cards = [];
+        const gsmEntry = Object.entries(data.paired_tests || {})[0];
+        if (gsmEntry) {
+            const [, st] = gsmEntry;
+            cards.push(`
                 <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
-                    <div class="text-[10px] font-mono uppercase text-slate-500">${escapeHtml(formatMethodName(name))}</div>
-                    <div class="text-xs font-mono font-semibold text-slate-800 mt-0.5">n=${st.n_pairs} · diff=${st.mean_diff_b_minus_a}</div>
+                    <div class="text-[10px] font-mono uppercase text-slate-500">GSM8K Heuristic vs Restart (s0)</div>
+                    <div class="text-xs font-mono font-semibold text-slate-800 mt-0.5">diff=${st.mean_diff_b_minus_a} · disc ${st.discordant_a0_b1} vs ${st.discordant_a1_b0}</div>
                 </div>
-                <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
-                    <div class="text-[10px] font-mono uppercase text-slate-500">McNemar Discordant</div>
-                    <div class="text-xs font-mono font-semibold text-slate-800 mt-0.5">${st.discordant_a0_b1} vs ${st.discordant_a1_b0} (χ²=${st.mcnemar_chi2})</div>
-                </div>
-            `;
+            `);
         }
+        const mathEntry = Object.entries(data.math500_paired_tests || {})[0];
+        if (mathEntry) {
+            const [, st] = mathEntry;
+            cards.push(`
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+                    <div class="text-[10px] font-mono uppercase text-slate-500">MATH-500 Heuristic vs Restart (s0)</div>
+                    <div class="text-xs font-mono font-semibold text-slate-800 mt-0.5">diff=+${st.mean_diff_b_minus_a} · disc ${st.discordant_a0_b1} vs ${st.discordant_a1_b0}</div>
+                </div>
+            `);
+        }
+        pairedEl.innerHTML = cards.join("");
     }
 }
 
-function renderBenchmarkTableAndChart(data) {
-    const rows = [...(data.phase9_baselines || [])].sort((a, b) => Number(b.pass_at_1_mean) - Number(a.pass_at_1_mean));
-    const tbody = document.getElementById("benchmarkTableBody");
+function renderMethodTableAndChart(rawRows, tbodyId, canvasId, existingChart, barColor) {
+    const rows = [...(rawRows || [])].sort((a, b) => Number(b.pass_at_1_mean) - Number(a.pass_at_1_mean));
+    const tbody = document.getElementById(tbodyId);
+    if (!tbody) return existingChart;
     tbody.innerHTML = "";
     const labels = [];
     const scores = [];
@@ -410,15 +434,17 @@ function renderBenchmarkTableAndChart(data) {
         tbody.appendChild(row);
     });
 
-    const ctx = document.getElementById("benchmarkChart").getContext("2d");
-    if (benchmarkChartInstance) benchmarkChartInstance.destroy();
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return existingChart;
+    const ctx = canvas.getContext("2d");
+    if (existingChart) existingChart.destroy();
 
-    benchmarkChartInstance = new Chart(ctx, {
+    return new Chart(ctx, {
         type: "bar",
         data: {
             labels: labels,
             datasets: [
-                { label: "Pass@1 (%)", data: scores, backgroundColor: "#4f46e5", borderRadius: 5, yAxisID: "y" },
+                { label: "Pass@1 (%)", data: scores, backgroundColor: barColor, borderRadius: 5, yAxisID: "y" },
                 { label: "Avg Tokens", data: tokens, backgroundColor: "#94a3b8", borderRadius: 5, yAxisID: "y1" },
             ]
         },
@@ -435,6 +461,11 @@ function renderBenchmarkTableAndChart(data) {
             }
         }
     });
+}
+
+function renderBenchmarkTableAndChart(data) {
+    math500ChartInstance = renderMethodTableAndChart(data.math500_baselines || [], "math500TableBody", "math500Chart", math500ChartInstance, "#2563eb");
+    benchmarkChartInstance = renderMethodTableAndChart(data.phase9_baselines || data.baselines || [], "benchmarkTableBody", "benchmarkChart", benchmarkChartInstance, "#4f46e5");
 }
 
 function renderAblationTableAndChart(data) {
@@ -601,16 +632,19 @@ function renderEvaluationStatus(data) {
     if (!statusEl) return;
     statusEl.innerHTML = "";
     Object.entries(data.dataset_status || {}).forEach(([name, item]) => {
-        const completed = item.status === "completed_snapshot";
+        const fullOk = item.status === "completed_snapshot";
+        const mainOk = item.status === "main_completed_ablations_pending";
         const card = document.createElement("div");
-        card.className = `panel-box ${completed ? "box-emerald border-l-4 border-l-emerald-600" : "box-amber border-l-4 border-l-amber-600"} rounded-xl p-4 flex items-start justify-between gap-3`;
+        card.className = `panel-box ${fullOk || mainOk ? "box-emerald border-l-4 border-l-emerald-600" : "box-amber border-l-4 border-l-amber-600"} rounded-xl p-4 flex items-start justify-between gap-3`;
+        const badgeCls = fullOk ? "bg-emerald-50 text-emerald-700 border-emerald-200" : (mainOk ? "bg-indigo-50 text-indigo-700 border-indigo-200" : "bg-amber-50 text-amber-700 border-amber-200");
+        const badgeLbl = fullOk ? "Saved Results" : (mainOk ? "Main Saved · Ablations Running" : "In Progress");
         card.innerHTML = `
             <div>
                 <div class="font-bold text-slate-900 text-sm">${escapeHtml(name)}</div>
                 <div class="mt-1 text-xs text-slate-600">${escapeHtml(item.detail || item.evidence || "")}</div>
             </div>
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase shrink-0 border ${completed ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-amber-50 text-amber-700 border-amber-200"}">
-                ${completed ? "Saved Results" : "In Progress"}
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase shrink-0 border ${badgeCls}">
+                ${badgeLbl}
             </span>
         `;
         statusEl.appendChild(card);
