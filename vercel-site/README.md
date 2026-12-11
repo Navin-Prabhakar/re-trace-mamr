@@ -1,6 +1,6 @@
 # ReTrace-MAMR results site
 
-Static, read-only dashboard for the project’s saved experiments. The page uses a light visual theme and presents the local GSM8K pilot, Phase 6 action log, latest controller validation, component ablations, and a separately labeled reference to published base-paper results. It does not host model weights or an inference API.
+Static, read-only dashboard for the project’s saved experiments. The page uses a light theme by default, a results index, an optional dark theme, centered comparison bars, saved-data tables, project environment details, and a separately labeled published-paper reference. It does not host model weights or an inference API.
 
 ## Refresh evidence
 
@@ -10,7 +10,7 @@ From the repository root, run:
 python3 scripts/build_vercel_snapshot.py
 ```
 
-The script reads the saved Phase 9 report and aggregate CSVs, Phase 6 event log, and controller metadata/metrics. It includes published Qwen2.5-3B-Instruct reference values from Table 11 of the supplied base paper. It does not run experiments or infer missing project results. MATH-500 remains labeled in progress until Phase 9 result artifacts are saved locally.
+The script reads the saved Phase 9 report and aggregate CSVs, Phase 6 event log, and controller metadata/metrics. It includes published Qwen2.5-3B-Instruct reference values from Table 11 of the supplied base paper. It does not run experiments or infer missing project results. Both benchmark snapshots include saved main-method and component-comparison artifacts. The dashboard labels their 25-question subsets and controller timing explicitly.
 
 ## Vercel configuration
 
