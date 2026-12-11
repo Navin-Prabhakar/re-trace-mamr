@@ -9,9 +9,9 @@
       456
     ],
     "base_model": "Qwen2.5-3B-Instruct",
-    "compute_hardware": "PARAM Rudra (GPU partition); CUDA availability recorded in Phase 9 artifacts",
+    "compute_hardware": "PARAM Rudra GPU partition; A100 80GB allocation reported in cluster logs",
     "backbone_updated": false,
-    "source": "Phase 3, Phase 6, Phase 8 controller, and Phase 9 GSM8K & MATH-500 artifacts",
+    "source": "Saved GSM8K and Math500 benchmarks, recovery logs, controller metrics, and development runs",
     "last_updated_local": "2026-12-11T20:59+05:30"
   },
   "published_base_paper": {
@@ -33,11 +33,11 @@
   "dataset_status": {
     "GSM8K": {
       "status": "completed_snapshot",
-      "detail": "Saved 25-question x 3-seed Phase 9 baseline & ablation aggregates on Qwen2.5-3B-Instruct (executed prior to the Dec 9 controller retrain)."
+      "detail": "Saved 25-question, three-seed GSM8K method and component comparisons on frozen Qwen2.5-3B-Instruct (before the Dec 9 controller retrain)."
     },
     "MATH-500": {
       "status": "completed_snapshot",
-      "detail": "Saved 25-question x 3-seed MATH-500 Phase 9 main baseline & ablation aggregates on Qwen2.5-3B-Instruct."
+      "detail": "Saved Math500 evaluation: 25 questions, three seeds, eight methods, and nine component or memory variants on Qwen2.5-3B-Instruct."
     }
   },
   "phase3_pilots": [
@@ -924,11 +924,11 @@
     }
   },
   "limitations": [
-    "Both GSM8K and MATH-500 Phase 9 tables evaluate 25-question subsets over three seeds (42, 123, 456) on frozen Qwen2.5-3B-Instruct, not full-test benchmarks.",
-    "The saved GSM8K Phase 9 run executed before the Dec 9 controller retrain, whereas the MATH-500 Phase 9 run loaded the retrained Dec 9 controller.",
+    "GSM8K and Math500 results cover 25-question subsets over three seeds (42, 123, 456) on frozen Qwen2.5-3B-Instruct, not full-test benchmarks.",
+    "GSM8K ran before the Dec 9 controller retrain; Math500 used the retrained Dec 9 controller.",
     "The Dec 9 controller checkpoint reports 382 examples split 273/45/64 and best validation macro-F1 1.00 at epoch 26; validation contains no ROLLBACK_1/2/3 examples, and no saved test-split metrics or split files are included.",
-    "Phase 6 event logs contain 829 action events across 230 trajectory identifiers without a dataset label.",
-    "Exact PARAM Rudra GPU allocation, CPU, RAM, CUDA driver, and decoding settings are not preserved inside the Phase 9 summary JSONs.",
+    "The action log contains 829 events across 230 trajectory identifiers without dataset labels.",
+    "Exact PARAM Rudra CPU, RAM, CUDA driver, and resolved decoding settings are not preserved in benchmark result summaries.",
     "Discarded-token ratio values above 1.0 occur in saved GSM8K Full Restart aggregates (1.3003) and should not be interpreted as literal percentages."
   ]
 }

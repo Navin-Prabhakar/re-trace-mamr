@@ -190,27 +190,27 @@ def build_dashboard_snapshot(root: Path) -> dict[str, Any]:
 
     if math_full_done:
         math_status = "completed_snapshot"
-        math_detail = "Saved 25-question x 3-seed MATH-500 Phase 9 main baseline & ablation aggregates on Qwen2.5-3B-Instruct."
+        math_detail = "Saved Math500 evaluation: 25 questions, three seeds, eight methods, and nine component or memory variants on Qwen2.5-3B-Instruct."
     elif math_main_done:
         math_status = "main_completed_ablations_pending"
         math_detail = (
-            f"Saved 25-question x 3-seed MATH-500 Phase 9 main baseline comparison ({len(math_baselines)} methods, 24 raw runs) "
+            f"Saved Math500 comparison ({len(math_baselines)} methods, 24 raw runs) "
             "using the Dec 9 controller; 27-variant ablation sweep is running on PARAM Rudra."
         )
     else:
         math_status = "in_progress_pipeline"
-        math_detail = "The owner reports that MATH-500 work is in progress. No Phase 9 MATH-500 result files are present in this workspace snapshot."
+        math_detail = "No saved Math500 benchmark results are present in this workspace snapshot."
 
     datasets_covered = ["GSM8K (25 x 3 seeds)"]
     if math_main_done:
         datasets_covered.append("MATH-500 (25 x 3 seeds main)")
 
     limitations = [
-        "Both GSM8K and MATH-500 Phase 9 tables evaluate 25-question subsets over three seeds (42, 123, 456) on frozen Qwen2.5-3B-Instruct, not full-test benchmarks.",
-        "The saved GSM8K Phase 9 run executed before the Dec 9 controller retrain, whereas the MATH-500 Phase 9 run loaded the retrained Dec 9 controller.",
+        "GSM8K and Math500 results cover 25-question subsets over three seeds (42, 123, 456) on frozen Qwen2.5-3B-Instruct, not full-test benchmarks.",
+        "GSM8K ran before the Dec 9 controller retrain; Math500 used the retrained Dec 9 controller.",
         "The Dec 9 controller checkpoint reports 382 examples split 273/45/64 and best validation macro-F1 1.00 at epoch 26; validation contains no ROLLBACK_1/2/3 examples, and no saved test-split metrics or split files are included.",
-        "Phase 6 event logs contain 829 action events across 230 trajectory identifiers without a dataset label.",
-        "Exact PARAM Rudra GPU allocation, CPU, RAM, CUDA driver, and decoding settings are not preserved inside the Phase 9 summary JSONs.",
+        "The action log contains 829 events across 230 trajectory identifiers without dataset labels.",
+        "Exact PARAM Rudra CPU, RAM, CUDA driver, and resolved decoding settings are not preserved in benchmark result summaries.",
         "Discarded-token ratio values above 1.0 occur in saved GSM8K Full Restart aggregates (1.3003) and should not be interpreted as literal percentages.",
     ]
     if math_main_done and not math_full_done:
@@ -223,9 +223,9 @@ def build_dashboard_snapshot(root: Path) -> dict[str, Any]:
             "questions_per_seed": int(dataset_match.group(2)) if dataset_match else 25,
             "seeds": seeds,
             "base_model": model_match.group(1).split("/")[-1] if model_match else "Qwen2.5-3B-Instruct",
-            "compute_hardware": "PARAM Rudra (GPU partition); CUDA availability recorded in Phase 9 artifacts",
+            "compute_hardware": "PARAM Rudra GPU partition; A100 80GB allocation reported in cluster logs",
             "backbone_updated": False,
-            "source": "Phase 3, Phase 6, Phase 8 controller, and Phase 9 GSM8K & MATH-500 artifacts",
+            "source": "Saved GSM8K and Math500 benchmarks, recovery logs, controller metrics, and development runs",
             "last_updated_local": last_updated,
         },
         "published_base_paper": {
@@ -239,7 +239,7 @@ def build_dashboard_snapshot(root: Path) -> dict[str, Any]:
         "dataset_status": {
             "GSM8K": {
                 "status": "completed_snapshot",
-                "detail": "Saved 25-question x 3-seed Phase 9 baseline & ablation aggregates on Qwen2.5-3B-Instruct (executed prior to the Dec 9 controller retrain).",
+                "detail": "Saved 25-question, three-seed GSM8K method and component comparisons on frozen Qwen2.5-3B-Instruct (before the Dec 9 controller retrain).",
             },
             "MATH-500": {
                 "status": math_status,
