@@ -1,0 +1,9 @@
+method,num_seeds,pass_at_1_mean,pass_at_1_std,recovery_success_rate_mean,avg_tokens_mean,discarded_token_ratio_mean,full_restart_count_mean,rollback_count_mean,invalid_rollback_rate_mean
+rema,3,0.6,0.1442,0.0,3812.7867,0.0,0.0,0.0,0.0
+dr_mamr_restart,3,0.5733,0.0231,0.0,1216.6667,0.0,0.0,0.0,0.0
+continue_only,3,0.5467,0.0833,0.0,1777.8667,0.0,0.0,0.0,0.0
+always_revise,3,0.5867,0.0231,0.5867,3077.1867,0.0,0.0,0.0,0.0
+always_rollback_1,3,0.5867,0.0611,0.8401,3834.9733,0.36,0.0,19.6667,0.0
+full_restart,3,0.5733,0.0611,0.5733,3119.28,0.8863,49.6667,0.0,0.0
+heuristic,3,0.5867,0.0231,0.4375,2949.36,0.1989,16.6667,2.0,0.0
+learned_controller,3,0.5467,0.0231,0.3333,3893.4667,0.0,0.0,0.0,0.0

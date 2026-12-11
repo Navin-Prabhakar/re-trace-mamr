@@ -7,6 +7,7 @@ let currentRollout = null;
 let benchmarkChartInstance = null;
 let math500ChartInstance = null;
 let ablationChartInstance = null;
+let math500AblationChartInstance = null;
 
 document.addEventListener("DOMContentLoaded", () => {
     if (window.lucide) {
@@ -324,6 +325,7 @@ function renderKPIs(data) {
 function renderCrossStudyAndPhase3(data) {
     const baselines = data.baselines || data.phase9_baselines || [];
     const mathBaselines = data.math500_baselines || [];
+    const mathAblations = data.math500_ablations || [];
     const ablations = data.ablations || data.phase9_ablations || [];
     const basePaper = data.published_base_paper || {};
     const remaGsm = baselines.find(x => x.method === "rema");
@@ -331,6 +333,7 @@ function renderCrossStudyAndPhase3(data) {
     const heuristic = baselines.find(x => x.method === "heuristic");
     const learnedGsm = baselines.find(x => x.method === "learned_controller");
     const fullK3 = ablations.find(x => x.ablation === "full_retrace_k3");
+    const mathFullK3 = mathAblations.find(x => x.ablation === "full_retrace_k3");
 
     const mathRema = mathBaselines.find(x => x.method === "rema");
     const mathDrMamr = mathBaselines.find(x => x.method === "dr_mamr_restart");
@@ -352,7 +355,7 @@ function renderCrossStudyAndPhase3(data) {
             { name: "Local · Dr. MAMR-Style Restart", gsm: fmtCell(drMamr), math: fmtCell(mathDrMamr), scope: "Frozen 3B · 25Q × 3 seeds", proposed: false },
             { name: "Local · Heuristic Controller", gsm: fmtCell(heuristic), math: fmtCell(mathHeuristic), scope: "Frozen 3B · 25Q × 3 seeds", proposed: true },
             { name: "Local · Learned Controller", gsm: fmtCell(learnedGsm), math: fmtCell(mathLearned), scope: "GSM8K pre-retrain / MATH-500 Dec 9", proposed: true },
-            { name: "Local · Full ReTrace K=3 (Ablation)", gsm: fmtCell(fullK3), math: "Ablation running", scope: "Frozen 3B · 25Q × 3 seeds", proposed: true },
+            { name: "Local · Full ReTrace K=3 (Ablation)", gsm: fmtCell(fullK3), math: mathFullK3 ? fmtCell(mathFullK3) : "Ablation running", scope: "Frozen 3B · 25Q × 3 seeds", proposed: true },
         ];
         crossBody.innerHTML = rows.map(r => `
             <tr class="${r.proposed ? "bg-indigo-50/50" : ""}">
@@ -468,9 +471,10 @@ function renderBenchmarkTableAndChart(data) {
     benchmarkChartInstance = renderMethodTableAndChart(data.phase9_baselines || data.baselines || [], "benchmarkTableBody", "benchmarkChart", benchmarkChartInstance, "#4f46e5");
 }
 
-function renderAblationTableAndChart(data) {
-    const ablations = [...(data.phase9_ablations || [])].sort((a, b) => Number(b.pass_at_1_mean) - Number(a.pass_at_1_mean));
-    const tbody = document.getElementById("ablationTableBody");
+function renderAblationPanel(rows, tbodyId, chartId, existingChart) {
+    const ablations = [...(rows || [])].sort((a, b) => Number(b.pass_at_1_mean) - Number(a.pass_at_1_mean));
+    const tbody = document.getElementById(tbodyId);
+    if (!tbody) return existingChart;
     tbody.innerHTML = "";
 
     const labels = [];
@@ -498,10 +502,10 @@ function renderAblationTableAndChart(data) {
         tbody.appendChild(row);
     });
 
-    const ctx = document.getElementById("ablationChart").getContext("2d");
-    if (ablationChartInstance) ablationChartInstance.destroy();
+    const ctx = document.getElementById(chartId).getContext("2d");
+    if (existingChart) existingChart.destroy();
 
-    ablationChartInstance = new Chart(ctx, {
+    return new Chart(ctx, {
         type: "bar",
         data: {
             labels: labels,
@@ -522,6 +526,11 @@ function renderAblationTableAndChart(data) {
             }
         }
     });
+}
+
+function renderAblationTableAndChart(data) {
+    math500AblationChartInstance = renderAblationPanel(data.math500_ablations || [], "math500AblationTableBody", "math500AblationChart", math500AblationChartInstance);
+    ablationChartInstance = renderAblationPanel(data.phase9_ablations || [], "ablationTableBody", "ablationChart", ablationChartInstance);
 }
 
 function renderPhase6AndController(data) {

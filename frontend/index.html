@@ -177,7 +177,38 @@
         <p class="text-[11px] text-slate-500">¹ Saved discarded-token ratios exceed 1.0 for Full Restart (1.3003); treat it as the project’s normalized aggregate metric rather than a literal percentage.</p>
       </div>
 
-      <!-- Phase 9 Component Ablation Study -->
+      <!-- Phase 9 Component Ablation Study — MATH-500 -->
+      <div class="panel-box box-blue rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-200/80">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Phase 9 Component &amp; Memory Capacity Ablations (MATH-500, 25 × 3 Seeds)</h2>
+            <p class="text-xs text-slate-500">Exploratory ablation matrix across memory K ∈ {1, 2, 3, 5}, feature removals, and Dec 9 learned controller</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">9 Variants</span>
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 h-72">
+          <canvas id="math500AblationChart"></canvas>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs text-slate-700">
+            <thead class="bg-slate-50 text-slate-500 font-mono text-[10px] uppercase border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-4">Ablation Variant</th>
+                <th class="py-2.5 px-4 text-right">Pass@1 (Mean ± Std)</th>
+                <th class="py-2.5 px-4 text-right">Recovery Success</th>
+                <th class="py-2.5 px-4 text-right">Avg Tokens</th>
+                <th class="py-2.5 px-4 text-right">Discarded Ratio</th>
+                <th class="py-2.5 px-4 text-right">Invalid Rollback</th>
+              </tr>
+            </thead>
+            <tbody id="math500AblationTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Phase 9 Component Ablation Study — GSM8K -->
       <div class="panel-box box-violet rounded-2xl p-5 space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-200/80">
           <div>
