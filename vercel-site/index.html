@@ -231,12 +231,12 @@
 
     .kpi-card {
       padding: 15px 16px;
-      background: #ffffff;
+      background: var(--card);
     }
 
     .kpi-card.highlight {
       --accent: #4f46e5;
-      background: #ffffff;
+      background: var(--card);
     }
 
     .card.status-ok {
@@ -374,13 +374,13 @@
       height: 18px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 999px;
+      border-radius: 0;
       overflow: hidden;
     }
 
     .bar-fill {
       height: 100%;
-      border-radius: 999px;
+      border-radius: 0;
       background: #64748b;
     }
 
@@ -391,6 +391,13 @@
     .bar-fill.action-rollback_1, .bar-fill.action-rollback_2, .bar-fill.action-rollback_3 { background: #d97706; }
     .bar-fill.action-full_restart { background: #c2410c; }
     .bar-fill.proposed { background: linear-gradient(90deg, #2563eb, #4f46e5); }
+
+    .scatter-card { width:min(100%, 980px); margin: 0 auto 20px; padding: 12px 14px 8px; border:1px solid var(--border); border-radius:10px; background:#f3f8ff; }
+    :root[data-theme="dark"] .scatter-card { background:#202e43; }
+    .scatter-title { margin:0 0 4px; color:var(--text); font-size:13px; font-weight:650; }
+    .scatter-svg { display:block; width:100%; height:auto; overflow:visible; }
+    .scatter-svg text { font-family:var(--sans); fill:var(--muted); font-size:10px; }
+    .scatter-svg .point-label { fill:var(--text-2); font-size:9px; }
 
     .bar-meta {
       text-align: right;
@@ -665,6 +672,7 @@
       <span class="badge ok" id="math500-main-badge">8 baselines saved</span>
     </div>
     <div class="bars" id="math500-bars"></div>
+    <div class="scatter-card" id="math500-scatter"></div>
     <div class="table-wrap">
       <table class="results-table">
         <thead>
@@ -692,6 +700,7 @@
       <span class="badge ok">8 baselines saved</span>
     </div>
     <div class="bars" id="baseline-bars"></div>
+    <div class="scatter-card" id="gsm8k-scatter"></div>
     <div class="table-wrap">
       <table class="results-table">
         <thead>
@@ -906,6 +915,41 @@ function renderHistorySvg(history, bestEpoch) {
     </svg>`;
 }
 
+function renderAccuracyTokenScatter(targetId, rows, heading) {
+  const values = (rows || []).filter((r) => Number.isFinite(Number(r.pass_at_1_mean)) && Number.isFinite(Number(r.avg_tokens_mean)));
+  const host = document.getElementById(targetId);
+  if (!values.length) { host.remove(); return; }
+  const W = 800, H = 330, L = 62, R = 195, T = 28, B = 55;
+  const plotW = W - L - R, plotH = H - T - B;
+  const maxTokens = Math.max(...values.map((r) => Number(r.avg_tokens_mean)));
+  const xMax = Math.max(1000, Math.ceil(maxTokens / 1000) * 1000);
+  const low = Math.min(...values.map((r) => Number(r.pass_at_1_mean) - Number(r.pass_at_1_std || 0)));
+  const high = Math.max(...values.map((r) => Number(r.pass_at_1_mean) + Number(r.pass_at_1_std || 0)));
+  const yMin = Math.max(0, Math.floor((low - .03) * 20) / 20);
+  const yMax = Math.min(1, Math.ceil((high + .03) * 20) / 20);
+  const yStep = (yMax - yMin) / 4;
+  const x = (v) => L + (Number(v) / xMax) * plotW;
+  const y = (v) => T + ((yMax - Number(v)) / (yMax - yMin || 1)) * plotH;
+  const color = (r) => r.method === "heuristic" ? "#5a9f92" : r.method === "learned_controller" ? "#d99a56" : r.method === "rema" ? "#5b91c7" : "#91a3b7";
+  const short = (r) => ({ dr_mamr_restart:"Dr. MAMR restart", learned_controller:"Learned controller", always_rollback_1:"Always rollback 1", always_revise:"Always revise", continue_only:"Continue only", full_restart:"Full restart" }[r.method] || methodName(r.method));
+  let svg = `<div class="scatter-title">${heading}</div><svg class="scatter-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pass at 1 accuracy versus average generated tokens per problem">`;
+  for (let i=0;i<=4;i++) {
+    const yy=T+(plotH*i/4), val=yMax-yStep*i;
+    svg += `<line x1="${L}" y1="${yy}" x2="${L+plotW}" y2="${yy}" stroke="var(--border)"/><text x="${L-9}" y="${yy+3}" text-anchor="end">${(val*100).toFixed(0)}%</text>`;
+  }
+  for (let i=0;i<=4;i++) {
+    const xx=L+(plotW*i/4), val=xMax*i/4;
+    svg += `<line x1="${xx}" y1="${T}" x2="${xx}" y2="${T+plotH}" stroke="var(--border)"/><text x="${xx}" y="${T+plotH+16}" text-anchor="middle">${Math.round(val).toLocaleString()}</text>`;
+  }
+  svg += `<text x="${L+plotW/2}" y="${H-8}" text-anchor="middle">Average generated tokens per problem</text><text x="15" y="${T+plotH/2}" text-anchor="middle" transform="rotate(-90 15 ${T+plotH/2})">Pass@1</text>`;
+  values.forEach((r, i) => {
+    const xx=x(r.avg_tokens_mean), yy=y(r.pass_at_1_mean), sd=Number(r.pass_at_1_std || 0), c=color(r);
+    const labelY=Math.max(T+9,Math.min(T+plotH-3,yy+(i%2?14:-8)));
+    svg += `<line x1="${xx}" y1="${y(Number(r.pass_at_1_mean)+sd)}" x2="${xx}" y2="${y(Number(r.pass_at_1_mean)-sd)}" stroke="${c}" stroke-width="1.4"/><line x1="${xx-4}" y1="${y(Number(r.pass_at_1_mean)+sd)}" x2="${xx+4}" y2="${y(Number(r.pass_at_1_mean)+sd)}" stroke="${c}"/><line x1="${xx-4}" y1="${y(Number(r.pass_at_1_mean)-sd)}" x2="${xx+4}" y2="${y(Number(r.pass_at_1_mean)-sd)}" stroke="${c}"/><circle cx="${xx}" cy="${yy}" r="5" fill="${c}" stroke="var(--card)" stroke-width="1.5"><title>${short(r)}: ${pct(r.pass_at_1_mean)} ± ${(sd*100).toFixed(2)}%; ${num(r.avg_tokens_mean,1)} tokens/problem</title></circle><text class="point-label" x="${xx+9}" y="${labelY}">${short(r)}</text>`;
+  });
+  host.innerHTML = svg + `</svg>`;
+}
+
 function renderMethodComparison(barsId, tbodyId, rows) {
   const sorted = [...(rows || [])].sort((a, b) => Number(b.pass_at_1_mean) - Number(a.pass_at_1_mean));
   const best = sorted.length ? Number(sorted[0].pass_at_1_mean) : 0;
@@ -1031,6 +1075,8 @@ function render(data) {
 
   renderMethodComparison("math500-bars", "math500-tbody", mathBaselines);
   renderMethodComparison("baseline-bars", "baseline-tbody", baselines);
+  renderAccuracyTokenScatter("math500-scatter", mathBaselines, "Accuracy and token cost · MATH-500");
+  renderAccuracyTokenScatter("gsm8k-scatter", baselines, "Accuracy and token cost · GSM8K");
 
   // Ablation Charts & Tables (MATH-500 + GSM8K)
   function renderAblations(barsId, tbodyId, rows) {
