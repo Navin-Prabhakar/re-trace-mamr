@@ -577,7 +577,7 @@
         <h2>Phase 9 Main Method Comparison — MATH-500 (25 Questions × 3 Seeds)</h2>
         <p>Pass@1 accuracy and average token cost across all 8 evaluated policies (with Dec 9 retrained controller loaded)</p>
       </div>
-      <span class="badge indigo" id="math500-main-badge">8 baselines saved · ablations running</span>
+      <span class="badge ok" id="math500-main-badge">8 baselines saved</span>
     </div>
     <div class="bars" id="math500-bars"></div>
     <div class="table-wrap">
@@ -597,7 +597,6 @@
         <tbody id="math500-tbody"></tbody>
       </table>
     </div>
-    <p class="note" id="math500-abl-note">27-variant MATH-500 component ablation sweep is currently running on PARAM Rudra; this section will update once ablations complete.</p>
   </section>
 
   <!-- Phase 9 Main Baseline Comparison — GSM8K (All Directly Visible) -->
@@ -630,7 +629,34 @@
     <p class="note">¹ Saved discarded-token ratios exceed 1.0 for Full Restart (1.3003); treat as the project’s normalized aggregate metric rather than a literal percentage.</p>
   </section>
 
-  <!-- Phase 9 Component Ablations (All Directly Visible) -->
+  <!-- Phase 9 Component Ablations — MATH-500 (All Directly Visible) -->
+  <section class="card accent-blue">
+    <div class="sec-head">
+      <div>
+        <h2>Phase 9 Component &amp; Memory Capacity Ablations (MATH-500, 25 × 3 Seeds)</h2>
+        <p>Direct comparison across memory size K ∈ {1, 2, 3, 5}, signal removals, and Dec 9 learned controller</p>
+      </div>
+      <span class="badge ok">9 ablation variants</span>
+    </div>
+    <div class="bars" id="math500-ablation-bars"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Ablation Variant</th>
+            <th scope="col">Pass@1 (Mean ± Std)</th>
+            <th scope="col">Recovery Success</th>
+            <th scope="col">Avg Tokens</th>
+            <th scope="col">Discarded Ratio</th>
+            <th scope="col">Invalid Rollback</th>
+          </tr>
+        </thead>
+        <tbody id="math500-ablation-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Phase 9 Component Ablations — GSM8K (All Directly Visible) -->
   <section class="card accent-violet">
     <div class="sec-head">
       <div>
@@ -808,6 +834,7 @@ function render(data) {
   const snap = data.evaluation_snapshot || {};
   const baselines = data.baselines || [];
   const mathBaselines = data.math500_baselines || [];
+  const mathAblations = data.math500_ablations || [];
   const ablations = data.ablations || [];
   const p6 = data.phase6_collection || {};
   const ctrl = data.controller_training || {};
@@ -820,9 +847,10 @@ function render(data) {
 
   document.getElementById("sub-provenance").textContent = `${snap.base_model || "Qwen2.5-3B-Instruct"} · ${snap.source || "Saved repository artifacts"}`;
   document.getElementById("chip-dataset").textContent = mathBaselines.length ? "GSM8K + MATH-500 · 25 × 3 seeds" : `${String(snap.dataset || "GSM8K").toUpperCase()} · ${snap.questions_per_seed || 25} × ${(snap.seeds || []).length || 3} seeds`;
-  document.getElementById("scope-notice").innerHTML = `<strong>Evidence boundary:</strong> Phase 9 tables show <strong>${snap.questions_per_seed || 25}-question subsets × ${(snap.seeds || []).length || 3} seeds (${(snap.seeds || []).join(", ")})</strong> on frozen <strong>${snap.base_model || "Qwen2.5-3B-Instruct"}</strong>. GSM8K (baselines + ablations) ran prior to Dec 9 controller retraining; MATH-500 main baselines (24 runs, Dec 9 controller) are saved while MATH-500 ablations run on PARAM Rudra.`;
+  document.getElementById("scope-notice").innerHTML = `<strong>Evidence boundary:</strong> Phase 9 tables show <strong>${snap.questions_per_seed || 25}-question subsets × ${(snap.seeds || []).length || 3} seeds (${(snap.seeds || []).join(", ")})</strong> on frozen <strong>${snap.base_model || "Qwen2.5-3B-Instruct"}</strong>. GSM8K (24 baselines + 27 ablations) ran prior to Dec 9 controller retraining; MATH-500 (24 baselines + 27 ablations) ran with the Dec 9 retrained controller loaded.`;
 
   const fullK3 = ablations.find((x) => x.ablation === "full_retrace_k3");
+  const mathFullK3 = mathAblations.find((x) => x.ablation === "full_retrace_k3");
   const drMamr = baselines.find((x) => x.method === "dr_mamr_restart");
   const heuristic = baselines.find((x) => x.method === "heuristic");
   const remaGsm = baselines.find((x) => x.method === "rema");
@@ -862,7 +890,7 @@ function render(data) {
     { name: "Local · Dr. MAMR-Style Restart", gsm: fmtCell(drMamr), math: fmtCell(mathDrMamr), scope: "Frozen 3B · 25Q × 3 seeds", proposed: false },
     { name: "Local · Heuristic Controller", gsm: fmtCell(heuristic), math: fmtCell(mathHeuristic), scope: "Frozen 3B · 25Q × 3 seeds", proposed: true },
     { name: "Local · Learned Controller", gsm: fmtCell(baselines.find((x) => x.method === "learned_controller")), math: fmtCell(mathLearned), scope: "GSM8K pre-retrain / MATH-500 Dec 9", proposed: true },
-    { name: "Local · Full ReTrace K=3 (Ablation)", gsm: fmtCell(fullK3), math: "Ablation running", scope: "Frozen 3B · 25Q × 3 seeds", proposed: true },
+    { name: "Local · Full ReTrace K=3 (Ablation)", gsm: fmtCell(fullK3), math: mathFullK3 ? fmtCell(mathFullK3) : "Ablation running", scope: "Frozen 3B · 25Q × 3 seeds", proposed: true },
   ];
   document.getElementById("cross-study-tbody").innerHTML = crossRows.map((r) => `
     <tr class="${r.proposed ? "row-proposed" : ""}">
@@ -899,31 +927,35 @@ function render(data) {
   renderMethodComparison("math500-bars", "math500-tbody", mathBaselines);
   renderMethodComparison("baseline-bars", "baseline-tbody", baselines);
 
-  // Ablation Chart & Table
-  const sortedAbl = [...ablations].sort((a, b) => Number(b.pass_at_1_mean) - Number(a.pass_at_1_mean));
-  const bestAbl = sortedAbl.length ? Number(sortedAbl[0].pass_at_1_mean) : 0;
-  document.getElementById("ablation-bars").innerHTML = sortedAbl.map((a) => {
-    const valPct = Number(a.pass_at_1_mean) * 100;
-    const isFull = a.ablation === "full_retrace_k3";
-    const isBest = Number(a.pass_at_1_mean) === bestAbl;
-    return `<div class="bar-row">
-      <span class="bar-label ${isFull ? "proposed" : ""}">${titleCase(a.ablation)}</span>
-      <div class="bar-track"><div class="bar-fill ${isFull ? "proposed" : (isBest ? "best" : "")}" style="width:${valPct.toFixed(2)}%"></div></div>
-      <span class="bar-meta">${valPct.toFixed(2)}% · ${num(a.avg_tokens_mean, 0)}t</span>
-    </div>`;
-  }).join("");
+  // Ablation Charts & Tables (MATH-500 + GSM8K)
+  function renderAblations(barsId, tbodyId, rows) {
+    const sortedAbl = [...(rows || [])].sort((a, b) => Number(b.pass_at_1_mean) - Number(a.pass_at_1_mean));
+    const bestAbl = sortedAbl.length ? Number(sortedAbl[0].pass_at_1_mean) : 0;
+    document.getElementById(barsId).innerHTML = sortedAbl.map((a) => {
+      const valPct = Number(a.pass_at_1_mean) * 100;
+      const isFull = a.ablation === "full_retrace_k3";
+      const isBest = Number(a.pass_at_1_mean) === bestAbl;
+      return `<div class="bar-row">
+        <span class="bar-label ${isFull ? "proposed" : ""}">${titleCase(a.ablation)}</span>
+        <div class="bar-track"><div class="bar-fill ${isFull ? "proposed" : (isBest ? "best" : "")}" style="width:${valPct.toFixed(2)}%"></div></div>
+        <span class="bar-meta">${valPct.toFixed(2)}% · ${num(a.avg_tokens_mean, 0)}t</span>
+      </div>`;
+    }).join("");
 
-  document.getElementById("ablation-tbody").innerHTML = sortedAbl.map((a) => {
-    const isFull = a.ablation === "full_retrace_k3";
-    return `<tr class="${isFull ? "row-proposed" : ""}">
-      <td class="${isFull ? "accent" : "strong"}">${titleCase(a.ablation)}</td>
-      <td class="mono">${pct(a.pass_at_1_mean)} ± ${(Number(a.pass_at_1_std || 0) * 100).toFixed(2)}%</td>
-      <td class="mono">${pct(a.recovery_success_rate_mean)}</td>
-      <td class="mono">${num(a.avg_tokens_mean, 1)}</td>
-      <td class="mono">${num(a.discarded_token_ratio_mean, 4)}</td>
-      <td class="mono">${pct(a.invalid_rollback_rate_mean)}</td>
-    </tr>`;
-  }).join("");
+    document.getElementById(tbodyId).innerHTML = sortedAbl.map((a) => {
+      const isFull = a.ablation === "full_retrace_k3";
+      return `<tr class="${isFull ? "row-proposed" : ""}">
+        <td class="${isFull ? "accent" : "strong"}">${titleCase(a.ablation)}</td>
+        <td class="mono">${pct(a.pass_at_1_mean)} ± ${(Number(a.pass_at_1_std || 0) * 100).toFixed(2)}%</td>
+        <td class="mono">${pct(a.recovery_success_rate_mean)}</td>
+        <td class="mono">${num(a.avg_tokens_mean, 1)}</td>
+        <td class="mono">${num(a.discarded_token_ratio_mean, 4)}</td>
+        <td class="mono">${pct(a.invalid_rollback_rate_mean)}</td>
+      </tr>`;
+    }).join("");
+  }
+  renderAblations("math500-ablation-bars", "math500-ablation-tbody", mathAblations);
+  renderAblations("ablation-bars", "ablation-tbody", ablations);
 
   // Phase 6 Log
   const p6Entries = Object.entries(p6.action_counts || {}).sort((a, b) => b[1] - a[1]);
