@@ -195,6 +195,41 @@ class TestStageAAudit(unittest.TestCase):
             self.assertTrue((Path(tmp) / "branches.jsonl").exists())
             self.assertTrue((Path(tmp) / "branch_summary.json").exists())
 
+    def test_prepare_clean_splits_deduplication(self) -> None:
+        """Verifies test-overlap and internal-duplicate removal across dev/train/test splits."""
+        from scripts.prepare_clean_splits import build_clean_splits
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            test_path = root / "test.jsonl"
+            cand_path = root / "candidates.jsonl"
+
+            test_path.write_text(
+                json.dumps({"id": "t1", "question": "What is 2 + 2?", "final_answer": "4"}) + "\n",
+                encoding="utf-8",
+            )
+            candidates = [
+                {"id": "c_leak", "question": "what is  2 + 2 ?", "final_answer": "4"},
+                {"id": "c1", "question": "What is 3 + 3?", "final_answer": "6"},
+                {"id": "c1_dup", "question": "What is 3 + 3?", "final_answer": "6"},
+                {"id": "c2", "question": "What is 4 + 4?", "final_answer": "8"},
+                {"id": "c3", "question": "What is 5 + 5?", "final_answer": "10"},
+            ]
+            cand_path.write_text("\n".join(json.dumps(c) for c in candidates) + "\n", encoding="utf-8")
+
+            manifest = build_clean_splits(
+                output_dir=str(root / "out"),
+                test_files=[str(test_path)],
+                train_files=[str(cand_path)],
+                dev_size=2,
+                train_size=2,
+                seed=42,
+            )
+            self.assertEqual(manifest["excluded_test_overlap"], 1)
+            self.assertEqual(manifest["excluded_internal_duplicates"], 1)
+            self.assertEqual(manifest["dev_count"], 2)
+            self.assertEqual(manifest["train_count"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
