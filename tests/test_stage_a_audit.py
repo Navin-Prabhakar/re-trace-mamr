@@ -230,6 +230,79 @@ class TestStageAAudit(unittest.TestCase):
             self.assertEqual(manifest["dev_count"], 2)
             self.assertEqual(manifest["train_count"], 1)
 
+    def test_stage_c_value_controller_trainer(self) -> None:
+        """Verifies Stage C masked action-value trainer fits and saves checkpoint + sweep."""
+        from scripts.run_branch_pilot import run_branch_pilot
+        from scripts.train_action_value_controller import train_and_select_value_controller
+
+        with tempfile.TemporaryDirectory() as tmp:
+            branch_dir = Path(tmp) / "branches"
+            ckpt_dir = Path(tmp) / "ckpt"
+            run_branch_pilot(
+                dataset="data/gsm8k_sample.jsonl",
+                num_questions=4,
+                repeats=2,
+                backend="mock",
+                output_dir=str(branch_dir),
+            )
+            res = train_and_select_value_controller(
+                branches_path=str(branch_dir / "branches.jsonl"),
+                output_dir=str(ckpt_dir),
+                lambdas=(0.0, 0.10),
+                taus=(0.0, 0.02),
+                epochs=5,
+            )
+            self.assertIn("best_config", res)
+            self.assertTrue((ckpt_dir / "value_controller.pt").exists())
+            self.assertTrue((ckpt_dir / "value_controller_metadata.json").exists())
+
+    def test_stage_d_clean_room_table_rebuilder(self) -> None:
+        """Verifies clean-room T2/T3 rebuild with paired bootstrap CI and McNemar p-value."""
+        from scripts.rebuild_paper_tables import rebuild_tables
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, acc_flags in (("m4b_restart", [True, False, True]), ("m7_retrace", [True, True, True])):
+                rdir = root / name
+                manifest = build_manifest(
+                    dataset_source="math500",
+                    revision="v1",
+                    split="test",
+                    items=[{"id": f"q{i}"} for i in range(3)],
+                    seed_derivation={"seed": 42},
+                    model_id="Qwen/Qwen2.5-3B-Instruct",
+                    tokenizer_id="Qwen/Qwen2.5-3B-Instruct",
+                    actual_backend="mock",
+                    prompt_hashes={"meta": "a", "reasoner": "b"},
+                    generation_settings={"token_budget": 4096},
+                    device="cpu",
+                    config={"method": name},
+                )
+                turns = [
+                    {"episode_id": f"ep{i}", "turn_id": 1, "tokens_generated": 100, "time_per_call": 1.2, "revision": "v1"}
+                    for i in range(3)
+                ]
+                decisions = [
+                    {"episode_id": f"ep{i}", "turn_id": 1, "chosen_action": "FINISH", "executed_action": "FINISH", "eligible_checkpoint_ids": []}
+                    for i in range(3)
+                ]
+                grades = [
+                    {"episode_id": f"ep{i}", "question_id": f"q{i}", "initial_correctness": acc_flags[i], "final_correctness": acc_flags[i], "timeout": False}
+                    for i in range(3)
+                ]
+                write_auditable_run_dir(rdir, manifest=manifest, turns=turns, decisions=decisions, grades=grades)
+
+            out_tables = root / "tables"
+            res = rebuild_tables(
+                run_dirs=[str(root / "m4b_restart"), str(root / "m7_retrace")],
+                comparator_name="m4b_restart",
+                output_dir=str(out_tables),
+                n_resamples=500,
+            )
+            self.assertEqual(len(res["t2"]), 2)
+            self.assertTrue((out_tables / "T2_main_comparison.csv").exists())
+            self.assertTrue((out_tables / "T3_mechanism_cost.csv").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
