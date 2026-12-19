@@ -114,6 +114,15 @@ class TestAnswerEvaluator(unittest.TestCase):
         self.assertEqual(metrics["incorrect_answers"], 0)
         self.assertEqual(metrics["accuracy"], 0.0)
 
+    def test_escaped_currency_and_safe_eval_regression(self):
+        """Tests escaped currency, fractions, and AST safety against arbitrary code strings."""
+        from retrace_mamr.eval.math_eval import safe_eval_numeric
+        self.assertTrue(AnswerEvaluator.is_correct(r"\$1,150", "1150"))
+        self.assertTrue(AnswerEvaluator.is_correct(r"\frac{3}{4}", "0.75"))
+        self.assertIsNone(safe_eval_numeric("__import__('os').system('echo pwned')"))
+        self.assertIsNone(safe_eval_numeric("2**10000"))
+        self.assertAlmostEqual(safe_eval_numeric("4*sqrt(9) + 1/2"), 12.5)
+
 
 if __name__ == "__main__":
     unittest.main()

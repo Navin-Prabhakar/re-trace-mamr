@@ -114,6 +114,16 @@ class TestPhase3Agents(unittest.TestCase):
         self.assertIn("total_tokens_generated", metrics)
         self.assertIn("avg_inference_time_per_q_s", metrics)
 
+    def test_hf_fallback_aborts_by_default(self):
+        """Verifies scientific runs do not silently fall back to mock when HF init fails."""
+        with self.assertRaises(RuntimeError):
+            LLMClient(
+                backend="huggingface",
+                model_name="nonexistent-org/definitely-missing-model-12345",
+                local_files_only=True,
+                allow_mock_fallback=False,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

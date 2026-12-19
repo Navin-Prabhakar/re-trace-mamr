@@ -23,6 +23,7 @@ from retrace_mamr.memory.builder import CheckpointBuilder
 from retrace_mamr.memory.buffer import CheckpointBuffer
 from retrace_mamr.memory.storage import CheckpointStore
 from retrace_mamr.memory.verifier import CheckpointVerifier, collect_supporting_signals
+from retrace_mamr.recovery.features import state_to_features
 from retrace_mamr.recovery.heuristic import HeuristicRecoveryController
 from retrace_mamr.recovery.policy import RecoveryPolicyExecutor
 from retrace_mamr.recovery.rewards import RecoveryRewardCalculator
@@ -272,6 +273,7 @@ class TwoAgentPipeline:
         verifier = self.checkpoint_verifier or CheckpointVerifier()
         buffer = CheckpointBuffer(max_size=k_window, problem_id=pid)
 
+        use_token_cost = bool(cfg.get("use_token_cost", True))
         controller = HeuristicRecoveryController(
             disagreement_threshold=float(thresh.get("disagreement_warning", 0.5)),
             disagreement_high=float(thresh.get("disagreement_high", 0.8)),
@@ -282,9 +284,14 @@ class TwoAgentPipeline:
             default_window=k_window,
             allow_unverified_checkpoints=bool(rb_cfg.get("allow_unverified_checkpoints", False)),
             baseline_mode=baseline_mode,
+            use_token_cost=use_token_cost,
         )
         executor = RecoveryPolicyExecutor(controller=controller, max_window_k=k_window, log_dir=log_dir)
-        reward_calc = RecoveryRewardCalculator(token_budget=token_budget)
+        reward_calc = RecoveryRewardCalculator(
+            token_budget=token_budget,
+            eta_token_penalty=0.05 if use_token_cost else 0.0,
+            lambda_token_cost=0.01 if use_token_cost else 0.0,
+        )
 
         active_context = ""
         revision_addon = ""
@@ -297,6 +304,8 @@ class TwoAgentPipeline:
         recovery_events: List[Dict[str, Any]] = []
         rollout_steps: List[Dict[str, Any]] = []
         final_extracted_answer: Optional[str] = None
+        discarded_span_ids: set = set()
+        recent_answers: List[Optional[str]] = []
         last_reasoner_output = ""
         last_meta_output = ""
 
@@ -324,6 +333,7 @@ class TwoAgentPipeline:
             total_tokens += turn_tokens
 
             extracted_ans = AnswerEvaluator.extract_answer(last_reasoner_output)
+            recent_answers.append(extracted_ans)
             if extracted_ans:
                 final_extracted_answer = extracted_ans
 
@@ -396,6 +406,9 @@ class TwoAgentPipeline:
                 "current_token_count": total_tokens,
                 "token_budget": token_budget,
                 "latest_turn_tokens": turn_tokens,
+                "latest_turn_id": cp.checkpoint_id,
+                "current_checkpoint": cp,
+                "discarded_span_ids": discarded_span_ids,
                 "latest_turn_latency": round(meta_res.get("latency_s", 0.0) + reasoner_res.get("latency_s", 0.0), 3),
                 "consecutive_revisions": consecutive_revisions,
                 "restart_count": restart_count,
@@ -412,6 +425,7 @@ class TwoAgentPipeline:
                 },
             }
 
+            lc_audit_record: Optional[Dict[str, Any]] = None
             if baseline_mode == "rema":
                 from retrace_mamr.recovery.heuristic import RecoveryDecision
                 decision = RecoveryDecision(
@@ -431,39 +445,44 @@ class TwoAgentPipeline:
                     if eligible_depths
                     else 0
                 )
-                lc_features = {
-                    "turn_index": turn_idx,
-                    "max_turns": max_turns,
-                    "remaining_turns": max_turns - turn_idx,
-                    "disagreement_score": cp.disagreement_score,
-                    "causal_influence": cp.causal_influence,
-                    "checkpoint_verification_status": v_res.verification_status,
-                    "checkpoint_eligibility": bool(v_res.eligible_for_recovery),
-                    "checkpoint_confidence": cp.confidence,
-                    "eligible_checkpoint_count": len(eligible_depths),
-                    "eligible_depths_mask_1": int(1 in eligible_depths),
-                    "eligible_depths_mask_2": int(2 in eligible_depths),
-                    "eligible_depths_mask_3": int(3 in eligible_depths),
-                    "latest_checkpoint_age": latest_age,
-                    "answer_stability": 1.0 if extracted_ans else 0.0,
-                    "recent_error_flag": v_res.verification_status == "FAILED",
-                    "revision_count": consecutive_revisions,
-                    "restart_count": restart_count,
-                    "has_valid_answer": 1.0 if extracted_ans else 0.0,
-                    "token_usage_before_action": total_tokens,
-                    "checkpoint_token_savings_estimate": token_savings_est,
-                }
-                decision, _lc_audit = learned_controller.select_recovery_decision(
+                lc_features = state_to_features(
+                    turn_index=turn_idx,
+                    max_turns=max_turns,
+                    disagreement_score=cp.disagreement_score,
+                    causal_influence=cp.causal_influence,
+                    checkpoint_verification_status=v_res.verification_status,
+                    checkpoint_eligibility=bool(v_res.eligible_for_recovery),
+                    checkpoint_confidence=cp.confidence,
+                    eligible_depths=eligible_depths,
+                    latest_checkpoint_age=latest_age,
+                    recent_answers=recent_answers,
+                    recent_error_flag=v_res.verification_status == "FAILED",
+                    revision_count=consecutive_revisions,
+                    restart_count=restart_count,
+                    has_valid_answer=bool(extracted_ans),
+                    token_usage_before_action=total_tokens,
+                    checkpoint_token_savings_estimate=token_savings_est,
+                )
+                decision, lc_audit_record = learned_controller.select_recovery_decision(
                     lc_features, state, executor, fallback_controller=controller
                 )
             else:
                 decision = controller.choose_action(state)
-            if decision.action in ("CONTINUE", "FINISH") or v_res.verification_status == "PASSED":
-                buffer.append(cp)
             store.save_checkpoint(cp)
 
             exec_out = executor.execute_action(decision, state)
             recovery_events.append(exec_out["event"])
+
+            # Commit current checkpoint to buffer only AFTER action execution
+            # (never append if a rollback or full restart succeeded and discarded it).
+            action_discarded_current = (
+                exec_out.get("execution_status") == "succeeded"
+                and (decision.action.startswith("ROLLBACK_") or decision.action == "FULL_RESTART")
+            )
+            if not action_discarded_current and (
+                decision.action in ("CONTINUE", "FINISH") or v_res.verification_status == "PASSED"
+            ):
+                buffer.append(cp)
 
             turn_history.append({
                 "turn": turn_idx,
@@ -474,6 +493,7 @@ class TwoAgentPipeline:
                 "action": decision.action,
                 "execution_status": exec_out["execution_status"],
                 "decision_reason": decision.reason,
+                "controller_audit": lc_audit_record,
             })
 
             discarded_tokens_total += exec_out["discarded_token_count"]
@@ -493,11 +513,17 @@ class TwoAgentPipeline:
                 consecutive_revisions = 0
                 revision_addon = ""
                 active_context = exec_out["new_context"]
+                if exec_out.get("execution_status") == "succeeded":
+                    latest_retained = buffer.get_latest()
+                    final_extracted_answer = latest_retained.extracted_answer if latest_retained else None
+                    recent_answers = [c.extracted_answer for c in buffer.checkpoints]
             elif decision.action == "FULL_RESTART":
                 consecutive_revisions = 0
                 revision_addon = ""
                 restart_count += 1
                 active_context = ""
+                final_extracted_answer = None
+                recent_answers = []
 
             if total_tokens >= token_budget:
                 break

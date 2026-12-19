@@ -124,3 +124,87 @@ class RecoveryFeatureExtractor:
         r_low = (reasoner_text or "").lower()
         count = sum(1 for w in conflict_words if w in m_low or w in r_low)
         return min(1.0, count * 0.25)
+
+
+CONTROLLER_FEATURE_ORDER = (
+    "turn_index",
+    "max_turns",
+    "remaining_turns",
+    "disagreement_score",
+    "causal_influence",
+    "checkpoint_verification_status",
+    "checkpoint_eligibility",
+    "checkpoint_confidence",
+    "eligible_checkpoint_count",
+    "eligible_depths_mask_1",
+    "eligible_depths_mask_2",
+    "eligible_depths_mask_3",
+    "latest_checkpoint_age",
+    "answer_stability",
+    "recent_error_flag",
+    "revision_count",
+    "restart_count",
+    "has_valid_answer",
+    "token_usage_before_action",
+    "checkpoint_token_savings_estimate",
+)
+
+
+def compute_answer_stability(recent_answers: List[Optional[str]]) -> Optional[float]:
+    """Computes fraction of prior answers in a 3-turn window matching the latest answer."""
+    valid = [a for a in recent_answers[-3:] if a not in (None, "")]
+    if len(valid) < 2:
+        return None
+    same = sum(1 for a in valid[:-1] if a == valid[-1])
+    return round(same / (len(valid) - 1), 4)
+
+
+def state_to_features(
+    *,
+    turn_index: int,
+    max_turns: Optional[int],
+    disagreement_score: Optional[float],
+    causal_influence: Optional[float],
+    checkpoint_verification_status: str,
+    checkpoint_eligibility: bool,
+    checkpoint_confidence: Optional[float],
+    eligible_depths: List[int],
+    latest_checkpoint_age: Optional[int],
+    recent_answers: List[Optional[str]],
+    recent_error_flag: bool,
+    revision_count: int,
+    restart_count: int,
+    has_valid_answer: bool,
+    token_usage_before_action: Optional[int],
+    checkpoint_token_savings_estimate: Optional[int],
+    eligible_checkpoint_count: Optional[int] = None,
+) -> Dict[str, Any]:
+    """Canonical state-to-features mapper shared by offline training and online serving."""
+    remaining_turns = max(0, int(max_turns) - int(turn_index)) if max_turns is not None else None
+    depths = set(int(d) for d in eligible_depths)
+    return {
+        "turn_index": int(turn_index),
+        "max_turns": int(max_turns) if max_turns is not None else None,
+        "remaining_turns": remaining_turns,
+        "disagreement_score": float(disagreement_score) if disagreement_score is not None else None,
+        "causal_influence": float(causal_influence) if causal_influence is not None else None,
+        "checkpoint_verification_status": str(checkpoint_verification_status or "NOT_CHECKED"),
+        "checkpoint_eligibility": bool(checkpoint_eligibility),
+        "checkpoint_confidence": float(checkpoint_confidence) if checkpoint_confidence is not None else None,
+        "eligible_checkpoint_count": int(
+            eligible_checkpoint_count if eligible_checkpoint_count is not None else len(depths)
+        ),
+        "eligible_depths_mask_1": int(1 in depths),
+        "eligible_depths_mask_2": int(2 in depths),
+        "eligible_depths_mask_3": int(3 in depths),
+        "latest_checkpoint_age": int(latest_checkpoint_age) if latest_checkpoint_age is not None else None,
+        "answer_stability": compute_answer_stability(recent_answers),
+        "recent_error_flag": bool(recent_error_flag),
+        "revision_count": int(revision_count),
+        "restart_count": int(restart_count),
+        "has_valid_answer": 1.0 if has_valid_answer else 0.0,
+        "token_usage_before_action": int(token_usage_before_action) if token_usage_before_action is not None else None,
+        "checkpoint_token_savings_estimate": (
+            int(checkpoint_token_savings_estimate) if checkpoint_token_savings_estimate is not None else None
+        ),
+    }

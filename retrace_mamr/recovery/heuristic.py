@@ -17,6 +17,11 @@ BASELINE_MODES = (
     "full_restart",
     "dr_mamr_restart",
     "confidence_threshold",
+    "m0_direct",
+    "m1_stop",
+    "m3_revise",
+    "m4_matched_reset",
+    "m4b_tuned_restart",
 )
 
 
@@ -54,6 +59,8 @@ class HeuristicRecoveryController:
         require_evaluator_check: bool = True,
         baseline_mode: str = "heuristic",
         feature_extractor: Optional[RecoveryFeatureExtractor] = None,
+        use_token_cost: bool = True,
+        eta_token_cost: float = 0.05,
     ):
         self.confidence_threshold = confidence_threshold
         self.disagreement_threshold = disagreement_threshold
@@ -67,6 +74,8 @@ class HeuristicRecoveryController:
         self.require_evaluator_check = require_evaluator_check
         self.baseline_mode = baseline_mode if baseline_mode in BASELINE_MODES else "heuristic"
         self.feature_extractor = feature_extractor or RecoveryFeatureExtractor()
+        self.use_token_cost = bool(use_token_cost)
+        self.eta_token_cost = float(eta_token_cost) if self.use_token_cost else 0.0
 
     def extract_features(self, state: Dict[str, Any]) -> Dict[str, float]:
         """Extracts state features from a pipeline state dict."""
@@ -148,6 +157,24 @@ class HeuristicRecoveryController:
                 )
             return RecoveryDecision(action="CONTINUE", reason="no_eligible_checkpoint_for_rollback_1", features=features, baseline_mode=self.baseline_mode)
 
+        if self.baseline_mode == "m0_direct":
+            return RecoveryDecision(action="FINISH", reason="m0_direct_single_pass", features=features, baseline_mode=self.baseline_mode)
+
+        if self.baseline_mode == "m1_stop":
+            if features.get("has_valid_answer", 0.0) > 0.5:
+                return RecoveryDecision(action="FINISH", reason="m1_stop_first_valid_candidate", features=features, baseline_mode=self.baseline_mode)
+            return RecoveryDecision(action="CONTINUE", reason="m1_stop_continue_no_answer", features=features, baseline_mode=self.baseline_mode)
+
+        if self.baseline_mode == "m4b_tuned_restart":
+            v_failed = features.get("latest_verification_failed", 0.0) > 0.5
+            high_dis = features.get("disagreement_available", 0.0) > 0.5 and features.get("disagreement", 0.0) >= self.disagreement_threshold
+            low_conf = features.get("confidence_available", 0.0) > 0.5 and features.get("confidence", 1.0) < self.confidence_threshold
+            if (v_failed or high_dis or low_conf or raw_output.get("is_restart", False)) and restart_count < self.max_restarts:
+                return RecoveryDecision(action="FULL_RESTART", reason="m4b_tuned_restart_gate", features=features, baseline_mode=self.baseline_mode)
+            if features.get("has_valid_answer", 0.0) > 0.5:
+                return RecoveryDecision(action="FINISH", reason="m4b_tuned_restart_finish", features=features, baseline_mode=self.baseline_mode)
+            return RecoveryDecision(action="CONTINUE", reason="m4b_tuned_restart_continue", features=features, baseline_mode=self.baseline_mode)
+
         if self.baseline_mode in ("full_restart", "dr_mamr_restart"):
             if self.baseline_mode == "full_restart" and restart_count < self.max_restarts:
                 return RecoveryDecision(action="FULL_RESTART", reason="full_restart_baseline", features=features, baseline_mode=self.baseline_mode)
@@ -191,13 +218,17 @@ class HeuristicRecoveryController:
             if elig is not None:
                 cp, depth = elig
                 depth_bounded = min(3, max(1, depth))
-                return RecoveryDecision(
-                    action=f"ROLLBACK_{depth_bounded}",
-                    rollback_depth=depth_bounded,
-                    checkpoint_id=cp.checkpoint_id,
-                    reason="contamination_or_failure_with_eligible_checkpoint",
-                    features=features,
-                    baseline_mode=self.baseline_mode,
+                return self._apply_matched_control_override(
+                    RecoveryDecision(
+                        action=f"ROLLBACK_{depth_bounded}",
+                        rollback_depth=depth_bounded,
+                        checkpoint_id=cp.checkpoint_id,
+                        reason="contamination_or_failure_with_eligible_checkpoint",
+                        features=features,
+                        baseline_mode=self.baseline_mode,
+                    ),
+                    consecutive_revisions,
+                    restart_count,
                 )
             # No eligible checkpoint: try REVISE_LAST if localized & within limit, else FULL_RESTART
             if consecutive_revisions < self.max_consecutive_revisions and current_turn <= 1 and not raw_output.get("is_restart", False):
@@ -208,11 +239,15 @@ class HeuristicRecoveryController:
                     baseline_mode=self.baseline_mode,
                 )
             if restart_count < self.max_restarts:
-                return RecoveryDecision(
-                    action="FULL_RESTART",
-                    reason="contaminated_without_eligible_checkpoint",
-                    features=features,
-                    baseline_mode=self.baseline_mode,
+                return self._apply_matched_control_override(
+                    RecoveryDecision(
+                        action="FULL_RESTART",
+                        reason="contaminated_without_eligible_checkpoint",
+                        features=features,
+                        baseline_mode=self.baseline_mode,
+                    ),
+                    consecutive_revisions,
+                    restart_count,
                 )
 
         # Step 3: Localized warning (moderate disagreement or low confidence) -> REVISE_LAST
@@ -233,12 +268,52 @@ class HeuristicRecoveryController:
             )
 
         # Step 5: Healthy trajectory -> CONTINUE
-        return RecoveryDecision(
+        decision = RecoveryDecision(
             action="CONTINUE",
             reason="healthy_trajectory_continue",
             features=features,
             baseline_mode=self.baseline_mode,
         )
+        return self._apply_matched_control_override(decision, consecutive_revisions, restart_count)
+
+    def _apply_matched_control_override(
+        self,
+        decision: RecoveryDecision,
+        consecutive_revisions: int,
+        restart_count: int,
+    ) -> RecoveryDecision:
+        """Applies M3/M4 matched-trigger overrides while preserving shared trigger & stop rules."""
+        if self.baseline_mode == "m4_matched_reset" and decision.action.startswith("ROLLBACK_"):
+            if restart_count < self.max_restarts:
+                return RecoveryDecision(
+                    action="FULL_RESTART",
+                    reason=f"m4_matched_reset_from_{decision.action}",
+                    features=decision.features,
+                    baseline_mode=self.baseline_mode,
+                )
+            return RecoveryDecision(
+                action="CONTINUE",
+                reason="m4_matched_reset_max_restarts_reached",
+                features=decision.features,
+                baseline_mode=self.baseline_mode,
+            )
+        if self.baseline_mode == "m3_revise" and (
+            decision.action.startswith("ROLLBACK_") or decision.action == "FULL_RESTART"
+        ):
+            if consecutive_revisions < self.max_consecutive_revisions:
+                return RecoveryDecision(
+                    action="REVISE_LAST",
+                    reason=f"m3_revise_from_{decision.action}",
+                    features=decision.features,
+                    baseline_mode=self.baseline_mode,
+                )
+            return RecoveryDecision(
+                action="CONTINUE",
+                reason="m3_revise_max_revisions_reached",
+                features=decision.features,
+                baseline_mode=self.baseline_mode,
+            )
+        return decision
 
     def explain_decision(self, state: Dict[str, Any], decision: RecoveryDecision) -> str:
         """Returns a human-readable explanation of the recovery decision."""

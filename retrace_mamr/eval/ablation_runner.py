@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Optional
 
 from retrace_mamr.agents.llm_client import LLMClient
 from retrace_mamr.agents.pipeline import TwoAgentPipeline
+from retrace_mamr.eval.baseline_comparison import seed_everything
 from retrace_mamr.eval.efficiency_metrics import compute_efficiency_metrics
 from retrace_mamr.eval.recovery_metrics import compute_phase9_recovery_metrics
 from retrace_mamr.eval.statistical_analysis import aggregate_seed_metrics
@@ -86,6 +87,8 @@ class Phase9AblationRunner:
             rec_cfg = {
                 "max_actions_per_problem": 5,
                 "max_restarts": 2,
+                "use_token_cost": bool(cfg.get("use_token_cost", True)),
+                "hide_verifier_features": bool(cfg.get("hide_verifier_features", False)),
                 "thresholds": {
                     "disagreement_warning": 0.50 if cfg.get("use_disagreement", True) else 999.0,
                     "disagreement_high": 0.80 if cfg.get("use_disagreement", True) else 999.0,
@@ -110,7 +113,7 @@ class Phase9AblationRunner:
                             enable_verification=True,
                             memory_k=k_val,
                         )
-                    random.seed(seed)
+                    seed_everything(seed)
                     results = []
                     for idx, rec in enumerate(records, start=1):
                         qid = rec.get("id", idx)

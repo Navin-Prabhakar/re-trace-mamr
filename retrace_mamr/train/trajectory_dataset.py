@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
+from retrace_mamr.recovery.features import state_to_features
 from retrace_mamr.train.label_generation import (
     RetrospectiveLabelGenerator,
     RetrospectiveLabelResult,
@@ -326,10 +327,6 @@ class ControllerFeatureSchemaExtractor:
             for s in trajectory_steps[max(0, turn_pos - 2) : turn_pos + 1]
             if s.get("extracted_answer") is not None
         ]
-        answer_stability: Optional[float] = None
-        if len(recent_answers) >= 2:
-            same = sum(1 for a in recent_answers[:-1] if a == recent_answers[-1])
-            answer_stability = round(same / (len(recent_answers) - 1), 4)
 
         latest_age = raw_features.get("latest_checkpoint_age")
         if latest_age is None:
@@ -339,55 +336,44 @@ class ControllerFeatureSchemaExtractor:
         if tokens_before is None:
             tokens_before = raw_features.get("token_usage_before_action")
 
-        features: Dict[str, Any] = {
-            "turn_index": turn_index,
-            "max_turns": max_turns,
-            "remaining_turns": remaining,
-            "disagreement_score": self._to_float_or_none(
-                raw_features.get("disagreement_score")
-            ),
-            "causal_influence": self._to_float_or_none(
-                raw_features.get("causal_influence")
-            ),
-            "checkpoint_verification_status": status,
-            "checkpoint_eligibility": eligible,
-            "checkpoint_confidence": self._to_float_or_none(
-                raw_features.get("checkpoint_confidence")
-            ),
-            "eligible_checkpoint_count": int(
-                raw_features.get("eligible_checkpoint_count")
-                if raw_features.get("eligible_checkpoint_count") is not None
-                else len(depths)
-            ),
-            "eligible_depths_mask_1": int(1 in depths),
-            "eligible_depths_mask_2": int(2 in depths),
-            "eligible_depths_mask_3": int(3 in depths),
-            "latest_checkpoint_age": latest_age,
-            "answer_stability": answer_stability,
-            "recent_error_flag": bool(
+        features = state_to_features(
+            turn_index=turn_index,
+            max_turns=max_turns,
+            disagreement_score=self._to_float_or_none(raw_features.get("disagreement_score")),
+            causal_influence=self._to_float_or_none(raw_features.get("causal_influence")),
+            checkpoint_verification_status=status,
+            checkpoint_eligibility=eligible,
+            checkpoint_confidence=self._to_float_or_none(raw_features.get("checkpoint_confidence")),
+            eligible_depths=depths,
+            latest_checkpoint_age=latest_age,
+            recent_answers=recent_answers,
+            recent_error_flag=bool(
                 status == "FAILED"
                 or str(step.get("execution_status") or "").startswith("REJECTED")
                 or bool(raw_features.get("recent_error_flag", False))
             ),
-            "revision_count": int(
+            revision_count=int(
                 step.get("revision_count")
                 if step.get("revision_count") is not None
                 else raw_features.get("revision_count", 0)
             ),
-            "restart_count": int(
+            restart_count=int(
                 step.get("restart_count")
                 if step.get("restart_count") is not None
                 else raw_features.get("restart_count", 0)
             ),
-            "has_valid_answer": 1.0
-            if step.get("extracted_answer") not in (None, "")
-            else 0.0,
-            "token_usage_before_action": tokens_before,
-            "checkpoint_token_savings_estimate": step.get(
+            has_valid_answer=step.get("extracted_answer") not in (None, ""),
+            token_usage_before_action=tokens_before,
+            checkpoint_token_savings_estimate=step.get(
                 "discarded_token_count",
                 raw_features.get("checkpoint_token_savings_estimate"),
             ),
-        }
+            eligible_checkpoint_count=(
+                int(raw_features["eligible_checkpoint_count"])
+                if raw_features.get("eligible_checkpoint_count") is not None
+                else None
+            ),
+        )
 
         missing_fields = [k for k, v in features.items() if v is None]
         # Defense-in-depth: guarantee zero forbidden leakage keys exist in features.

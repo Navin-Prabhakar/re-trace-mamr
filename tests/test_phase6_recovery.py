@@ -257,6 +257,53 @@ class TestPhase6Recovery(unittest.TestCase):
         self.assertIsNotNone(first_cp.get("causal_influence"))
         self.assertLess(first_cp.get("disagreement_score", 1.0), 1.0)
 
+    def test_M_unique_span_discard_accounting(self):
+        """Test M: For turns costing 100 and 60, restart discards 160; rollback retaining first discards 60."""
+        # Case 1: FULL_RESTART with turn 1 (100) live in buffer and turn 2 (60) current
+        buf_restart = CheckpointBuffer(max_size=3, problem_id="pM_restart")
+        cp1 = self._make_verified_cp("pM_restart", 1, "10 + 10 = 20", "20", tok=100)
+        buf_restart.append(cp1)
+        cp2 = self._make_verified_cp("pM_restart", 2, "20 + 5 = 25", "25", tok=60)
+        seen_spans = set()
+        out_restart = self.executor.execute_action(
+            RecoveryDecision(action="FULL_RESTART", reason="test_restart"),
+            {
+                "problem": "Test",
+                "problem_id": "pM_restart",
+                "buffer": buf_restart,
+                "current_turn": 2,
+                "current_token_count": 160,
+                "latest_turn_tokens": 60,
+                "current_checkpoint": cp2,
+                "discarded_span_ids": seen_spans,
+            },
+        )
+        self.assertEqual(out_restart["discarded_token_count"], 160)
+        self.assertEqual(len(buf_restart), 0)
+
+        # Case 2: ROLLBACK_1 retaining turn 1 (100) must discard only turn 2 (60)
+        buf_rb = CheckpointBuffer(max_size=3, problem_id="pM_rb")
+        cp1_rb = self._make_verified_cp("pM_rb", 1, "10 + 10 = 20", "20", tok=100)
+        buf_rb.append(cp1_rb)
+        cp2_rb = self._make_verified_cp("pM_rb", 2, "20 + 5 = 25", "25", tok=60)
+        out_rb = self.executor.execute_action(
+            RecoveryDecision(action="ROLLBACK_1", rollback_depth=1, reason="test_rb"),
+            {
+                "problem": "Test",
+                "problem_id": "pM_rb",
+                "buffer": buf_rb,
+                "current_turn": 2,
+                "current_token_count": 160,
+                "latest_turn_tokens": 60,
+                "current_checkpoint": cp2_rb,
+                "discarded_span_ids": set(),
+            },
+        )
+        self.assertEqual(out_rb["execution_status"], "succeeded")
+        self.assertEqual(out_rb["discarded_token_count"], 60)
+        self.assertEqual(len(buf_rb), 1)
+        self.assertEqual(buf_rb.get_latest().checkpoint_id, cp1_rb.checkpoint_id)
+
 
 if __name__ == "__main__":
     unittest.main()

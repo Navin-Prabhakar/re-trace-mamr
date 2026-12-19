@@ -201,6 +201,25 @@ class RecoveryPolicyExecutor:
         discarded_tokens = 0
         new_context = state.get("active_context", "")
         revision_prompt_addon = ""
+        discarded_span_ids = state.get("discarded_span_ids")
+        if not isinstance(discarded_span_ids, set):
+            discarded_span_ids = set()
+
+        current_cp = state.get("current_checkpoint")
+        current_span_id = (
+            getattr(current_cp, "checkpoint_id", None)
+            or state.get("latest_turn_id")
+            or f"{trajectory_id}_turn_{turn_id}"
+        )
+        latest_turn_tokens = int(state.get("latest_turn_tokens", 0))
+
+        def _count_unique_discarded(items: List[tuple]) -> int:
+            added = 0
+            for span_id, tok in items:
+                if span_id not in discarded_span_ids:
+                    discarded_span_ids.add(span_id)
+                    added += int(tok)
+            return added
 
         if not is_valid:
             exec_status = f"rejected:{val_reason}"
@@ -220,6 +239,8 @@ class RecoveryPolicyExecutor:
                 decision.checkpoint_id = latest_cp.checkpoint_id
         elif decision.action.startswith("ROLLBACK_"):
             depth = decision.rollback_depth or int(decision.action.split("_")[1])
+            # Pass extra_discarded_tokens=0 so replay_engine only sums pre-action pruned checkpoints;
+            # current turn is accounted for once below via unique span IDs.
             replay_res: ReplayResult = self.replay_engine.execute_rollback(
                 problem=problem,
                 problem_id=problem_id,
@@ -227,20 +248,28 @@ class RecoveryPolicyExecutor:
                 rollback_depth=depth,
                 latest_meta_directive=state.get("meta_directive", "Continue solving from verified checkpoint."),
                 target_checkpoint_id=decision.checkpoint_id,
-                extra_discarded_tokens=int(state.get("latest_turn_tokens", 0)),
+                extra_discarded_tokens=0,
                 max_window_k=self.max_window_k,
             )
             if replay_res.success:
                 exec_status = "succeeded"
                 new_context = replay_res.reconstructed_context
-                discarded_turns = replay_res.discarded_turn_count
-                discarded_tokens = replay_res.discarded_token_count
+                discarded_items = [
+                    (c.checkpoint_id, c.token_count) for c in replay_res.discarded_checkpoints
+                ]
+                if latest_turn_tokens > 0:
+                    discarded_items.append((current_span_id, latest_turn_tokens))
+                discarded_turns = replay_res.discarded_turn_count + (1 if latest_turn_tokens > 0 else 0)
+                discarded_tokens = _count_unique_discarded(discarded_items)
                 decision.checkpoint_id = replay_res.checkpoint_id
             else:
                 exec_status = f"failed:{replay_res.error_reason}"
         elif decision.action == "FULL_RESTART":
-            discarded_turns = len(buffer.checkpoints)
-            discarded_tokens = sum(c.token_count for c in buffer.checkpoints) + int(state.get("latest_turn_tokens", 0))
+            discarded_items = [(c.checkpoint_id, c.token_count) for c in buffer.checkpoints]
+            if latest_turn_tokens > 0:
+                discarded_items.append((current_span_id, latest_turn_tokens))
+            discarded_turns = len(buffer.checkpoints) + (1 if latest_turn_tokens > 0 else 0)
+            discarded_tokens = _count_unique_discarded(discarded_items)
             buffer.clear()
             new_context = ""  # Wipe contaminated reasoning context completely
             exec_status = "succeeded"

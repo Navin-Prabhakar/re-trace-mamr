@@ -19,6 +19,23 @@ from retrace_mamr.eval.statistical_analysis import (
 )
 
 
+def seed_everything(seed: int) -> None:
+    """Seeds Python, NumPy, and Torch/CUDA RNGs deterministically."""
+    random.seed(seed)
+    try:
+        import numpy as np
+        np.random.seed(seed)
+    except Exception:
+        pass
+    try:
+        import torch
+        torch.manual_seed(seed)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(seed)
+    except Exception:
+        pass
+
+
 class BaselineComparisonRunner:
     """Runs comparable methods on identical datasets, budgets, and seeds."""
 
@@ -115,7 +132,7 @@ class BaselineComparisonRunner:
                             enable_verification=True,
                             memory_k=self.memory_k,
                         )
-                    random.seed(seed)
+                    seed_everything(seed)
                     results = []
                     for idx, rec in enumerate(records, start=1):
                         qid = rec.get("id", idx)

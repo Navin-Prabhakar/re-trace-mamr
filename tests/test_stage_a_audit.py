@@ -1,0 +1,200 @@
+"""Stage A Launch-Blocking Audit Tests & Matched Controls Verification (Page 26)."""
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from retrace_mamr.agents.llm_client import LLMClient
+from retrace_mamr.agents.pipeline import TwoAgentPipeline
+from retrace_mamr.eval.audit_schema import (
+    build_manifest,
+    rebuild_summary_from_saved_rows,
+    validate_run_directory,
+    write_auditable_run_dir,
+)
+from retrace_mamr.memory import CheckpointBuffer, CheckpointBuilder, CheckpointVerifier, SelectiveReplayEngine
+from retrace_mamr.recovery.heuristic import HeuristicRecoveryController
+
+
+class TestStageAAudit(unittest.TestCase):
+    """Covers the 4 launch-blocking tests from Page 26 and M0-M4b matched controls."""
+
+    def test_1_gold_label_isolation(self) -> None:
+        """Changing gold label with fixed question must not alter turns, actions, or extracted answer."""
+        with tempfile.TemporaryDirectory() as tmp1, tempfile.TemporaryDirectory() as tmp2:
+            c1 = LLMClient(backend="mock")
+            c1.register_mock_response("Execute your reasoning step:", "Step 1: 6 * 7 = 42\n#### 42")
+            c1.register_mock_response("Execute your reasoning step:", "Step 2: Verified 42\n#### 42")
+            p1 = TwoAgentPipeline(client=c1, enable_memory=True, enable_verification=True, memory_k=3)
+            r1 = p1.solve_problem_with_recovery(
+                question="What is 6 * 7?",
+                question_id="q_iso",
+                reference_answer="42",
+                final_answer="42",
+                max_turns=2,
+                baseline_mode="heuristic",
+                log_dir=tmp1,
+            )
+
+            c2 = LLMClient(backend="mock")
+            c2.register_mock_response("Execute your reasoning step:", "Step 1: 6 * 7 = 42\n#### 42")
+            c2.register_mock_response("Execute your reasoning step:", "Step 2: Verified 42\n#### 42")
+            p2 = TwoAgentPipeline(client=c2, enable_memory=True, enable_verification=True, memory_k=3)
+            r2 = p2.solve_problem_with_recovery(
+                question="What is 6 * 7?",
+                question_id="q_iso",
+                reference_answer="999",
+                final_answer="999",
+                max_turns=2,
+                baseline_mode="heuristic",
+                log_dir=tmp2,
+            )
+
+            self.assertEqual(r1["extracted_answer"], r2["extracted_answer"])
+            self.assertEqual(
+                [(h["turn"], h["action"], h["extracted_answer"]) for h in r1["turn_history"]],
+                [(h["turn"], h["action"], h["extracted_answer"]) for h in r2["turn_history"]],
+            )
+            self.assertTrue(r1["is_correct"])
+            self.assertFalse(r2["is_correct"])
+
+    def test_2_deterministic_replay_and_invariants(self) -> None:
+        """Replaying a fixed state twice yields identical target, context digest, and rejects invalid states."""
+        builder = CheckpointBuilder()
+        verifier = CheckpointVerifier()
+        replay = SelectiveReplayEngine()
+
+        def _run_once():
+            buf = CheckpointBuffer(max_size=3, problem_id="q_rep")
+            cp1 = builder.build_checkpoint("q_rep", 1, "reasoner", "Step 1: 2+2=4\n#### 4", "Plan 1", token_count=50)
+            verifier.verify_and_attach(cp1)
+            buf.append(cp1)
+            cp2 = builder.build_checkpoint("q_rep", 2, "reasoner", "Step 2: 4+1=5\n#### 5", "Plan 2", token_count=40)
+            verifier.verify_and_attach(cp2)
+            buf.append(cp2)
+            return replay.execute_rollback("2+2+1?", "q_rep", buf, rollback_depth=2, latest_meta_directive="Retry from step 1")
+
+        res_a = _run_once()
+        res_b = _run_once()
+        self.assertTrue(res_a.success)
+        self.assertEqual(res_a.checkpoint_id, res_b.checkpoint_id)
+        self.assertEqual(res_a.reconstructed_context, res_b.reconstructed_context)
+        self.assertEqual(res_a.discarded_checkpoint_ids, res_b.discarded_checkpoint_ids)
+
+        # Reject cross-problem ID and infeasible depth
+        bad_buf = CheckpointBuffer(max_size=3, problem_id="other_q")
+        res_cross = replay.execute_rollback("Q", "q_rep", bad_buf, rollback_depth=1, latest_meta_directive="Retry")
+        self.assertFalse(res_cross.success)
+        res_depth = replay.execute_rollback("Q", "q_rep", CheckpointBuffer(max_size=3, problem_id="q_rep"), 5, "Retry")
+        self.assertFalse(res_depth.success)
+
+    def test_3_empty_output_after_reset_does_not_leak_stale_answer(self) -> None:
+        """Empty output after FULL_RESTART must leave extracted_answer=None, never a stale candidate."""
+        with tempfile.TemporaryDirectory() as tmp:
+            client = LLMClient(backend="mock")
+            # Turn 1 produces answer 42; Turn 1 triggers restart? Use full_restart mode:
+            # Turn 1 produces 42 -> FULL_RESTART clears final_extracted_answer; Turn 2 produces empty/no answer
+            client.register_mock_response("Execute your reasoning step:", "Attempt 1: #### 42")
+            client.register_mock_response("Execute your reasoning step:", "I cannot determine any number.")
+            pipeline = TwoAgentPipeline(client=client, enable_memory=True, enable_verification=True, memory_k=3)
+            res = pipeline.solve_problem_with_recovery(
+                question="What is 6 * 7?",
+                question_id="q_stale",
+                reference_answer="42",
+                final_answer="42",
+                max_turns=2,
+                baseline_mode="full_restart",
+                log_dir=tmp,
+            )
+            self.assertIsNone(res["extracted_answer"])
+            self.assertFalse(res["is_correct"])
+
+    def test_4_auditable_run_directory_and_rebuild_invariants(self) -> None:
+        """Verifies Stage A schema write/validate and failure on cap exceedance or duplicate keys."""
+        with tempfile.TemporaryDirectory() as tmp:
+            run_dir = Path(tmp) / "run_001"
+            manifest = build_manifest(
+                dataset_source="math500",
+                revision="v1",
+                split="test",
+                items=[{"id": "q1"}],
+                seed_derivation={"seed": 42},
+                model_id="Qwen/Qwen2.5-3B-Instruct",
+                tokenizer_id="Qwen/Qwen2.5-3B-Instruct",
+                actual_backend="mock",
+                prompt_hashes={"meta": "abc", "reasoner": "def"},
+                generation_settings={"token_budget": 1024, "temperature": 0.7},
+                device="cpu",
+                config={"k": 3},
+            )
+            turns = [{"episode_id": "ep1", "turn_id": 1, "tokens_generated": 200, "revision": "v1"}]
+            decisions = [{"episode_id": "ep1", "turn_id": 1, "chosen_action": "FINISH", "executed_action": "FINISH", "eligible_checkpoint_ids": []}]
+            grades = [{"episode_id": "ep1", "question_id": "q1", "initial_correctness": True, "final_correctness": True, "timeout": False}]
+
+            write_auditable_run_dir(run_dir, manifest=manifest, turns=turns, decisions=decisions, grades=grades)
+            ok, errs = validate_run_directory(run_dir)
+            self.assertTrue(ok, msg=f"Unexpected validation errors: {errs}")
+
+            # Violating token cap must fail rebuild
+            bad_turns = [{"episode_id": "ep1", "turn_id": 1, "tokens_generated": 2048, "revision": "v1"}]
+            (run_dir / "turns.jsonl").write_text(json.dumps(bad_turns[0]) + "\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                rebuild_summary_from_saved_rows(run_dir)
+
+    def test_matched_controls_m0_m1_m3_m4_m4b(self) -> None:
+        """Verifies M0 Direct, M1 Stop, M3 Revise, M4 Matched reset, and M4b Tuned restart."""
+        buf = CheckpointBuffer(max_size=3, problem_id="q_ctrl")
+        cp = CheckpointBuilder().build_checkpoint("q_ctrl", 1, "reasoner", "2+2=4\n#### 4", "Plan", token_count=30)
+        CheckpointVerifier().verify_and_attach(cp)
+        buf.append(cp)
+
+        base_state = {
+            "buffer": buf,
+            "current_turn": 2,
+            "max_turns": 4,
+            "current_token_count": 100,
+            "token_budget": 4096,
+            "consecutive_revisions": 0,
+            "restart_count": 0,
+            "recovery_action_count": 0,
+            "verification_result": {"verification_status": "FAILED", "eligible_for_recovery": False},
+            "current_output": {"output": "wrong", "extracted_answer": "5", "is_restart": False},
+        }
+
+        m0 = HeuristicRecoveryController(baseline_mode="m0_direct").choose_action(base_state)
+        self.assertEqual(m0.action, "FINISH")
+
+        m1 = HeuristicRecoveryController(baseline_mode="m1_stop").choose_action(base_state)
+        self.assertEqual(m1.action, "FINISH")
+
+        m3 = HeuristicRecoveryController(baseline_mode="m3_revise").choose_action(base_state)
+        self.assertEqual(m3.action, "REVISE_LAST")
+
+        m4 = HeuristicRecoveryController(baseline_mode="m4_matched_reset").choose_action(base_state)
+        self.assertEqual(m4.action, "FULL_RESTART")
+
+        m4b = HeuristicRecoveryController(baseline_mode="m4b_tuned_restart").choose_action(base_state)
+        self.assertEqual(m4b.action, "FULL_RESTART")
+
+    def test_stage_b_branch_pilot_smoke(self) -> None:
+        """Verifies Stage B counterfactual branch pilot emits manifest, branches.jsonl, and summary."""
+        from scripts.run_branch_pilot import run_branch_pilot
+
+        with tempfile.TemporaryDirectory() as tmp:
+            summary = run_branch_pilot(
+                dataset="data/gsm8k_sample.jsonl",
+                num_questions=2,
+                repeats=2,
+                backend="mock",
+                output_dir=tmp,
+            )
+            self.assertEqual(summary["num_questions"], 2)
+            self.assertIn("STOP", summary["actions"])
+            self.assertTrue((Path(tmp) / "manifest.json").exists())
+            self.assertTrue((Path(tmp) / "branches.jsonl").exists())
+            self.assertTrue((Path(tmp) / "branch_summary.json").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

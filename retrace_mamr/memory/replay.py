@@ -21,6 +21,7 @@ class ReplayResult:
     restored_token_position: int = 0
     error_reason: Optional[str] = None
     discarded_checkpoint_ids: List[str] = field(default_factory=list)
+    discarded_checkpoints: List[EpisodicCheckpoint] = field(default_factory=list)
 
 
 class SelectiveReplayEngine:
@@ -122,6 +123,7 @@ class SelectiveReplayEngine:
             restored_turn_index=target_cp.turn_index,
             restored_token_position=target_cp.token_offset,
             discarded_checkpoint_ids=[c.checkpoint_id for c in discarded],
+            discarded_checkpoints=list(discarded),
         )
 
     def reconstruct_context(

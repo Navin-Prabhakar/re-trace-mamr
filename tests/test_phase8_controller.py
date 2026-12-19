@@ -199,6 +199,52 @@ class TestPhase8Controller(unittest.TestCase):
             exec_res = executor.execute_action(decision_ok, state_ok)
             self.assertEqual(exec_res["execution_status"], "succeeded")
 
+    def test_state_to_features_online_offline_parity(self) -> None:
+        from retrace_mamr.recovery.features import CONTROLLER_FEATURE_ORDER, state_to_features
+        from retrace_mamr.train.trajectory_dataset import ControllerFeatureSchemaExtractor as OfflineExtractor
+
+        steps = [
+            {"turn_id": 1, "extracted_answer": "40", "checkpoint_id": "c1", "checkpoint_verification_status": "PASSED"},
+            {
+                "turn_id": 2,
+                "extracted_answer": "80",
+                "checkpoint_id": "c2",
+                "checkpoint_verification_status": "PASSED",
+                "checkpoint_eligibility": True,
+                "tokens_before_action": 512,
+                "discarded_token_count": 128,
+                "revision_count": 1,
+                "restart_count": 0,
+                "features": {
+                    "disagreement_score": 0.25,
+                    "causal_influence": 0.4,
+                    "checkpoint_confidence": 0.9,
+                    "latest_checkpoint_age": 1,
+                },
+            },
+        ]
+        offline_feats, _ = OfflineExtractor().extract(steps[1], steps, max_turns=4, eligible_depths=[1])
+        online_feats = state_to_features(
+            turn_index=2,
+            max_turns=4,
+            disagreement_score=0.25,
+            causal_influence=0.4,
+            checkpoint_verification_status="PASSED",
+            checkpoint_eligibility=True,
+            checkpoint_confidence=0.9,
+            eligible_depths=[1],
+            latest_checkpoint_age=1,
+            recent_answers=["40", "80"],
+            recent_error_flag=False,
+            revision_count=1,
+            restart_count=0,
+            has_valid_answer=True,
+            token_usage_before_action=512,
+            checkpoint_token_savings_estimate=128,
+        )
+        self.assertEqual(tuple(online_feats.keys()), CONTROLLER_FEATURE_ORDER)
+        self.assertEqual(offline_feats, online_feats)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -8,6 +8,8 @@ import re
 import math
 import logging
 
+from retrace_mamr.eval.math_eval import safe_eval_numeric
+
 logger = logging.getLogger("ReTrace-Evaluator")
 
 
@@ -106,7 +108,8 @@ class AnswerEvaluator:
         c = s.strip()
         # Remove markdown bold/italics
         c = c.strip("*_`~")
-        # Remove enclosing dollar signs
+        # Remove enclosing dollar signs and escaped currency markers
+        c = c.replace(r"\$", "")
         c = re.sub(r"^\$+|\$+$", "", c).strip()
         # Remove trailing sentence punctuation
         c = c.rstrip(".:;,! ")
@@ -213,14 +216,12 @@ class AnswerEvaluator:
         if pred_norm.lower() == ref_norm.lower():
             return True
 
-        # 2. Numerical evaluation comparison (integers and floats)
-        try:
-            p_val = float(eval(pred_norm, {"__builtins__": None, "sqrt": math.sqrt}))
-            r_val = float(eval(ref_norm, {"__builtins__": None, "sqrt": math.sqrt}))
+        # 2. Numerical evaluation comparison using restricted AST parser
+        p_val = safe_eval_numeric(pred_norm)
+        r_val = safe_eval_numeric(ref_norm)
+        if p_val is not None and r_val is not None:
             if math.isclose(p_val, r_val, rel_tol=tolerance, abs_tol=tolerance):
                 return True
-        except Exception:
-            pass
 
         # 3. Direct float parsing comparison
         try:

@@ -27,6 +27,7 @@ class LLMClient:
         torch_dtype: Optional[str] = None,
         api_base: Optional[str] = None,
         api_key: Optional[str] = None,
+        allow_mock_fallback: bool = False,
     ):
         self.backend = backend.lower()
         self.model_name = model_name
@@ -38,6 +39,9 @@ class LLMClient:
         self.torch_dtype = torch_dtype
         self.api_base = api_base or os.getenv("OPENAI_BASE_URL", "http://localhost:8000/v1")
         self.api_key = api_key or os.getenv("OPENAI_API_KEY", "EMPTY")
+        self.allow_mock_fallback = allow_mock_fallback
+        self.actual_backend = self.backend
+        self.actual_device = self.device
 
         self._hf_pipeline = None
         self._hf_tokenizer = None
@@ -152,16 +156,25 @@ class LLMClient:
                 model=self._hf_model,
                 tokenizer=self._hf_tokenizer,
             )
+            self.actual_backend = "huggingface"
+            self.actual_device = resolved_device
 
             load_time = time.time() - t0
             logger.info("Successfully loaded '%s' in %.2f seconds.", self.model_name, load_time)
 
         except Exception as e:
+            if not self.allow_mock_fallback:
+                raise RuntimeError(
+                    f"Failed to initialize Hugging Face model '{self.model_name}' "
+                    f"(allow_mock_fallback=False): {e}"
+                ) from e
             logger.warning(
                 "Could not initialize HF model %s (%s). Falling back to mock backend.",
                 self.model_name, e
             )
             self.backend = "mock"
+            self.actual_backend = "mock_fallback"
+            self.actual_device = "cpu"
 
     def register_mock_response(self, prompt_substring: str, response: str):
         """Registers a predefined response for testing."""
@@ -174,11 +187,17 @@ class LLMClient:
         system_prompt: str,
         user_prompt: str,
         history: Optional[List[Dict[str, str]]] = None,
+        max_new_tokens_override: Optional[int] = None,
     ) -> Tuple[str, Dict[str, Any]]:
         """Generates completion and returns (response_text, metadata_dict)."""
         history = history or []
         t0 = time.time()
         tokens_generated = 0
+        effective_max_tokens = (
+            max(1, min(self.max_tokens, int(max_new_tokens_override)))
+            if max_new_tokens_override is not None
+            else self.max_tokens
+        )
 
         if self.backend == "mock":
             combined = f"{system_prompt}\n{user_prompt}\n" + "\n".join(
@@ -263,10 +282,11 @@ class LLMClient:
                 prompt_text = self._hf_tokenizer.apply_chat_template(
                     messages, tokenize=False, add_generation_prompt=True
                 )
+                input_length = len(self._hf_tokenizer.encode(prompt_text, add_special_tokens=False))
 
                 outputs = self._hf_pipeline(
                     prompt_text,
-                    max_new_tokens=self.max_tokens,
+                    max_new_tokens=effective_max_tokens,
                     temperature=self.temperature,
                     do_sample=self.temperature > 0,
                     pad_token_id=self._hf_tokenizer.pad_token_id,
@@ -280,10 +300,16 @@ class LLMClient:
                 else:
                     tokens_generated = max(1, int(len(response_text.split()) * 1.3))
 
+                stop_reason = "length" if tokens_generated >= effective_max_tokens else "stop"
                 latency = time.time() - t0
                 meta = {
                     "backend": "huggingface",
+                    "actual_backend": self.actual_backend,
+                    "actual_device": self.actual_device,
                     "model_name": self.model_name,
+                    "input_length": input_length,
+                    "max_new_tokens": effective_max_tokens,
+                    "stop_reason": stop_reason,
                     "latency_s": round(latency, 4),
                     "tokens_generated": tokens_generated,
                 }
