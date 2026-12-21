@@ -34,7 +34,7 @@ from retrace_mamr.eval.evaluator import AnswerEvaluator
 from retrace_mamr.memory import CheckpointBuffer, CheckpointBuilder, CheckpointVerifier, SelectiveReplayEngine
 
 
-def _load_questions(dataset: str, num_questions: int) -> List[Dict[str, Any]]:
+def _load_questions(dataset: str, num_questions: int, start_idx: int = 0, end_idx: Optional[int] = None) -> List[Dict[str, Any]]:
     ds_path = Path(dataset)
     if ds_path.exists() and ds_path.is_file():
         rows: List[Dict[str, Any]] = []
@@ -43,8 +43,10 @@ def _load_questions(dataset: str, num_questions: int) -> List[Dict[str, Any]]:
                 line = line.strip()
                 if line:
                     rows.append(json.loads(line))
-        return rows[:num_questions]
-    return DatasetLoader.load_benchmark(dataset, max_samples=num_questions)
+    else:
+        rows = DatasetLoader.load_benchmark(dataset, max_samples=end_idx or num_questions)
+    stop = end_idx if end_idx is not None else (start_idx + num_questions)
+    return rows[start_idx:stop]
 
 
 def _run_continuation(
@@ -105,6 +107,8 @@ def run_branch_pilot(
     cache_dir: Optional[str] = None,
     local_files_only: bool = False,
     output_dir: str = "results/stage_b_branch_pilot",
+    start_idx: int = 0,
+    end_idx: Optional[int] = None,
     client: Optional[LLMClient] = None,
 ) -> Dict[str, Any]:
     """Executes the Stage B counterfactual branch pilot and writes auditable artifacts."""
@@ -112,7 +116,7 @@ def run_branch_pilot(
     out_path = Path(output_dir)
     out_path.mkdir(parents=True, exist_ok=True)
 
-    records = _load_questions(dataset, num_questions)
+    records = _load_questions(dataset, num_questions, start_idx=start_idx, end_idx=end_idx)
     llm = client or LLMClient(
         backend=backend,
         model_name=model_name,
@@ -127,11 +131,26 @@ def run_branch_pilot(
     verifier = CheckpointVerifier()
     replay = SelectiveReplayEngine(token_budget=token_budget)
 
-    branches_out: List[Dict[str, Any]] = []
-    per_action_stats: Dict[str, Dict[str, float]] = {}
+    branches_file = out_path / "branches.jsonl"
+    completed_qids = set()
+    existing_rows: List[Dict[str, Any]] = []
+    if branches_file.exists():
+        with branches_file.open("r", encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if line:
+                    row = json.loads(line)
+                    existing_rows.append(row)
+                    completed_qids.add(str(row.get("question_id")))
 
-    for idx, rec in enumerate(records, start=1):
+    branches_out: List[Dict[str, Any]] = list(existing_rows)
+
+    for offset, rec in enumerate(records, start=1):
+        idx = start_idx + offset
         qid = str(rec.get("id", idx))
+        if qid in completed_qids:
+            continue
+        question_rows: List[Dict[str, Any]] = []
         question = rec.get("question") or rec.get("problem", "")
         gold = rec.get("final_answer") or rec.get("reference_answer") or rec.get("answer", "")
 
@@ -164,7 +183,7 @@ def run_branch_pilot(
         u_stop = 1.0 if prefix_correct else 0.0
 
         # Record STOP offline (0 extra tokens)
-        branches_out.append({
+        question_rows.append({
             "split": "dev",
             "question_id": qid,
             "parent_state": parent_state_digest,
@@ -180,9 +199,6 @@ def run_branch_pilot(
             "utility": u_stop,
             "gain_over_stop": 0.0,
         })
-        st_stop = per_action_stats.setdefault("STOP", {"n": 0, "sum_u": 0.0, "sum_gain": 0.0, "sum_tok": 0.0, "repair": 0, "harm": 0})
-        st_stop["n"] += 1
-        st_stop["sum_u"] += u_stop
 
         feasible_actions = ["CONTINUE", "REVISE_LAST", "FULL_RESTART"]
         if len(buffer.get_eligible_checkpoints()) >= 1:
@@ -229,7 +245,7 @@ def run_branch_pilot(
                 gain = utility - u_stop
                 action_utilities.append(utility)
 
-                branches_out.append({
+                question_rows.append({
                     "split": "dev",
                     "question_id": qid,
                     "parent_state": parent_state_digest,
@@ -246,15 +262,28 @@ def run_branch_pilot(
                     "gain_over_stop": round(gain, 6),
                 })
 
-                st = per_action_stats.setdefault(action, {"n": 0, "sum_u": 0.0, "sum_gain": 0.0, "sum_tok": 0.0, "repair": 0, "harm": 0})
-                st["n"] += 1
-                st["sum_u"] += utility
-                st["sum_gain"] += gain
-                st["sum_tok"] += extra_tok
-                if not prefix_correct and final_correct:
-                    st["repair"] += 1
-                if prefix_correct and not final_correct:
-                    st["harm"] += 1
+        # Flush each question immediately so partial progress survives walltime limits
+        with branches_file.open("a", encoding="utf-8") as fh:
+            for row in question_rows:
+                fh.write(json.dumps(row) + "\n")
+        branches_out.extend(question_rows)
+        completed_qids.add(qid)
+
+    per_action_stats: Dict[str, Dict[str, float]] = {}
+    for row in branches_out:
+        act = str(row["branch_action"])
+        st = per_action_stats.setdefault(act, {"n": 0, "sum_u": 0.0, "sum_gain": 0.0, "sum_tok": 0.0, "repair": 0, "harm": 0})
+        st["n"] += 1
+        st["sum_u"] += float(row.get("utility", 0.0))
+        st["sum_gain"] += float(row.get("gain_over_stop", 0.0))
+        st["sum_tok"] += float(row.get("incremental_tokens", 0.0))
+        if act != "STOP":
+            pref_ok = bool(row.get("prefix_correct", False))
+            fin_ok = float(row.get("offline_score", 0.0)) > 0.5
+            if not pref_ok and fin_ok:
+                st["repair"] += 1
+            if pref_ok and not fin_ok:
+                st["harm"] += 1
 
     elapsed_s = round(time.time() - t_start, 3)
     manifest = build_manifest(
@@ -272,9 +301,6 @@ def run_branch_pilot(
         config={"num_questions": len(records), "repeats": repeats, "lambda_cost": lambda_cost},
     )
     (out_path / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    with (out_path / "branches.jsonl").open("w", encoding="utf-8") as fh:
-        for row in branches_out:
-            fh.write(json.dumps(row) + "\n")
 
     summary = {
         "num_questions": len(records),
@@ -313,6 +339,8 @@ def main() -> None:
     parser.add_argument("--cache_dir", default=None)
     parser.add_argument("--local_files_only", action="store_true")
     parser.add_argument("--output_dir", default="results/stage_b_branch_pilot")
+    parser.add_argument("--start_idx", type=int, default=0)
+    parser.add_argument("--end_idx", type=int, default=None)
     args = parser.parse_args()
 
     summary = run_branch_pilot(**vars(args))

@@ -42,6 +42,11 @@ DATASET="${DATASET:-data/gsm8k_test.jsonl}"
 NUM_QUESTIONS="${NUM_QUESTIONS:-200}"
 REPEATS="${REPEATS:-2}"
 OUTPUT_DIR="${OUTPUT_DIR:-results/stage_b_branch_pilot}"
+START_IDX="${START_IDX:-0}"
+END_IDX_ARG=""
+if [ -n "${END_IDX:-}" ]; then
+    END_IDX_ARG="--end_idx ${END_IDX}"
+fi
 
 python scripts/run_branch_pilot.py \
     --backend huggingface \
@@ -51,5 +56,7 @@ python scripts/run_branch_pilot.py \
     --dataset "$DATASET" \
     --num_questions "$NUM_QUESTIONS" \
     --repeats "$REPEATS" \
+    --start_idx "$START_IDX" \
     --output_dir "$OUTPUT_DIR" \
+    $END_IDX_ARG \
     $EXTRA_ARGS
