@@ -303,6 +303,25 @@ class TestStageAAudit(unittest.TestCase):
             self.assertTrue((out_tables / "T2_main_comparison.csv").exists())
             self.assertTrue((out_tables / "T3_mechanism_cost.csv").exists())
 
+    def test_stage_d_eval_runner_smoke(self) -> None:
+        """Verifies Stage D eval runner writes a valid Stage A auditable run directory."""
+        from scripts.run_stage_d_eval import run_stage_d_eval
+
+        with tempfile.TemporaryDirectory() as tmp:
+            rdir = Path(tmp) / "m1_stop_s42"
+            summary = run_stage_d_eval(
+                dataset="data/gsm8k_sample.jsonl",
+                method="m1_stop",
+                seed=42,
+                start_idx=0,
+                end_idx=2,
+                backend="mock",
+                output_dir=str(rdir),
+            )
+            self.assertEqual(summary["trials"], 2)
+            ok, errs = validate_run_directory(rdir)
+            self.assertTrue(ok, msg=f"Stage D output failed audit validation: {errs}")
+
 
 if __name__ == "__main__":
     unittest.main()
