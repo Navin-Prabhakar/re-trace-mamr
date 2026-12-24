@@ -32,6 +32,7 @@ from retrace_mamr.eval.audit_schema import build_manifest, stable_digest
 from retrace_mamr.eval.baseline_comparison import seed_everything
 from retrace_mamr.eval.evaluator import AnswerEvaluator
 from retrace_mamr.memory import CheckpointBuffer, CheckpointBuilder, CheckpointVerifier, SelectiveReplayEngine
+from retrace_mamr.recovery.features import state_to_features
 
 
 def _load_questions(dataset: str, num_questions: int, start_idx: int = 0, end_idx: Optional[int] = None) -> List[Dict[str, Any]]:
@@ -178,6 +179,30 @@ def run_branch_pilot(
         if v1.verification_status == "PASSED":
             buffer.append(cp1)
 
+        eligible_depths = [
+            d for d in range(1, min(3, len(buffer.checkpoints)) + 1)
+            if buffer.checkpoints[-d].verification_status == "PASSED"
+            and getattr(buffer.checkpoints[-d], "eligible_for_recovery", False)
+        ]
+        state_feats = state_to_features(
+            turn_index=1,
+            max_turns=max_turns,
+            disagreement_score=cp1.disagreement_score,
+            causal_influence=cp1.causal_influence,
+            checkpoint_verification_status=v1.verification_status,
+            checkpoint_eligibility=bool(v1.eligible_for_recovery),
+            checkpoint_confidence=cp1.confidence,
+            eligible_depths=eligible_depths,
+            latest_checkpoint_age=0 if buffer.checkpoints else None,
+            recent_answers=[prefix_ans],
+            recent_error_flag=(v1.verification_status == "FAILED"),
+            revision_count=0,
+            restart_count=0,
+            has_valid_answer=(prefix_ans is not None),
+            token_usage_before_action=prefix_tokens,
+            checkpoint_token_savings_estimate=0,
+        )
+
         parent_state_digest = stable_digest({"qid": qid, "turn": 1, "ans": prefix_ans, "tok": prefix_tokens})
         remaining_cap = max(1, token_budget - prefix_tokens)
         u_stop = 1.0 if prefix_correct else 0.0
@@ -188,6 +213,7 @@ def run_branch_pilot(
             "question_id": qid,
             "parent_state": parent_state_digest,
             "prefix_correct": prefix_correct,
+            "state_features": state_feats,
             "branch_action": "STOP",
             "branch_role": "policy",
             "replicate": 0,
@@ -250,6 +276,7 @@ def run_branch_pilot(
                     "question_id": qid,
                     "parent_state": parent_state_digest,
                     "prefix_correct": prefix_correct,
+                    "state_features": state_feats,
                     "branch_action": action,
                     "branch_role": "policy",
                     "replicate": rep,

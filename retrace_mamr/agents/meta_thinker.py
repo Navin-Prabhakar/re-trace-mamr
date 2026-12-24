@@ -27,6 +27,7 @@ class MetaThinkingAgent:
         problem: str,
         compact_progress: str = "",
         conversation_history: Optional[List[Dict[str, str]]] = None,
+        max_new_tokens_override: Optional[int] = None,
     ) -> Dict[str, Any]:
         """Proposes the next directive (m_t) or signals completion."""
         user_prompt = f"Problem: {problem}\n"
@@ -34,11 +35,14 @@ class MetaThinkingAgent:
             user_prompt += f"\nVerified Progress Checkpoints:\n{compact_progress}\n"
         user_prompt += "\nWhat is the next directive or step for the reasoning agent? If the problem is fully and correctly solved, confirm with [FINISH]."
 
-        response = self.client.generate(
-            system_prompt=self.system_prompt,
-            user_prompt=user_prompt,
-            history=conversation_history or [],
-        )
+        gen_kwargs: Dict[str, Any] = {
+            "system_prompt": self.system_prompt,
+            "user_prompt": user_prompt,
+            "history": conversation_history or [],
+        }
+        if max_new_tokens_override is not None:
+            gen_kwargs["max_new_tokens_override"] = max_new_tokens_override
+        response = self.client.generate(**gen_kwargs)
 
         is_finish = "[FINISH]" in response or "[finish]" in response.lower()
         meta = getattr(self.client, "last_metadata", {})

@@ -46,6 +46,10 @@ END_IDX_ARG=""
 if [ -n "${END_IDX:-}" ]; then
     END_IDX_ARG="--end_idx ${END_IDX}"
 fi
+CTRL_ARG=""
+if [ -n "${CONTROLLER_DIR:-}" ]; then
+    CTRL_ARG="--controller_dir ${CONTROLLER_DIR}"
+fi
 OUTPUT_DIR="${OUTPUT_DIR:-results/stage_d/${METHOD}_s${SEED}}"
 
 python scripts/run_stage_d_eval.py \
@@ -59,4 +63,5 @@ python scripts/run_stage_d_eval.py \
     --start_idx "$START_IDX" \
     --output_dir "$OUTPUT_DIR" \
     $END_IDX_ARG \
+    $CTRL_ARG \
     $EXTRA_ARGS

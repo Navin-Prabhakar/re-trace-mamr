@@ -65,6 +65,7 @@ def run_stage_d_eval(
     cache_dir: Optional[str] = None,
     local_files_only: bool = False,
     output_dir: str = "results/stage_d/heuristic_s42",
+    controller_dir: Optional[str] = None,
     client: Optional[LLMClient] = None,
 ) -> Dict[str, Any]:
     """Executes Stage D evaluation with per-question incremental flush and resume."""
@@ -87,6 +88,10 @@ def run_stage_d_eval(
         enable_verification=True,
         memory_k=memory_k,
     )
+    loaded_controller = None
+    if method == "m7_retrace" and controller_dir:
+        from retrace_mamr.recovery.value_controller import ActionValueController
+        loaded_controller = ActionValueController.load(controller_dir)
 
     turns_path = out_path / "turns.jsonl"
     decisions_path = out_path / "decisions.jsonl"
@@ -139,6 +144,7 @@ def run_stage_d_eval(
             token_budget=token_budget,
             baseline_mode=method,
             log_dir=str(log_dir),
+            learned_controller=loaded_controller,
         )
         elapsed_ep = round(time.time() - t0, 3)
 
@@ -221,6 +227,7 @@ def main() -> None:
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--cache_dir", default=None)
     parser.add_argument("--local_files_only", action="store_true")
+    parser.add_argument("--controller_dir", default=None)
     parser.add_argument("--output_dir", required=True)
     args = parser.parse_args()
 

@@ -35,6 +35,7 @@ class ReasoningAgent:
         meta_instruction: str,
         active_context: str = "",
         conversation_history: Optional[List[Dict[str, str]]] = None,
+        max_new_tokens_override: Optional[int] = None,
     ) -> Dict[str, Any]:
         """Executes a reasoning turn given the problem and the current meta-directive."""
         user_prompt = f"Problem: {problem}\n"
@@ -42,11 +43,14 @@ class ReasoningAgent:
             user_prompt += f"\nActive Working Context:\n{active_context}\n"
         user_prompt += f"\nMeta-Planner Directive:\n{meta_instruction}\n\nExecute your reasoning step:"
 
-        response = self.client.generate(
-            system_prompt=self.system_prompt,
-            user_prompt=user_prompt,
-            history=conversation_history or [],
-        )
+        gen_kwargs: Dict[str, Any] = {
+            "system_prompt": self.system_prompt,
+            "user_prompt": user_prompt,
+            "history": conversation_history or [],
+        }
+        if max_new_tokens_override is not None:
+            gen_kwargs["max_new_tokens_override"] = max_new_tokens_override
+        response = self.client.generate(**gen_kwargs)
 
         # Detect restart / deliberation signals
         is_restart = "<restart>" in response

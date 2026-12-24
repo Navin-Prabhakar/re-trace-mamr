@@ -336,7 +336,13 @@ class LLMClient:
         system_prompt: str,
         user_prompt: str,
         history: Optional[List[Dict[str, str]]] = None,
+        max_new_tokens_override: Optional[int] = None,
     ) -> str:
         """Generates completion text (backward-compatible signature)."""
-        text, _ = self.generate_with_metadata(system_prompt, user_prompt, history)
+        text, _ = self.generate_with_metadata(
+            system_prompt,
+            user_prompt,
+            history,
+            max_new_tokens_override=max_new_tokens_override,
+        )
         return text

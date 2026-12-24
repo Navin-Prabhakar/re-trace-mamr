@@ -662,6 +662,60 @@
     </div>
   </section>
 
+  <!-- Stage B & Stage D Clean Audit Results -->
+  <section class="grid-2" id="stage-bd-results" aria-label="Stage B and Stage D Clean Audit Results">
+    <article class="card accent-cyan">
+      <div class="sec-head">
+        <div>
+          <h2>Stage D: Full MATH-500 Clean Audit (N = 500)</h2>
+          <p>Matched-trigger comparison on all 500 MATH-500 test questions (Seed 42, Qwen2.5-3B-Instruct)</p>
+        </div>
+        <span class="badge ok" id="stage-d-badge">Pending</span>
+      </div>
+      <div class="table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th scope="col">Method</th>
+              <th scope="col">N</th>
+              <th scope="col">Pass@1</th>
+              <th scope="col">Mean Tokens</th>
+              <th scope="col">Repairs / Harms</th>
+              <th scope="col">Rev / RB / RS</th>
+            </tr>
+          </thead>
+          <tbody id="stage-d-tbody"></tbody>
+        </table>
+      </div>
+      <p class="note-line" id="stage-d-note"></p>
+    </article>
+
+    <article class="card accent-indigo">
+      <div class="sec-head">
+        <div>
+          <h2>Stage B: 200-Item Counterfactual Branch Pilot</h2>
+          <p>Decontaminated dev_200 (1,608 branches): U(s, a) = correct − 0.10 × extra_tokens / 4096</p>
+        </div>
+        <span class="badge ok" id="stage-b-badge">Pending</span>
+      </div>
+      <div class="table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th scope="col">Action</th>
+              <th scope="col">Branches</th>
+              <th scope="col">Mean Utility</th>
+              <th scope="col">Gain vs STOP</th>
+              <th scope="col">Extra Tokens</th>
+              <th scope="col">Repairs / Harms</th>
+            </tr>
+          </thead>
+          <tbody id="stage-b-tbody"></tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+
   <!-- Math500 methods -->
   <section class="card accent-blue" id="math500-results">
     <div class="sec-head">
@@ -1147,6 +1201,38 @@ function render(data) {
 
   document.getElementById("limits-list").innerHTML = (data.limitations || []).map((txt) => `<li>${txt}</li>`).join("");
   document.getElementById("footer-ts").textContent = `Data snapshot updated: ${snap.last_updated_local || "unknown"}`;
+
+  // Stage D (Full MATH-500 N=500)
+  const stageD = data.stage_d_math500 || {};
+  const dMethods = stageD.methods || [];
+  if (dMethods.length) {
+    document.getElementById("stage-d-badge").textContent = `${dMethods.length} methods · N=${dMethods[0].n}`;
+    document.getElementById("stage-d-tbody").innerHTML = dMethods.map((r) => `<tr>
+      <td class="strong">${titleCase(r.method)}</td>
+      <td class="mono">${r.n}</td>
+      <td class="mono">${r.pass_at_1_pct.toFixed(2)}%</td>
+      <td class="mono">${r.mean_tokens.toFixed(1)}</td>
+      <td class="mono">+${r.repairs} / -${r.harms}</td>
+      <td class="mono">${r.revisions} / ${r.rollbacks} / ${r.restarts}</td>
+    </tr>`).join("");
+    const dPaired = (stageD.paired_tests || []).map((p) => `${p.comparison}: ${p.delta_pp >= 0 ? "+" : ""}${p.delta_pp.toFixed(2)} pp (95% CI [${p.ci_low.toFixed(2)}, ${p.ci_high.toFixed(2)}], ${p.wins}/${p.losses}, p=${p.mcnemar_p.toFixed(4)})`);
+    document.getElementById("stage-d-note").textContent = dPaired.join(" · ");
+  }
+
+  // Stage B (200-Item Branch Pilot)
+  const stageB = data.stage_b_dev200 || {};
+  const bActions = stageB.actions || [];
+  if (bActions.length) {
+    document.getElementById("stage-b-badge").textContent = `${stageB.num_questions} items · ${stageB.total_branches} branches`;
+    document.getElementById("stage-b-tbody").innerHTML = bActions.map((r) => `<tr>
+      <td class="strong">${titleCase(r.action)}</td>
+      <td class="mono">${r.count}</td>
+      <td class="mono">${r.mean_utility.toFixed(4)}</td>
+      <td class="mono">${r.mean_gain_over_stop >= 0 ? "+" : ""}${r.mean_gain_over_stop.toFixed(4)}</td>
+      <td class="mono">${r.mean_extra_tokens.toFixed(1)}</td>
+      <td class="mono">+${r.repairs} / -${r.harms}</td>
+    </tr>`).join("");
+  }
 }
 
 const themeButton = document.getElementById("btn-theme");

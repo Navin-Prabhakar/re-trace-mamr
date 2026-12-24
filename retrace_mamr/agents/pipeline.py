@@ -310,10 +310,14 @@ class TwoAgentPipeline:
         last_meta_output = ""
 
         for turn_idx in range(1, max_turns + 1):
+            remaining_for_meta = token_budget - total_tokens
+            if remaining_for_meta <= 0:
+                break
             compact_progress = buffer.format_compact_progress() if len(buffer) > 0 else ""
             meta_res = self.meta_thinker.plan_next_step(
                 problem=question,
                 compact_progress=compact_progress,
+                max_new_tokens_override=remaining_for_meta,
             )
             last_meta_output = meta_res.get("thought", "")
             meta_tokens = meta_res.get("tokens", 0)
@@ -322,10 +326,15 @@ class TwoAgentPipeline:
             if revision_addon:
                 meta_directive = f"{last_meta_output}\n\n[Revision Instruction]\n{revision_addon}"
 
+            remaining_for_reasoner = token_budget - (total_tokens + meta_tokens)
+            if remaining_for_reasoner <= 0:
+                total_tokens += meta_tokens
+                break
             reasoner_res = self.reasoner.reason_step(
                 problem=question,
                 meta_instruction=meta_directive,
                 active_context=active_context,
+                max_new_tokens_override=remaining_for_reasoner,
             )
             last_reasoner_output = reasoner_res.get("output", "")
             reasoner_tokens = reasoner_res.get("token_count", 0)
@@ -433,7 +442,7 @@ class TwoAgentPipeline:
                     reason="rema_baseline_no_recovery",
                     baseline_mode="rema",
                 )
-            elif baseline_mode == "learned_controller" and learned_controller is not None:
+            elif baseline_mode in ("learned_controller", "m7_retrace") and learned_controller is not None:
                 eligible_depths = [
                     d for d in range(1, min(k_window, len(buffer.checkpoints)) + 1)
                     if buffer.checkpoints[-d].verification_status == "PASSED"

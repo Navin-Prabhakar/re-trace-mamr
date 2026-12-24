@@ -25,34 +25,12 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 
-BRANCH_ACTIONS = ("STOP", "CONTINUE", "REVISE_LAST", "ROLLBACK_1", "FULL_RESTART")
-ACTION_TO_IDX = {a: i for i, a in enumerate(BRANCH_ACTIONS)}
-
-
-class ActionValueMLP(nn.Module):
-    """Two-hidden-layer MLP [32, 16] scoring (state, action) utility."""
-
-    def __init__(self, input_dim: int):
-        super().__init__()
-        self.net = nn.Sequential(
-            nn.Linear(input_dim, 32),
-            nn.ReLU(),
-            nn.Dropout(0.2),
-            nn.Linear(32, 16),
-            nn.ReLU(),
-            nn.Dropout(0.2),
-            nn.Linear(16, 1),
-        )
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.net(x).squeeze(-1)
-
-
-def _encode_state_action(state_row: Dict[str, Any], action: str) -> List[float]:
-    """Builds deterministic numeric input vector for (state, action)."""
-    prefix_correct = 1.0 if state_row.get("prefix_correct") else 0.0
-    action_oh = [1.0 if a == action else 0.0 for a in BRANCH_ACTIONS]
-    return [prefix_correct] + action_oh
+from retrace_mamr.recovery.value_controller import (
+    ACTION_TO_IDX,
+    BRANCH_ACTIONS,
+    ActionValueMLP,
+    encode_state_action as _encode_state_action,
+)
 
 
 def load_grouped_branches(branches_path: Path) -> List[Dict[str, Any]]:
@@ -73,6 +51,7 @@ def load_grouped_branches(branches_path: Path) -> List[Dict[str, Any]]:
                     "question_id": qid,
                     "parent_state": pstate,
                     "prefix_correct": bool(row.get("prefix_correct", False)),
+                    "state_features": row.get("state_features"),
                     "actions": {},
                 },
             )
@@ -127,7 +106,7 @@ def train_and_select_value_controller(
     train_states = [s for s in states if s["question_id"] not in val_qids] or states[:1]
     val_states = [s for s in states if s["question_id"] in val_qids] or states[-1:]
 
-    input_dim = 1 + len(BRANCH_ACTIONS)
+    input_dim = len(_encode_state_action(states[0], BRANCH_ACTIONS[0]))
     sweep_results: List[Dict[str, Any]] = []
     best_model_state = None
     best_cfg: Optional[Dict[str, Any]] = None

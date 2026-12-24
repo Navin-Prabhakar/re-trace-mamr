@@ -1,0 +1,39 @@
+{
+  "schema_version": "stage_a_v1",
+  "run_uuid": "713c43df-f651-438c-88a6-8e2a8773cecc",
+  "created_at": "2026-12-23T01:12:02.498442+00:00",
+  "commit": "unknown",
+  "config_digest": "d1e147300002c248",
+  "dataset_source": "data/math500_test.jsonl",
+  "revision": "stage_d_v1",
+  "split": "test",
+  "item_hash": "353859845c7e503b",
+  "seed_derivation": {
+    "seed": 42,
+    "start_idx": 250,
+    "end_idx": 500
+  },
+  "model_id": "/scratch/navinp_iitp/models/Qwen2.5-3B-Instruct",
+  "tokenizer_id": "/scratch/navinp_iitp/models/Qwen2.5-3B-Instruct",
+  "actual_backend": "huggingface",
+  "prompt_hashes": {
+    "meta": "default",
+    "reasoner": "default"
+  },
+  "generation_settings": {
+    "method": "heuristic",
+    "max_turns": 4,
+    "token_budget": 4096,
+    "memory_k": 3
+  },
+  "device": "cuda",
+  "library_versions": {
+    "python": "3.10.13",
+    "torch": "2.2.1",
+    "transformers": "4.48.3",
+    "datasets": "4.0.0",
+    "sympy": "1.14.0",
+    "numpy": "1.26.4",
+    "scikit-learn": "not_installed"
+  }
+}

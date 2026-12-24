@@ -12,7 +12,7 @@
     "compute_hardware": "PARAM Rudra GPU partition; A100 80GB allocation reported in cluster logs",
     "backbone_updated": false,
     "source": "Saved GSM8K and Math500 benchmarks, recovery logs, controller metrics, and development runs",
-    "last_updated_local": "2026-12-11T20:59+05:30"
+    "last_updated_local": "2026-12-23T14:12+05:30"
   },
   "published_base_paper": {
     "citation": "Zhang et al., ICLR 2026, Table 11 (Appendix H.6), Qwen2.5-3B-Instruct.",
@@ -922,6 +922,115 @@
       "discordant_a1_b0": 2,
       "mcnemar_chi2": 0.0
     }
+  },
+  "stage_b_dev200": {
+    "num_questions": 200,
+    "total_branches": 1608,
+    "actions": [
+      {
+        "action": "STOP",
+        "count": 200,
+        "mean_utility": 0.54,
+        "mean_gain_over_stop": 0.0,
+        "mean_extra_tokens": 0.0,
+        "repairs": 0,
+        "harms": 0
+      },
+      {
+        "action": "CONTINUE",
+        "count": 400,
+        "mean_utility": 0.4956,
+        "mean_gain_over_stop": -0.0444,
+        "mean_extra_tokens": 1510.1,
+        "repairs": 25,
+        "harms": 28
+      },
+      {
+        "action": "REVISE_LAST",
+        "count": 400,
+        "mean_utility": 0.5028,
+        "mean_gain_over_stop": -0.0372,
+        "mean_extra_tokens": 1523.8,
+        "repairs": 28,
+        "harms": 28
+      },
+      {
+        "action": "FULL_RESTART",
+        "count": 400,
+        "mean_utility": 0.4854,
+        "mean_gain_over_stop": -0.0546,
+        "mean_extra_tokens": 1621.9,
+        "repairs": 25,
+        "harms": 31
+      },
+      {
+        "action": "ROLLBACK_1",
+        "count": 208,
+        "mean_utility": 0.7094,
+        "mean_gain_over_stop": -0.0406,
+        "mean_extra_tokens": 875.6,
+        "repairs": 6,
+        "harms": 10
+      }
+    ]
+  },
+  "stage_d_math500": {
+    "dataset": "MATH-500 (Full Test, Seed 42)",
+    "methods": [
+      {
+        "method": "m1_stop",
+        "n": 500,
+        "pass_at_1_pct": 61.0,
+        "mean_tokens": 1136.3,
+        "repairs": 6,
+        "harms": 0,
+        "revisions": 0,
+        "rollbacks": 0,
+        "restarts": 0
+      },
+      {
+        "method": "m4_matched_reset",
+        "n": 500,
+        "pass_at_1_pct": 61.2,
+        "mean_tokens": 3070.8,
+        "repairs": 43,
+        "harms": 36,
+        "revisions": 349,
+        "rollbacks": 0,
+        "restarts": 455
+      },
+      {
+        "method": "heuristic",
+        "n": 500,
+        "pass_at_1_pct": 61.0,
+        "mean_tokens": 3077.5,
+        "repairs": 43,
+        "harms": 37,
+        "revisions": 349,
+        "rollbacks": 37,
+        "restarts": 423
+      }
+    ],
+    "paired_tests": [
+      {
+        "comparison": "heuristic vs m1_stop",
+        "delta_pp": 0.0,
+        "ci_low": -3.4,
+        "ci_high": 3.4,
+        "wins": 38,
+        "losses": 38,
+        "mcnemar_p": 1.0
+      },
+      {
+        "comparison": "heuristic vs m4_matched_reset",
+        "delta_pp": -0.2,
+        "ci_low": -1.2,
+        "ci_high": 0.8,
+        "wins": 3,
+        "losses": 4,
+        "mcnemar_p": 1.0
+      }
+    ]
   },
   "limitations": [
     "GSM8K and Math500 results cover 25-question subsets over three seeds (42, 123, 456) on frozen Qwen2.5-3B-Instruct, not full-test benchmarks.",

@@ -322,6 +322,44 @@ class TestStageAAudit(unittest.TestCase):
             ok, errs = validate_run_directory(rdir)
             self.assertTrue(ok, msg=f"Stage D output failed audit validation: {errs}")
 
+    def test_m7_retrace_end_to_end(self) -> None:
+        """Verifies Stage B/C 20-feature training -> Stage D M7 ReTrace serving & audit."""
+        from scripts.run_branch_pilot import run_branch_pilot
+        from scripts.run_stage_d_eval import run_stage_d_eval
+        from scripts.train_action_value_controller import train_and_select_value_controller
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bdir = Path(tmp) / "branches"
+            cdir = Path(tmp) / "ckpt"
+            ddir = Path(tmp) / "m7_run"
+            run_branch_pilot(
+                dataset="data/gsm8k_sample.jsonl",
+                num_questions=4,
+                repeats=2,
+                backend="mock",
+                output_dir=str(bdir),
+            )
+            train_and_select_value_controller(
+                branches_path=str(bdir / "branches.jsonl"),
+                output_dir=str(cdir),
+                lambdas=(0.0, 0.10),
+                taus=(0.0, 0.02),
+                epochs=5,
+            )
+            summary = run_stage_d_eval(
+                dataset="data/gsm8k_sample.jsonl",
+                method="m7_retrace",
+                seed=42,
+                start_idx=0,
+                end_idx=2,
+                backend="mock",
+                output_dir=str(ddir),
+                controller_dir=str(cdir),
+            )
+            self.assertEqual(summary["trials"], 2)
+            ok, errs = validate_run_directory(ddir)
+            self.assertTrue(ok, msg=f"M7 ReTrace output failed audit validation: {errs}")
+
 
 if __name__ == "__main__":
     unittest.main()
