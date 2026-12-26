@@ -1,0 +1,672 @@
+\documentclass[conference,compsoc]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\ifCLASSOPTIONcompsoc
+  \usepackage[nocompress]{cite}
+\else
+  \usepackage{cite}
+\fi
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric}
+\usepackage{hyperref}
+
+\hyphenation{op-tical net-works semi-conduc-tor}
+
+\definecolor{rtNavy}{RGB}{15,43,70}
+\definecolor{rtTeal}{RGB}{13,115,119}
+\definecolor{rtAmber}{RGB}{180,83,9}
+\definecolor{rtSlate}{RGB}{71,85,105}
+\definecolor{rtBg}{RGB}{241,245,249}
+\definecolor{rtOfflineBg}{RGB}{255,247,237}
+\definecolor{rtRed}{RGB}{153,27,27}
+
+\begin{document}
+
+\title{When Should a Reasoning Team Stop? Auditing Selective Rollback and Verified Episodic Memory in Multi-Agent LLM Reasoning\thanks{This manuscript documents an ongoing research study (interim technical report up to Stage~D, Seed~42). Code, manifests, and saved experiment logs available at \protect\url{https://github.com/Navin-Prabhakar/re-trace-mamr}.}}
+
+\author{
+\IEEEauthorblockN{Rishu Kumar}
+\IEEEauthorblockA{Dept. of Computer Science and Eng.\\
+Indian Institute of Technology, Patna\\
+Email: \href{mailto:rishu_2422cs04@iitp.ac.in}{rishu\_2422cs04@iitp.ac.in}}
+\and
+\IEEEauthorblockN{Shreya Yadav}
+\IEEEauthorblockA{Dept. of Computer Science and Eng.\\
+Indian Institute of Technology, Patna\\
+Email: \href{mailto:shreya_2422cs20@iitp.ac.in}{shreya\_2422cs20@iitp.ac.in}}
+\and
+\IEEEauthorblockN{Navin Prabhakar}
+\IEEEauthorblockA{Dept. of Computer Science \& Eng.\\
+Indian Institute of Technology, Patna\\
+Email: \href{mailto:navin_2503ai02@iitp.ac.in}{navin\_2503ai02@iitp.ac.in}}
+\and
+\IEEEauthorblockN{Rajiv Misra}
+\IEEEauthorblockA{Dept. of Computer Science \& Eng.\\
+Indian Institute of Technology, Patna\\
+Email: \href{mailto:rajivm@iitp.ac.in}{rajivm@iitp.ac.in}}
+}
+
+\maketitle
+
+\begin{abstract}
+Two-agent meta-reasoning frameworks such as Dr.~MAMR mitigate lazy-agent collapse by pairing a high-level planner (meta-thinking agent) with a low-level solver (reasoning agent) and teaching the solver to trigger a full context restart when multi-turn history becomes noisy. However, full restart discards valid intermediate derivations alongside contaminated suffixes. We present \textbf{ReTrace-MAMR}, a selective recovery framework that maintains a bounded buffer of deterministically verified episodic checkpoints ($|M_t| \le K$) and chooses among continuation, local revision, bounded rollback (\textsc{ROLLBACK\_1..3}), full restart, and early stopping without relying on a generic process reward model. Crucially, rather than reporting headline pilot accuracy alone, we conduct a rigorous engineering audit and controlled counterfactual evaluation on frozen \texttt{Qwen2.5-3B-Instruct}. First, our code audit of the initial 25-question pilots uncovers seven attribution and reproducibility defects---including double-counted discarded tokens, post-append rollback targeting, stale-answer survival across resets, and a training--serving mismatch in \texttt{answer\_stability}---all of which we repair and validate with a 118-test regression suite and an auditable run schema. Second, in a decontaminated \textbf{200-problem counterfactual branch study} (1,608 branches across \texttt{GSM8K} train and \texttt{DeepScaleR}), stopping after Turn~1 achieves utility $0.5400$ ($54.00\%$ accuracy, $0$ extra tokens), whereas every unconditional intervention yields negative net utility gain ($\Delta U \in [-0.0546, -0.0372]$) because harms ($10$--$31$ transitions) offset or exceed repairs ($6$--$28$). On rollback-eligible states ($n=104$), \textsc{ROLLBACK\_1} cuts extra token cost by $32.5\%$ vs.\ \textsc{FULL\_RESTART} ($875.6$ vs.\ $1{,}296.8$ tokens) and lowers harm on the same $156$ initially correct branches by $28.6\%$ ($6.41\%$ vs.\ $8.97\%$; vs.\ $14.35\%$ for \textsc{FULL\_RESTART} across all $216$ initially correct branches), yet still loses to stopping ($75.00\%$ vs.\ $73.08\%$). Third, in a full \textbf{MATH-500 evaluation} ($N=500$, Seed~42, $1{,}500$ episodes) with a matched-trigger control (\textsc{M4}), early stopping (\textsc{M1 Stop}) matches heuristic \textsc{ReTrace} at \textbf{61.00\%} Pass@1 using \textbf{2.7$\times$ fewer tokens} ($1{,}136.3$ vs.\ $3{,}077.5$) with \textbf{0 harmed answers} (vs.\ $37$ harms). Our findings reframe multi-agent recovery around an asymmetric cost--risk trade-off: preventing harmful interventions is as important as designing finer-grained rollback. We detail the ongoing Stage~C learned action-value controller (\textsc{M7 ReTrace}; 3,131 of $\sim$4,000 first-batch branches collected) and remaining multi-seed, mechanism, and cross-backbone experiments.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Multi-agent LLM reasoning, selective rollback, episodic checkpoint memory, test-time compute, counterfactual evaluation, harm prevention, mathematical reasoning.
+\end{IEEEkeywords}
+
+\IEEEpeerreviewmaketitle
+
+% ==============================================================================
+\section{Introduction}
+% ==============================================================================
+
+Large Language Models (LLMs) have achieved strong performance on multi-step mathematical reasoning through Chain-of-Thought (CoT) prompting~\cite{wei2022cot}, self-consistency sampling~\cite{wang2022selfconsistency}, structured search~\cite{yao2023tot,besta2024got}, and reinforcement learning with verifiable rewards~\cite{shao2024deepseekmath,guo2025deepseekr1,yu2025dapo}. Extending this paradigm to multi-agent collaboration, ReMA~\cite{wan2025rema} separates deliberation into a \emph{meta-thinking agent} (high-level planner) and a \emph{reasoning agent} (low-level solver) alternating sequentially across turns. Dr.~MAMR~\cite{zhang2026drmamr} subsequently demonstrated that standard multi-turn GRPO induces \emph{lazy-agent collapse} via its $1/T_i$ turn-count normalization bias, mitigated the collapse through Shapley-inspired semantic-grouped causal influence, and introduced an explicit \texttt{<restart>} action rewarded via a verifiable masking criterion so that the solver can escape noisy multi-turn context~\cite{laban2025lost}.
+
+Despite these advances, Dr.~MAMR's recovery action is binary and coarse: \emph{continue} or \emph{full restart}. When an error occurs late in a multi-turn derivation, a full restart discards valid upstream subresults alongside the faulty suffix, inflating generation cost and exposing an otherwise sound solution path to re-sampling variance. Conversely, relying on an unconstrained learned process reward model (PRM) risks reward-hacking collapse, as documented both in general RLHF~\cite{gao2023overopt} and specifically by Zhang et~al.~\cite{zhang2026drmamr} (Appendix~G, where training with \texttt{Qwen2.5-Math-PRM-7B} collapsed after 30 steps).
+
+We initially set out to build \textbf{ReTrace-MAMR} (Selective Rollback and Verified Episodic Memory for Multi-Agent Reasoning) to test whether bounded, deterministically verified checkpoints ($|M_t| \le K$) and selective recovery actions (\textsc{CONTINUE}, \textsc{REVISE\_LAST}, \textsc{ROLLBACK\_1..3}, \textsc{FULL\_RESTART}, \textsc{FINISH}) outperform full-restart recovery under fixed inference budgets. However, rigorous auditing of our initial 25-question pilots revealed a far more subtle empirical phenomenon: \emph{the central bottleneck in multi-agent recovery is not only where to resume, but whether to intervene at all.} On our initial 25-question GSM8K pilot ($75$ trials across three seeds), full $K=3$ heuristic recovery achieved $68/75$ correct answers at $966.4$ mean tokens---the exact same hit count as the first-turn candidate archived inside its own logs ($68/75$ at $476.5$ tokens), because one wrong-to-right repair and one missing-to-correct completion were completely offset by two right-to-wrong regressions (e.g., GSM8K ID~408/Seed~42, where an initially correct answer of $2{,}000$ became $4{,}000$ after two depth-one rollbacks and $1{,}898$ extra tokens).
+
+Rather than presenting unverified pilot deltas as a performance claim, this paper documents our complete, audited research pipeline and genuine empirical findings through \textbf{Stage~D (Seed~42)} on frozen \texttt{Qwen2.5-3B-Instruct}~\cite{qwen2024qwen25}. We answer four concrete questions:
+\begin{itemize}
+    \item \textbf{RQ1 (Evaluation Integrity):} What implementation and provenance defects confound multi-agent rollback evaluations, and how do we enforce auditable attribution?
+    \item \textbf{RQ2 (Counterfactual Recovery Value):} From an identical frozen intermediate state, does selective rollback or revision yield positive net utility over early stopping after accounting for token cost?
+    \item \textbf{RQ3 (Matched-Trigger Effect on MATH-500):} Under identical triggers, verifier gating, and stopping rules, does replacing \textsc{FULL\_RESTART} with \textsc{ROLLBACK\_1} improve Pass@1 or reduce token waste on the full $500$-problem \textsc{MATH-500} benchmark?
+    \item \textbf{RQ4 (Repair--Harm Asymmetry):} How often do reference-free warning signals repair genuinely wrong trajectories versus corrupting already-correct candidates?
+\end{itemize}
+
+\textbf{Summary of Contributions Achieved So Far.}
+\begin{enumerate}
+    \item \textbf{ReTrace-MAMR Framework and Hardened Evaluation Engine.} We implement a bounded verified episodic checkpoint buffer, deterministic arithmetic/format verifier, selective replay engine, canonical shared \texttt{state\_to\_features()} extractor, cost-aware action-value controller architecture (\textsc{M7 ReTrace}), and an auditable run schema (\texttt{manifest.json}, \texttt{turns.jsonl}, \texttt{decisions.jsonl}, \texttt{branches.jsonl}, \texttt{grades.jsonl}, \texttt{summary.csv}). During auditing, we uncover and fix seven pipeline/evaluation bugs (double-counted discarded tokens, post-append rollback targeting, stale answers surviving resets, unseeded Torch/CUDA sampling, silent mock fallback, unread ablation cost flags, and unsafe \texttt{eval()} grading), validated by a 118-test regression suite.
+    \item \textbf{Stage~B Counterfactual Branch Study ($N=200$ Decontaminated Dev Problems, $1{,}608$ Branches).} On a strictly decontaminated split from \texttt{GSM8K} train and \texttt{DeepScaleR} ($4$ test overlaps and $292$ internal duplicates removed), plus a $50$-item \texttt{GSM8K} timing pilot ($430$ branches), we measure the exact counterfactual utility $U(s,a) = \text{correct} - \lambda \cdot \Delta\text{tok}/B$ ($\lambda = 0.10$, $B = 4{,}096$) of branching from a shared Turn-1 prefix. We find that \textsc{STOP} achieves $0.5400$ utility while every unconditional action has negative net gain ($-0.0372$ to $-0.0546$). Yet on the exact same rollback-eligible subset ($n=104$), \textsc{ROLLBACK\_1} preserves prefixes at $32.5\%$ lower extra token cost than \textsc{FULL\_RESTART} ($875.6$ vs.\ $1{,}296.8$ tokens) and $28.6\%$ lower harm on the $156$ initially correct branches ($6.41\%$ [$10/156$] vs.\ $8.97\%$ [$14/156$]; cf.\ $14.35\%$ [$31/216$] for \textsc{FULL\_RESTART} overall).
+    \item \textbf{Stage~D Full MATH-500 Evaluation ($N=500$, Seed~42, $1{,}500$ Episodes).} Comparing early stopping (\textsc{M1 Stop}), matched-trigger full restart (\textsc{M4}), and heuristic selective rollback (\textsc{ReTrace}) on all $500$ \textsc{MATH-500} test problems using $50{,}000$-draw paired question bootstrap intervals and exact McNemar tests, we find \textsc{M1 Stop} matches heuristic \textsc{ReTrace} at $61.00\%$ Pass@1 with $2.7\times$ fewer tokens ($1{,}136.3$ vs.\ $3{,}077.5$) and $0$ harms (vs.\ $37$ harms). Across all $30$ matched-prefix episodes where \textsc{ROLLBACK\_1} triggered, all $7$ discordant outcomes against \textsc{M4} occur specifically on those $30$ rollback-vs.-restart contrasts ($3$ wins, $4$ losses; $\Delta = -0.20$~pp, $p = 1.0000$).
+    \item \textbf{Transparent Reporting of Ongoing Work.} We explicitly separate completed findings from published RL references~\cite{zhang2026drmamr}, archived 25-question pilots, and ongoing Stage~C training-branch collection ($3{,}131$ of $\sim$4,000 first-batch 20-feature branches saved on PARAM~Rudra) required to test whether a learned action-value gate (\textsc{M7 ReTrace}) can eliminate harmful interventions.
+\end{enumerate}
+
+% ==============================================================================
+\section{Related Work and Background}
+% ==============================================================================
+
+\subsection{LLM Reasoning and Multi-Agent Meta-Reasoning}
+Chain-of-thought prompting~\cite{wei2022cot} elicits intermediate reasoning steps, while self-consistency~\cite{wang2022selfconsistency} aggregates independent samples at test time. Non-linear deliberation methods such as Tree-of-Thoughts~\cite{yao2023tot} and Graph-of-Thoughts~\cite{besta2024got} structure reasoning as explicit search over thought nodes. Reinforcement learning with verifiable final outcomes---exemplified by GRPO~\cite{shao2024deepseekmath}, DeepSeek-R1~\cite{guo2025deepseekr1}, DAPO~\cite{yu2025dapo}, and Dr.~GRPO~\cite{liu2025drgrpo}---has substantially strengthened mathematical reasoning without requiring dense human annotations.
+
+In cooperative multi-agent RL, credit assignment under sparse team rewards is a longstanding challenge studied via value decomposition~\cite{sunehag2018vdn}, counterfactual baselines~\cite{foerster2018coma}, Shapley credits~\cite{li2021shapley}, and explicit lazy-agent diagnosis~\cite{liu2023lazy}. ReMA~\cite{wan2025rema} brings hierarchical meta-reasoning to LLMs by assigning a single backbone $\pi_\theta$ two distinct system-prompt roles: a meta-thinking policy $\pi_h(\cdot \mid S_h, \cdot)$ generating directives $m_t$, and a reasoning policy $\pi_l(\cdot \mid S_l, \cdot)$ generating step outputs $y_t$:
+\begin{equation}
+x \xrightarrow{\pi_h} m_1 \xrightarrow{\pi_l} y_1 \xrightarrow{\pi_h} m_2 \xrightarrow{\pi_l} y_2 \cdots \xrightarrow{\pi_l} y_T.
+\label{eq:rema}
+\end{equation}
+Huang et~al.~\cite{huang2024resilience} show that hierarchical collaboration outperforms flat structures under faulty agents, while Zhang et~al.~\cite{zhang2025gmemory} explore hierarchical memory tracing across multi-agent trajectories.
+
+\subsection{Dr.~MAMR Base Framework}
+Zhang et~al.~\cite{zhang2026drmamr} analyze the multi-turn GRPO objective used in ReMA:
+\begin{multline}
+\mathcal{J}(\theta) = \mathbb{E}_{(x,y^*)\sim\mathcal{D}, \{\tau_i\}_{i=1}^G}\Bigg[
+\frac{1}{G}\sum_{i=1}^{G}\frac{1}{T_i}\sum_{t=1}^{T_i}\frac{1}{|y_{i,t}|}\sum_{j=1}^{|y_{i,t}|}\\
+\Big(\min\big(r_{i,t}(\theta)\hat{A}_{i,t,j}, \operatorname{clip}(r_{i,t}(\theta),1-\epsilon,1+\epsilon)\hat{A}_{i,t,j}\big)
+-\beta_{\mathrm{KL}} D_{\mathrm{KL}}(\pi_\theta\|\pi_{\mathrm{ref}})\Big)\Bigg].
+\end{multline}
+Their Theorem~1 proves that the $1/T_i$ turn-count normalization biases policy updates toward shorter trajectories whenever $\kappa = \|Z_t(\tau^{\mathrm{L}})\| / \|Z_t(\tau^{\mathrm{S}})\| < T_{\mathrm{L}}/T_{\mathrm{S}}$, encouraging lazy-agent shortcuts. Dr.~MAMR addresses this by (i) removing the $1/T_i$ factor, (ii) adding a Shapley-inspired causal influence term $\mathrm{CI}(s_{i,t})$ averaged over semantically similar step clusters $G_S(s_{i,t})$ (cosine similarity $\ge 0.9$ using \texttt{Qwen2.5-0.5B} embeddings)~\cite{bogdan2025anchors}, and (iii) introducing a \texttt{<restart>} control token with verifiable reward:
+\begin{equation}
+r_{i,t}^{\mathrm{restart}} =
+\begin{cases}
++1, & (z_i=+1 \wedge \Delta\ell_{i,t}>0)\;\lor\;(z_i=-1 \wedge \Delta\ell_{i,t}<0),\\
+-1, & (z_i=+1 \wedge \Delta\ell_{i,t}<0)\;\lor\;(z_i=-1 \wedge \Delta\ell_{i,t}>0),\\
+0, & \Delta\ell_{i,t}=0,
+\end{cases}
+\end{equation}
+where $\Delta\ell_{i,t} = \log\pi_\theta(s_{i,2T}\mid h_{\le 2T}^{(i)\setminus \mathcal{Y}_{<2t}^{(i)}}) - \log\pi_\theta(s_{i,2T}\mid h_{\le 2T}^{(i)})$ and $z_i \in \{+1,-1\}$ is final correctness. The aggregated step-level advantage is $A_{i,t}^{\mathrm{step}} = \tilde{A}_{i,t} + \alpha \tilde{C}_{i,t} + \beta \tilde{R}_{i,t}$ with $\alpha=\beta=0.1$, trained in \texttt{veRL}~\cite{sheng2024hybridflow} with 128 rollouts per step.
+
+Table~\ref{tab:published_ref} records the \emph{externally published} results of Zhang et~al.~\cite{zhang2026drmamr} strictly as reference context. Because those scores use RL-trained models on \textsc{MATH} (and \textsc{DeepScaleR} for 7B/14B) with 128-rollout optimization, they are \textbf{not} directly comparable to our frozen-backbone inference experiments.
+
+\begin{table}[!t]
+\centering
+\caption{Externally Published Base-Paper Reference Scores (Zhang et~al., ICLR 2026~\cite{zhang2026drmamr}, Table~1 and Appendix~H.6 Table~11). Shown for Reference Only; \textbf{Not} Directly Comparable to Frozen-Backbone Local Runs.}
+\label{tab:published_ref}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Model & Benchmark & GRPO & VRP(CoT) & ReMA & Dr.~MAMR \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{Qwen2.5-3B\\(RL-trained)}}
+  & MATH-500 & 65.60 & 65.20 & 62.60 & 66.20 \\
+  & GSM8K    & 85.30 & 72.02 & 83.17 & 85.37 \\
+  & 7-Bench Avg. & 45.70 & 30.63 & 42.62 & 48.07 \\
+\midrule
+Qwen2.5-7B  & 7-Bench Avg. & 55.08 & 50.24 & 51.97 & 58.43 \\
+Qwen2.5-14B & 7-Bench Avg. & 58.05 & 55.41 & 57.24 & 62.49 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Backtracking, Adaptive Truncation, and Repair}
+Prior work has explored returning to earlier reasoning states or truncating unproductive chains: Thought Rollback~\cite{chen2024thoughtrollback} localizes errors via diagnostic prompting and rewinds to a prior thought; TAAR~\cite{chen2026taar} detects thinking traps in long CoT and predicts adaptive truncation depth; UPTURN~\cite{jeon2026upturn} learns turn-level prefix selection and redirection; stochastic backtracking~\cite{tran2026stochastic} maintains a prefix pool scored during test-time search; and recent systems study reflection-preserving rollback~\cite{yu2026rollback} and contribution-guided multi-agent repair~\cite{sun2026dittany}. Meanwhile, Laban et~al.~\cite{laban2025lost} document how LLMs overcommit to noisy multi-turn history and degrade relative to single-turn prompts, while Lightman et~al.~\cite{lightman2023verify} highlight the power---and cost---of step-level verification. Distinct from these efforts, our work isolates \emph{whether} intervention beats simple early stopping on matched frozen prefixes and quantifies the asymmetric repair-versus-harm trade-off under a strictly audited multi-agent evaluation harness.
+
+% ==============================================================================
+\section{Proposed Methodology}
+% ==============================================================================
+
+\subsection{System Overview and Information-Isolation Boundary}
+ReTrace-MAMR augments the two-agent ReMA/Dr.~MAMR loop with four modular components (Fig.~\ref{fig:arch}): (1) a \textbf{Checkpoint Builder} summarizing each turn into compact facts, equations, answer belief, token spans, and reference-free signals; (2) a deterministic \textbf{Checkpoint Verifier} checking arithmetic/equation consistency and output delimiters; (3) a bounded \textbf{Episodic Checkpoint Buffer} ($|M_t|\le K$) with a \textbf{Selective Replay Engine} performing atomic suffix pruning and context reconstruction; and (4) a lightweight \textbf{Recovery Controller} selecting an action $a_t \in \mathcal{A} = \{\textsc{CONTINUE}, \textsc{REVISE\_LAST}, \textsc{ROLLBACK\_1}, \textsc{ROLLBACK\_2}, \textsc{ROLLBACK\_3}, \textsc{FULL\_RESTART}, \textsc{FINISH}\}$. Crucially, offline benchmark grading is strictly isolated behind a separate evaluation boundary: ground-truth answers never enter live prompts, verifier checks, or controller features.
+
+\begin{figure}[!t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.45cm and 0.48cm,
+    box/.style={rectangle, rounded corners=2.5pt, draw=rtNavy, thick, fill=rtBg, align=center, minimum height=0.88cm, minimum width=1.65cm, font=\scriptsize\sffamily},
+    darkbox/.style={rectangle, rounded corners=2.5pt, draw=rtNavy, thick, fill=rtNavy, text=white, align=center, minimum height=0.92cm, minimum width=2.35cm, font=\scriptsize\sffamily\bfseries},
+    tealbox/.style={rectangle, rounded corners=2.5pt, draw=rtTeal, thick, fill=rtTeal!10, align=center, minimum height=0.82cm, minimum width=2.8cm, font=\scriptsize\sffamily},
+    offbox/.style={rectangle, rounded corners=2.5pt, draw=rtAmber, thick, fill=rtOfflineBg, align=center, minimum height=0.82cm, minimum width=2.15cm, font=\scriptsize\sffamily},
+    arr/.style={-{Stealth[length=2.2mm,width=1.6mm]}, thick, color=rtNavy},
+    oarr/.style={-{Stealth[length=2.2mm,width=1.6mm]}, thick, color=rtAmber}
+]
+% Row 1: live inference
+\node[darkbox, minimum width=1.55cm] (prob) {Problem $x$\\Budget $B$};
+\node[box, right=of prob] (plan) {\textbf{Planner} $\pi_h$\\Subgoal $m_t$};
+\node[box, right=of plan] (solv) {\textbf{Solver} $\pi_l$\\Step $y_t$ + ans};
+\node[box, right=of solv] (ver) {\textbf{Local Checks}\\SymPy + format};
+
+% Row 2: decision
+\node[box, below=0.65cm of ver, fill=rtTeal!8, draw=rtTeal] (buf) {\textbf{Snapshot Buffer}\\$|M_t|\le K$, spans\\Eligible anchors};
+\node[darkbox, left=0.55cm of buf, minimum width=2.65cm] (ctrl) {Recovery Controller\\20-feat $s_t$, action mask\\$\max_a \widehat{\mathrm{Gain}}(s_t,a)>\tau$?};
+\node[box, left=0.55cm of ctrl, minimum width=1.55cm] (stop) {\textbf{Stop / Finish}\\Emit $y_t$ or\\timeout};
+
+% Row 3: execution
+\node[tealbox, below=0.6cm of ctrl, minimum width=5.3cm] (exec) {\textbf{Atomic Action Execution \& Replay}\\Update buffer post-decision, invalidate stale answer on reset/rollback,\\charge unique discarded spans (at most once per generation ID)};
+
+% Arrows live
+\draw[arr] (prob) -- (plan);
+\draw[arr] (plan) -- (solv);
+\draw[arr] (solv) -- (ver);
+\draw[arr] (ver) -- (buf);
+\draw[arr] (buf) -- (ctrl);
+\draw[arr] (ctrl) -- (stop);
+\draw[arr] (ctrl) -- (exec);
+\draw[arr] (exec.west) -| ([xshift=-0.22cm]plan.south west) |- (plan.west);
+
+% Separation line
+\draw[dashed, thick, color=rtAmber] ([xshift=-0.35cm,yshift=-0.45cm]exec.south -| prob.west) -- ([xshift=0.35cm,yshift=-0.45cm]exec.south -| ver.east)
+    node[pos=0.5, fill=white, inner sep=2pt, font=\tiny\sffamily\bfseries, text=rtAmber] {OFFLINE TRAINING \& GRADING BOUNDARY (NO TEST-LABEL LEAKAGE)};
+
+% Row 4: offline
+\node[offbox, below=1.05cm of exec, xshift=-2.35cm] (br) {\textbf{Matched Branches}\\Same prefix \& cap\\$R=2$ repeats/action};
+\node[offbox, right=0.45cm of br] (ev) {\textbf{Offline Evaluator}\\Restricted AST + SymPy\\$U(s,a) = c - \lambda\Delta\mathrm{tok}/B$};
+\node[offbox, right=0.45cm of ev] (fit) {\textbf{Fit \& Freeze}\\Masked MSE MLP\\Tune $(\lambda,\tau)$ on dev};
+
+\draw[oarr] (br) -- (ev);
+\draw[oarr] (ev) -- (fit);
+\end{tikzpicture}%
+}
+\caption{ReTrace-MAMR system architecture enforcing strict isolation between live reference-free inference (top) and offline counterfactual branch training / answer grading (bottom).}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Verified Episodic Checkpoints and Buffer Scoring}
+After turn $t$, the Checkpoint Builder creates an immutable record $c_t$ storing problem ID, turn index, role, compact summary ($\le 280$ chars), extracted key facts and equations ($\le 5$ each), candidate answer belief, token count, token offset, disagreement score $D_t$, causal-influence proxy $C_t$, and confidence $c_t^{\mathrm{conf}}$. The deterministic verifier checks delimiter integrity and verifies explicit equations via SymPy/arithmetic rules, assigning status $V_t \in \{\textsc{PASSED}, \textsc{FAILED}, \textsc{PENDING}, \textsc{NOT\_CHECKED}\}$ and eligibility flag $E_t \in \{0,1\}$. Only checkpoints with $V_t = \textsc{PASSED} \land E_t = 1$ are eligible rollback anchors, preventing unverified or corrupted steps from being restored.
+
+The buffer enforces $|M_t| \le K$ (default $K=3$) via FIFO eviction logged explicitly in an eviction ledger. When selecting among eligible checkpoints, the buffer scores each anchor as:
+\begin{equation}
+S_k = w_c c_k^{\mathrm{conf}} + w_i C_k + w_v V_k - w_d D_k,
+\qquad
+k^* = \arg\max_k \big[S_k - \lambda_{\mathrm{age}}\cdot\mathrm{age}(k)\big],
+\label{eq:cp_score}
+\end{equation}
+with default weights $w_c = 0.25$, $w_i = 0.35$, $w_v = 0.30$, $w_d = 0.10$, and $\lambda_{\mathrm{age}} = 0.05$.
+
+\subsection{Canonical 20-Feature State Representation}
+To eliminate training--serving skew identified during our audit, both offline dataset construction and online serving invoke a single shared function \texttt{state\_to\_features()} producing a frozen 20-field vector $s_t$:
+\begin{itemize}
+    \item \emph{Progress \& Budget (4):} \texttt{turn\_index}, \texttt{max\_turns}, \texttt{remaining\_turns}, \texttt{token\_usage\_before\_action}.
+    \item \emph{Verification \& Eligibility (7):} \texttt{checkpoint\_verification\_status}, \texttt{checkpoint\_eligibility}, \texttt{eligible\_checkpoint\_count}, depth masks $d\in\{1,2,3\}$, \texttt{latest\_checkpoint\_age}.
+    \item \emph{Collaboration \& Consistency (4):} \texttt{disagreement\_score}, \texttt{causal\_influence}, \texttt{checkpoint\_confidence}, \texttt{answer\_stability} (fraction of prior answers in a 3-turn window matching the latest answer, or \texttt{None} if fewer than two non-empty answers exist).
+    \item \emph{Recovery History \& Savings (5):} \texttt{recent\_error\_flag}, \texttt{revision\_count}, \texttt{restart\_count}, \texttt{has\_valid\_answer}, \texttt{checkpoint\_token\_savings\_estimate}.
+\end{itemize}
+Missingness indicators are appended for seven nullable numeric fields during neural encoding.
+
+\subsection{Recovery Utility and Counterfactual Action-Value Formulation}
+In the initial Phase~6--8 prototype, recovery utility penalized discarded tokens relative to total budget $B$:
+\begin{equation}
+R_{\mathrm{rec}} = \mathbb{I}[\text{final\_correct}] \cdot \mathbb{I}[\text{recovery\_used}] - \eta \cdot \frac{\text{discarded\_tokens}}{B},
+\label{eq:r_rec}
+\end{equation}
+with $\eta = 0.05$ (and $0.0$ when \texttt{use\_token\_cost=false}). However, retrospective trajectory labeling only observes the reward of the \emph{taken} action, leaving counterfactual alternatives unobserved. Following our audit, we formalize the recovery decision as a counterfactual action-value problem on a frozen prefix state $s$:
+\begin{align}
+U(s, a) &= \frac{1}{R}\sum_{r=1}^{R}\left[\mathbb{I}\!\left[\text{correct}^{(r)}(s,a)\right] - \lambda \cdot \frac{\Delta\text{tokens}^{(r)}(s,a)}{B}\right], \label{eq:utility}\\
+\mathrm{Gain}(s, a) &= U(s, a) - U(s, \textsc{STOP}), \label{eq:gain}
+\end{align}
+where $R$ is the number of independent continuations under a shared continuation policy and remaining budget $B - \text{tok}_{\mathrm{prefix}}$, and $\textsc{STOP}$ incurs $\Delta\text{tokens}=0$. Our Stage~C controller $Q_\theta(s, a)$ is a two-layer MLP ($d_{\mathrm{in}} \to 32 \to 16 \to 1$, ReLU, dropout $0.2$) trained with masked MSE solely over \emph{observed feasible actions} (unobserved actions receive no zero-reward target). At inference time (\textsc{M7 ReTrace}), \textsc{STOP} is masked if no valid answer exists; otherwise the controller executes:
+\begin{equation}
+a^* =
+\begin{cases}
+\arg\max_{a \in \mathcal{A}_{\mathrm{feas}}\setminus\{\textsc{STOP}\}} Q_\theta(s,a), & \text{if } \max_a \big[Q_\theta(s,a)-Q_\theta(s,\textsc{STOP})\big] > \tau,\\
+\textsc{STOP}, & \text{otherwise}.
+\end{cases}
+\label{eq:gate}
+\end{equation}
+Algorithm~\ref{alg:retrace} summarizes the atomic execution loop after all audit fixes.
+
+\begin{algorithm}[!t]
+\caption{Audited ReTrace-MAMR Inference Loop}
+\label{alg:retrace}
+\footnotesize
+\begin{algorithmic}[1]
+\REQUIRE Problem $x$, planner $\pi_h$, solver $\pi_l$, policy $\pi_{\mathrm{rec}}$, buffer cap $K$, max turns $T_{\max}$, token cap $B$
+\ENSURE Final candidate $\hat{y}$ and auditable ledger $(\text{turns}, \text{decisions}, \text{spans})$
+\STATE Initialize buffer $M \leftarrow \emptyset$, spent tokens $C \leftarrow 0$, discarded spans $S_{\mathrm{disc}} \leftarrow \emptyset$, answer $\hat{y} \leftarrow \bot$, recent answers $H \leftarrow [\;]$
+\FOR{$t = 1, \ldots, T_{\max}$}
+    \IF{$B - C \le 0$} \STATE \textbf{break} \ENDIF
+    \STATE $m_t \leftarrow \pi_h(x, \mathrm{compact}(M))$ with cap $B-C$; $C \leftarrow C + |m_t|$
+    \IF{$B - C \le 0$} \STATE \textbf{break} \ENDIF
+    \STATE $y_t \leftarrow \pi_l(x, m_t, \mathrm{ctx})$ with cap $B-C$; $C \leftarrow C + |y_t|$
+    \STATE Extract candidate $a_t^{\mathrm{ans}}$; append to $H$; if non-empty, $\hat{y} \leftarrow a_t^{\mathrm{ans}}$
+    \STATE Build checkpoint $c_t$ and verify $(V_t, E_t) \leftarrow \mathrm{Verify}(c_t)$
+    \STATE Compute $s_t \leftarrow \mathrm{state\_to\_features}(M, c_t, H, C, B)$
+    \STATE Select $a_t \leftarrow \pi_{\mathrm{rec}}(s_t, M)$ against \textbf{pre-action} buffer $M$
+    \STATE Execute $a_t$; charge discarded span IDs not yet in $S_{\mathrm{disc}}$ at most once
+    \IF{$a_t = \textsc{FULL\_RESTART}$ and succeeded}
+        \STATE Clear $M$; reset $\mathrm{ctx} \leftarrow \text{``''}$, $\hat{y} \leftarrow \bot$, $H \leftarrow [\;]$
+    \ELSIF{$a_t = \textsc{ROLLBACK\_}k$ and succeeded}
+        \STATE Prune $M$ after anchor; restore $\mathrm{ctx}$, $\hat{y}$, $H$ from retained $M$
+    \ELSE
+        \STATE Commit $c_t$ to $M$ (if eligible or \textsc{CONTINUE}/\textsc{FINISH}) keeping $|M|\le K$
+    \ENDIF
+    \IF{$a_t = \textsc{FINISH}$} \STATE \textbf{break} \ENDIF
+\ENDFOR
+\RETURN $\hat{y}$ \quad (offline grading runs strictly after loop exits)
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Pre-Scaling Engineering Audit and Repairs}
+Before executing Stage~B and Stage~D, we audited the Phase~2--10 source code against the archived 25-question pilot logs and identified seven concrete defects, summarized in Table~\ref{tab:audit_fixes}. Most notably, appending a \textsc{PASSED} current turn $c_t$ to $M$ \emph{prior} to calling \texttt{execute\_action()} caused both \textsc{FULL\_RESTART} and \textsc{ROLLBACK\_$k$} to sum $c_t$'s tokens twice (e.g., on pilot forced-restart GSM8K ID~52/Seed~42, turns costing $1{,}270 + 451 = 1{,}721$ tokens were logged as $2{,}172$), yielding impossible discarded-token ratios $>1.0$ in $68/75$ forced-restart and $45/75$ nearest-rollback trials. We also repaired the training--serving mismatch where offline \texttt{trajectory\_dataset.py} computed answer stability across recent turns while online \texttt{pipeline.py} checked answer presence alone, and dropped the controller's returned audit record. Every repair is backed by an acceptance test inside our 118-test \texttt{pytest} suite (\texttt{118 passed in 3.94s}).
+
+\begin{table*}[!t]
+\centering
+\caption{Evaluation, Accounting, and Provenance Defects Identified in the Pre-Audit Codebase and Verified Repairs.}
+\label{tab:audit_fixes}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}p{3.0cm}p{5.5cm}p{5.4cm}p{2.3cm}@{}}
+\toprule
+Module / Location & Observed Defect in Pilot Snapshot & Implemented Repair & Verification \\
+\midrule
+\texttt{pipeline.py} \& \texttt{policy.py}
+  & Current \textsc{PASSED} turn entered buffer before discard accounting, double-counting its tokens ($68/75$ forced-restart trials $>1.0$).
+  & Move \texttt{buffer.append(cp)} after execution; track unique \texttt{discarded\_span\_ids} charged at most once.
+  & Test~M: $(100,60)\!\to\!160/60$ \\
+\texttt{memory/replay.py}
+  & Rollback could run against post-append buffer rather than pre-action state; no raw discarded checkpoint list.
+  & Choose target on pre-action buffer; return \texttt{discarded\_checkpoints} for atomic commit/prune/reject.
+  & Stage~A Test~2 \\
+\texttt{pipeline.py} (state reset)
+  & \texttt{final\_extracted\_answer} persisted across \textsc{FULL\_RESTART}/\textsc{ROLLBACK\_$k$} if subsequent turn was empty.
+  & Clear $\hat{y}$ and $H$ on \textsc{FULL\_RESTART}; restore retained candidate and $H$ on successful rollback.
+  & Stage~A Test~3 \\
+\texttt{evaluator.py} \& \texttt{math\_eval.py}
+  & Model strings passed to Python \texttt{eval()}; escaped currency (\texttt{\textbackslash\$}) caused parse failures.
+  & Replaced \texttt{eval()} with bounded AST numeric parser (\texttt{safe\_eval\_numeric}) and escaped currency stripping.
+  & \texttt{test\_evaluator.py} \\
+\texttt{llm\_client.py} \& \texttt{pipeline.py}
+  & Failed HF init silently fell back to \texttt{mock}; token budget checked only after full turn completed.
+  & Default \texttt{allow\_mock\_fallback=False} (raises \texttt{RuntimeError}); log actual backend/device; added \texttt{max\_new\_tokens\_override}.
+  & \texttt{test\_phase3.py} \\
+\texttt{ablation\_runner.py} \& \texttt{baseline\_comparison.py}
+  & \texttt{use\_token\_cost} flag unread; only Python \texttt{random} seeded (no NumPy/Torch/CUDA seeding).
+  & Wired \texttt{use\_token\_cost} into controller and reward; added shared \texttt{seed\_everything()} across RNGs.
+  & \texttt{pytest} (118/118) \\
+\texttt{trajectory\_dataset.py} \& \texttt{pipeline.py}
+  & \texttt{answer\_stability} differed online vs.\ offline; \texttt{\_lc\_audit} dropped during serving.
+  & Unified shared \texttt{state\_to\_features()} and \texttt{compute\_answer\_stability()}; logged \texttt{controller\_audit} in \texttt{turn\_history}.
+  & Parity + M7 E2E tests \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Auditable Run Schema and Matched Controls}
+Each Stage~A+ run writes an immutable directory containing \texttt{manifest.json} (UUID, config digest, dataset source/revision, item hash, model/tokenizer IDs, actual backend, device, library versions), \texttt{turns.jsonl}, \texttt{decisions.jsonl}, \texttt{branches.jsonl} (for counterfactual studies), \texttt{grades.jsonl} (offline only), and \texttt{summary.csv}. Four launch-blocking tests verify (1) gold-label isolation, (2) deterministic replay invariance, (3) explicit failure / empty-output handling, and (4) invariant-checked summary rebuilding.
+
+To prevent the extreme-comparator flaw of the pilot (where \texttt{dr\_mamr\_restart} executed $0$ restarts while \texttt{full\_restart} executed $2$ restarts on every trial), we implement matched-trigger controls sharing identical prompts, verifier rules, and turn limits:
+\begin{itemize}
+    \item \textbf{\textsc{M0 Direct}:} Single solver pass (Turn~1, no recovery).
+    \item \textbf{\textsc{M1 Stop}:} Shared planner--solver loop stopping at the first turn with a valid extracted candidate (same no-answer continuation rule as \textsc{ReTrace}).
+    \item \textbf{\textsc{M3 Revise}:} Shared heuristic trigger converting any proposed rollback or restart into \textsc{REVISE\_LAST}.
+    \item \textbf{\textsc{M4 Matched Reset}:} \emph{Exact} same trigger, verifier, and stopping rule as heuristic \textsc{ReTrace}, replacing every proposed \textsc{ROLLBACK\_$k$} with \textsc{FULL\_RESTART} to isolate prefix preservation causally.
+    \item \textbf{\textsc{M4b Tuned Restart}:} Standalone restart gate triggered by failed checks, high disagreement, or low confidence.
+    \item \textbf{\textsc{Heuristic (ReTrace)}:} Rule-based selective recovery with verified rollback ($K=3$, depths $1$--$3$) before falling back to \textsc{FULL\_RESTART}.
+    \item \textbf{\textsc{M7 ReTrace} (Ongoing Stage~C):} Frozen 20-feature \texttt{ActionValueMLP} gated by Eq.~\eqref{eq:gate}.
+\end{itemize}
+
+% ==============================================================================
+\section{Experimental Setup}
+% ==============================================================================
+
+\subsection{Compute Environment and Model}
+All LLM inference runs execute on the \textbf{PARAM Rudra} HPC cluster (IIT Patna) GPU partition using offline-cached \texttt{Qwen2.5-3B-Instruct}~\cite{qwen2024qwen25} in \texttt{bfloat16} precision on NVIDIA A100 nodes (\texttt{Python 3.10.13}, \texttt{PyTorch 2.2.1}, \texttt{Transformers 4.48.3}, \texttt{Datasets 4.0.0}, \texttt{SymPy 1.14.0}, \texttt{NumPy 1.26.4}). All models are \emph{frozen} (no RL weight updates to the 3B backbone). Default decoding uses temperature $0.7$, max turns $T_{\max}=4$, memory window $K=3$, and nominal episode token budget $B=4{,}096$. Per-shard runs flush every completed question immediately to JSONL for crash-resilient resumption and are sharded across independent jobs with deterministic per-question RNG seeding.
+
+\subsection{Datasets, Decontamination, and Splits}
+Table~\ref{tab:datasets} documents every dataset and split used in this study. For Stage~B and Stage~C, our split builder (\texttt{scripts/prepare\_clean\_splits.py}) pools $17{,}473$ training candidates from \texttt{openai/gsm8k:train} ($7{,}473$) and \texttt{agentica-org/DeepScaleR-Preview-Dataset:train}~\cite{luo2025deepscaler} ($10{,}000$ capped slice), normalizes question text, computes 16-character SHA-256 canonical hashes, and removes all exact normalized overlaps with the $1{,}819$ combined test problems (\textsc{GSM8K} test~\cite{cobbe2021gsm8k} + \textsc{MATH-500}~\cite{hendrycks2021math}): \textbf{4 test-overlap items} and \textbf{292 internal duplicates} were excluded, leaving a clean pool of $17{,}177$ unique problems from which disjoint \texttt{dev\_200.jsonl} and \texttt{train\_1000.jsonl} were sampled (seed~42).
+
+\begin{table}[!t]
+\centering
+\caption{Dataset Register, Provenance, and Decontamination Summary.}
+\label{tab:datasets}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrp{3.0cm}@{}}
+\toprule
+Dataset / Split & Items & Status & Notes / SHA-256 Prefix \\
+\midrule
+Phase~9 Pilot (\textsc{GSM8K})   & 25$\times$3 & Archived & Pre-audit pilot (75 trials/cond.) \\
+Phase~9 Pilot (\textsc{MATH-500}) & 25$\times$3 & Archived & Pre-audit pilot, Dec~9 ctrl. \\
+Stage~B Timing (\textsc{GSM8K})  & 50 & Done & 430 branches, throughput check \\
+Stage~B \texttt{dev\_200}        & 200 & Done & 1,608 branches; \texttt{2b248b732b} \\
+Stage~C \texttt{train\_1000}     & 1,000 & Running & 20-feat; \texttt{b2cb5d142a} (p0--p9) \\
+Stage~D \textsc{MATH-500} Test   & 500 & Seed 42 Done & Full test; seeds 123/456 pending \\
+\textsc{GSM8K} Full Test         & 1,319 & Pending & ID~1310 ref.\ error documented \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Evaluation Metrics and Statistical Protocol}
+Following best practices for paired benchmark evaluation, we report: (1) \textbf{Pass@1} (exact hit count over $N$); (2) \textbf{3$\times$3 initial-to-final transitions} separating \emph{Correct}, \emph{Wrong}, and \emph{Missing} Turn-1 candidates; (3) \textbf{Repair} (wrong$\to$right) and \textbf{Harm} (right$\to$wrong or right$\to$missing) counts and conditional rates; (4) \textbf{Token and Latency Ledgers} (mean, median, p95 tokens and seconds, total GPU-hours); (5) \textbf{Action Support} (absolute executed counts and affected trials); and (6) \textbf{Paired Uncertainty}: $50{,}000$-draw question-level percentile bootstrap 95\% confidence intervals ($20{,}000$ draws for Stage~B subsets) and two-sided exact binomial McNemar $p$-values on discordant pairs.
+
+\subsection{Disclosure of Deviations and Pre-Fix Cap Behavior}
+In keeping with strict reporting transparency, we disclose three deviations: (i) the Stage~D Seed-42 jobs (\texttt{130369--130374}) executed just prior to deploying our per-call \texttt{max\_new\_tokens\_override} patch; consequently, while \textsc{M1 Stop} had $0/500$ episodes above $4{,}096$ tokens, \textsc{M4} and \textsc{Heuristic} exceeded the nominal cap in $167/500$ and $169/500$ episodes respectively (up to $5{,}934$ tokens), triggering our strict \texttt{audit\_schema.py} exit exception \emph{after} all $250/250$ shard rows were flushed to disk. All subsequent runs enforce hard per-call clipping. (ii) Our runs use frozen \texttt{Qwen2.5-3B-Instruct} without \texttt{veRL} RL fine-tuning. (iii) On \textsc{GSM8K}, ID~1310 contains a known community-reported arithmetic reference error ($750+430+700+300=2{,}180$ vs.\ gold $2{,}280$~\cite{gsm8k_err1310}); we keep published labels primary.
+
+% ==============================================================================
+\section{Results and Discussion}
+% ==============================================================================
+
+\subsection{Early Phases and Archived 25-Question Pilot Audit}
+Before full-scale testing, Phase~3 GPU sanity runs on \textsc{GSM8K} achieved $3/5$ ($60.0\%$) and $17/20$ ($85.0\%$). Phase~6 log collection produced $829$ recovery events across $230$ unique trajectory IDs ($318$ \textsc{FINISH}, $202$ \textsc{FULL\_RESTART}, $169$ \textsc{REVISE\_LAST}, $119$ \textsc{CONTINUE}, and only $21$ \textsc{ROLLBACK\_1}; $0$ \textsc{ROLLBACK\_2/3}), with $84$ IDs containing multiple Turn-1 records. Consequently, the Dec~9 Phase~8 MLP controller ($273$/$45$/$64$ split) reached $1.00$ validation accuracy (macro-F1 $1.00$, loss $0.0444$) \emph{exclusively} on four classes ($26$ \textsc{FINISH}, $10$ \textsc{REVISE\_LAST}, $5$ \textsc{CONTINUE}, $4$ \textsc{FULL\_RESTART}) with \textbf{zero support for all three rollback classes} and no saved held-out test predictions.
+
+Table~\ref{tab:pilot_summary} summarizes the archived Phase~9 25-question, 3-seed ($75$-trial) pilots on \textsc{GSM8K} (pre-Dec~9 controller) and \textsc{MATH-500} (Dec~9 controller). While \texttt{always\_rollback\_1} attained the highest nominal \textsc{GSM8K} pilot score ($93.33\%$ at $1{,}978.7$ tokens), retrospective inspection of \texttt{full\_retrace\_k3} revealed identical Turn-1 vs.\ final accuracy ($68/75 = 90.67\%$, $476.5 \to 966.4$ tokens; $+1$ wrong$\to$right, $+1$ missing$\to$correct, $-2$ right$\to$wrong), with only $3/75$ trials executing rollback ($5$ events total, all starting from initially correct answers). On \textsc{MATH-500} (25q), \textsc{ReMA} ($60.00\%$, $3{,}812.8$ tok), \textsc{Heuristic} ($58.67\%$, $2{,}949.4$ tok), \textsc{Always Revise} ($58.67\%$, $3{,}077.2$ tok), and \textsc{Always Rollback-1} ($58.67\%$, $3{,}835.0$ tok) clustered within $1.33$~pp, while the older learned controller achieved $54.67\%$ at $3{,}893.5$ tokens. Notably, in \textsc{GSM8K} ablations, $K=5$ ($93.33\%$) could not reflect five-checkpoint memory under a four-turn horizon (at most three prior checkpoints exist), and \texttt{full\_restart}'s discarded-token ratio of $1.3003$ directly exposed the double-counting defect fixed in Table~\ref{tab:audit_fixes}.
+
+\begin{table}[!t]
+\centering
+\caption{Archived Pre-Audit Phase~9 Pilots ($25$ Questions $\times$ $3$ Seeds = $75$ Trials/Row, Frozen \texttt{Qwen2.5-3B-Instruct}). Shown Strictly as Historical Diagnostic Context Prior to Stage~A Fixes.}
+\label{tab:pilot_summary}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{\textsc{GSM8K} (25q$\times$3)} & \multicolumn{2}{c}{\textsc{MATH-500} (25q$\times$3)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method / Condition & Pass@1 (\%) & Tok. & Pass@1 (\%) & Tok. \\
+\midrule
+\texttt{rema} (fixed turns)    & 88.00$\pm$4.00 & 1940.1 & 60.00$\pm$14.42 & 3812.8 \\
+\texttt{dr\_mamr\_restart}     & 89.33$\pm$2.31 &  496.5 & 57.33$\pm$2.31  & 1216.7 \\
+\texttt{continue\_only}        & 84.00$\pm$6.93 &  879.5 & 54.67$\pm$8.33  & 1777.9 \\
+\texttt{always\_revise}        & 85.33$\pm$2.31 & 1488.6 & 58.67$\pm$2.31  & 3077.2 \\
+\texttt{always\_rollback\_1}   & 93.33$\pm$4.62 & 1978.7 & 58.67$\pm$6.11  & 3835.0 \\
+\texttt{full\_restart}         & 89.33$\pm$6.11 & 1474.9 & 57.33$\pm$6.11  & 3119.3 \\
+\texttt{heuristic} (ReTrace)   & 88.00$\pm$4.00 &  783.9 & 58.67$\pm$2.31  & 2949.4 \\
+\texttt{learned\_controller}   & 86.67$\pm$6.11 & 1947.9 & 54.67$\pm$2.31  & 3893.5 \\
+\midrule
+\texttt{full\_retrace\_k3}     & 90.67$\pm$4.62 &  966.4 & 58.67$\pm$4.62  & 3011.6 \\
+\texttt{w/o verification}      & 92.00$\pm$0.00 &  845.6 & 57.33$\pm$4.62  & 1758.2 \\
+\texttt{w/o causal feature}    & 86.67$\pm$2.31 &  908.4 & 60.00$\pm$6.93  & 2996.6 \\
+\texttt{w/o disagreement}      & 89.33$\pm$6.11 &  869.3 & 56.00$\pm$4.00  & 2738.5 \\
+\texttt{memory\_k\_1}          & 92.00$\pm$4.00 &  895.9 & 49.33$\pm$8.33  & 2812.8 \\
+\texttt{memory\_k\_2}          & 90.67$\pm$4.62 &  809.6 & 61.33$\pm$9.24  & 3033.6 \\
+\texttt{memory\_k\_5}          & 93.33$\pm$2.31 &  869.2 & 57.33$\pm$6.11  & 2968.0 \\
+\texttt{w/o token cost}        & 90.67$\pm$2.31 &  909.1 & 52.00$\pm$0.00  & 2968.5 \\
+\texttt{learned\_ctrl\_k3}     & 89.33$\pm$2.31 & 1886.9 & 53.33$\pm$2.31  & 3911.9 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Stage~B: Counterfactual Branch Study (RQ2 \& RQ4)}
+To eliminate confounding between triggers and actions, we ran our Stage~B counterfactual branch runner (\texttt{scripts/run\_branch\_pilot.py}) on a frozen Turn-1 prefix per problem, branching every feasible action for $R=2$ repeats under the identical remaining budget and scoring $\textsc{STOP}$ offline with zero extra tokens ($\lambda = 0.10, B = 4{,}096$).
+
+\textbf{50-Item \textsc{GSM8K} Timing Pilot (430 Branches, 3h\,07m).} Running $50$ \textsc{GSM8K} items took $11{,}176.0$~s ($223.5$~s/question on A100). Turn-1 \textsc{STOP} already achieved $84.00\%$ ($U=0.8400$). Every intervention yielded negative net gain: \textsc{REVISE\_LAST} $\Delta U = -0.0397$ ($808.5$ extra tok., $5$ repairs / $7$ harms), \textsc{ROLLBACK\_1} $\Delta U = -0.0649$ ($608.7$ tok., $0$ repairs / $4$ harms), \textsc{FULL\_RESTART} $\Delta U = -0.0742$ ($990.0$ tok., $5$ repairs / $10$ harms), and \textsc{CONTINUE} $\Delta U = -0.0773$ ($707.3$ tok., $1$ repair / $7$ harms).
+
+\textbf{200-Item Decontaminated \texttt{dev\_200} Study (1,608 Branches).} Table~\ref{tab:stage_b} reports the full $200$-problem counterfactual study spanning \textsc{GSM8K} train and harder \textsc{DeepScaleR} problems, where Turn-1 accuracy drops to $108/200$ ($54.00\%$). Three clear findings emerge:
+\begin{enumerate}
+    \item \emph{Stopping dominates unconditional intervention:} Across all $200$ items, \textsc{STOP} achieves $U=0.5400$. \textsc{REVISE\_LAST} matches accuracy ($54.00\%$, $\Delta\text{Acc}=+0.00$~pp) but incurs $-0.0372$ utility loss due to $1{,}523.8$ extra tokens; \textsc{FULL\_RESTART} achieves significantly negative utility gain ($\Delta U = -0.0546$, 95\% CI $[-0.1011, -0.0085]$), losing $1.50$~pp accuracy while spending $1{,}621.9$ extra tokens.
+    \item \emph{Prefix preservation reduces cost and harm on eligible states:} On the $104/200$ problems ($52.00\%$) where Turn~1 passed verification (making \textsc{ROLLBACK\_1} eligible), $78/104$ ($75.00\%$) were already correct! On this matched $104$-item subset, \textsc{ROLLBACK\_1} used \textbf{32.5\% fewer extra tokens} than \textsc{FULL\_RESTART} ($875.6$ vs.\ $1{,}296.8$ tokens) and cut harm on the exact same $156$ initially correct branches by \textbf{28.6\%} (\textbf{6.41\%} [$10/156$] vs.\ \textbf{8.97\%} [$14/156$]; across all $216$ initially correct \texttt{dev\_200} branches, \textsc{FULL\_RESTART} harmed $31/216 = 14.35\%$). Head-to-head on eligible items, \textsc{ROLLBACK\_1} vs.\ \textsc{FULL\_RESTART} yielded $\Delta\text{Acc} = -0.48$~pp ($[-5.29,+3.85]$) and $\Delta U = +0.0055$ ($[-0.0420,+0.0493]$)---saving tokens without losing accuracy, though still trailing \textsc{STOP} ($U=0.7500$).
+    \item \emph{Difficulty-dependent revision signal:} When examining the $p_2$ shard ($n=50$, Turn-1 accuracy $60.0\%$) alone, \textsc{REVISE\_LAST} temporarily reached $+0.0479$ utility gain ($10$ repairs / $2$ harms), whereas pooled across all $200$ items ($54.0\%$ Turn-1 accuracy), repairs and harms balanced ($28/184 = 15.2\%$ repair vs.\ $28/216 = 13.0\%$ harm). This variance underscores the necessity of large, state-conditioned evaluation rather than relying on small 50-item subsets.
+\end{enumerate}
+
+\begin{table*}[!t]
+\centering
+\caption{Stage~B Counterfactual Branch Study on Decontaminated \texttt{dev\_200} ($N=200$, $1{,}608$ Branches, $R=2$ Repeats, $\lambda=0.10, B=4{,}096$). Bottom Panel Restricts to the Matched $n=104$ Subset Where \textsc{ROLLBACK\_1} Was Eligible.}
+\label{tab:stage_b}
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Action & $N_q$ (Rows) & Stop Acc. & Act.\ Acc. & $\Delta$Acc [95\% CI] (pp) & Utility $U$ & $\Delta U$ [95\% CI] & Extra Tok. & Repair / Harm \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{All \texttt{dev\_200} states ($N=200$; $108$ initially right, $92$ initially wrong)}} \\
+\textsc{STOP} (Turn 1)  & 200 (200) & 54.00\% & 54.00\% & $+0.00$ [$\,0.00, 0.00$]   & \textbf{0.5400} & $+0.0000$ [$\,0.0000, 0.0000$] & \textbf{0.0} & 0 / 0 \\
+\textsc{REVISE\_LAST}   & 200 (400) & 54.00\% & 54.00\% & $+0.00$ [$-4.50, +4.50$]   & 0.5028 & $-0.0372$ [$-0.0817, +0.0075$] & 1523.8 & 28/184 (15.2\%) / 28/216 (13.0\%) \\
+\textsc{CONTINUE}       & 200 (400) & 54.00\% & 53.25\% & $-0.75$ [$-5.25, +3.75$]   & 0.4956 & $-0.0444$ [$-0.0903, +0.0005$] & 1510.1 & 25/184 (13.6\%) / 28/216 (13.0\%) \\
+\textsc{FULL\_RESTART}  & 200 (400) & 54.00\% & 52.50\% & $-1.50$ [$-6.00, +3.00$]   & 0.4854 & $-0.0546$ [$-0.1011, -0.0085$] & 1621.9 & 25/184 (13.6\%) / 31/216 (14.4\%) \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{Matched \textsc{ROLLBACK\_1}-eligible states only ($N=104$; $78$ initially right, $26$ initially wrong)}} \\
+\textsc{STOP} (Turn 1)  & 104 (104) & 75.00\% & 75.00\% & --- & \textbf{0.7500} & --- & \textbf{0.0} & 0/26 (0.0\%) / 0/78 (0.0\%) \\
+\textsc{REVISE\_LAST}   & 104 (208) & 75.00\% & 75.00\% & --- & 0.7269 & $-0.0231$ & 944.2 & 9/52 (17.3\%) / 9/156 (5.8\%) \\
+\textsc{ROLLBACK\_1}    & 104 (208) & 75.00\% & 73.08\% & $-1.92$ [$-6.73, +2.88$] & 0.7094 & $-0.0406$ [$-0.0871, +0.0059$] & \textbf{875.6} & 6/52 (11.5\%) / \textbf{10/156 (6.4\%)} \\
+\textsc{FULL\_RESTART}  & 104 (208) & 75.00\% & 73.56\% & --- & 0.7039 & $-0.0461$ & 1296.8 & 11/52 (21.2\%) / 14/156 (9.0\%) \\
+\textsc{CONTINUE}       & 104 (208) & 75.00\% & 72.60\% & --- & 0.7026 & $-0.0474$ & 958.7 & 6/52 (11.5\%) / 11/156 (7.1\%) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    bar width=9pt,
+    width=\columnwidth,
+    height=4.4cm,
+    ymin=0, ymax=36,
+    ylabel={Count (across $R=2$ branches)},
+    symbolic x coords={CONTINUE, REVISE, RESTART, ROLLBACK-1},
+    xtick=data,
+    tick label style={font=\scriptsize\sffamily},
+    label style={font=\scriptsize\sffamily},
+    legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, font=\scriptsize\sffamily, draw=none},
+    ymajorgrids=true,
+    grid style={dashed, gray!30},
+    nodes near coords,
+    every node near coord/.append style={font=\tiny\sffamily}
+]
+\addplot[fill=rtTeal, draw=rtTeal] coordinates {(CONTINUE,25) (REVISE,28) (RESTART,25) (ROLLBACK-1,6)};
+\addplot[fill=rtRed!80, draw=rtRed] coordinates {(CONTINUE,28) (REVISE,28) (RESTART,31) (ROLLBACK-1,10)};
+\legend{Repairs (Wrong $\rightarrow$ Right), Harms (Right $\rightarrow$ Wrong)}
+\end{axis}
+\end{tikzpicture}
+\caption{Stage~B (\texttt{dev\_200}, $N=200$, $1{,}608$ branches) absolute repair vs.\ harm counts per action. Across all actions, harms equal or exceed repairs; \textsc{ROLLBACK\_1} applies only to the $104$ verified-prefix states ($208$ branches).}
+\label{fig:stage_b_repharm}
+\end{figure}
+
+Exploratory Stage~C fitting on the preliminary $197$-state \texttt{dev\_200} file (which logged \texttt{prefix\_correct} before our 20-feature upgrade) yielded validation accuracy $0.4872$ and MSE $0.1982$ flat across $\tau \in \{0.0, 0.02, 0.05\}$---confirming that binary answer-validity alone is uninformative and directly motivating our 20-feature \texttt{state\_to\_features()} upgrade for the ongoing Stage~C \texttt{train\_1000} collection.
+
+\subsection{Stage~D: Full MATH-500 Evaluation (RQ3 \& RQ4)}
+Table~\ref{tab:stage_d_main} presents our complete Seed-42 evaluation across all $500$ \textsc{MATH-500} test questions ($1{,}500$ total episodes, $34.37$ measured GPU-hours on PARAM Rudra A100).
+
+\begin{table*}[!t]
+\centering
+\caption{Stage~D Clean Evaluation on Full \textsc{MATH-500} ($N=500$, Seed~42, Frozen \texttt{Qwen2.5-3B-Instruct}, $1{,}500$ Episodes). Bottom Rows Report $50{,}000$-Draw Paired Question-Level Bootstrap 95\% CIs and Exact Two-Sided McNemar $p$-Values.}
+\label{tab:stage_d_main}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Method & Hits / $N$ & Pass@1 & Mean Tok. & p50 / p95 Tok. & p50 / p95 Lat.\ (s) & GPU-h & Turns & Elig.\ Dec. & Rev / RB / RS & Rep / Harm \\
+\midrule
+\textsc{M1 Stop}            & 305/500 & 61.00\% & \textbf{1136.3} & 1009 / 1975 & \textbf{35.4} / \textbf{75.5}  & \textbf{5.57}  & 1.04 & 162/518   & 0 / 0 / 0       & 6 / \textbf{0} \\
+\textsc{M4 Matched Reset}   & 306/500 & \textbf{61.20\%} & 3070.8 & 3320 / 5306 & 105.9 / 181.5 & 14.04 & 2.82 & 340/1408  & 349 / 0 / 455   & 43 / 36 \\
+\textsc{Heuristic (ReTrace)}& 305/500 & 61.00\% & 3077.5 & 3332 / 5274 & 109.4 / 192.6 & 14.76 & 2.82 & 334/1412  & 349 / \textbf{37} / 423 & 43 / 37 \\
+\midrule
+\multicolumn{11}{@{}l}{\emph{Paired Statistical Contrasts ($N=500$, $50{,}000$ question-level bootstrap resamples; exact two-sided McNemar $p$-values):}} \\
+\multicolumn{11}{@{}l}{\quad \textsc{Heuristic} vs.\ \textsc{M1 Stop}: $\Delta = +0.00$~pp $[-3.40, +3.40]$, W/L $= 38/38$, ties $= 424$, $p = 1.0000$} \\
+\multicolumn{11}{@{}l}{\quad \textsc{Heuristic} vs.\ \textsc{M4 Matched Reset}: $\Delta = -0.20$~pp $[-1.20, +0.80]$, W/L $= 3/4$, ties $= 493$, $p = 1.0000$} \\
+\multicolumn{11}{@{}l}{\quad \textsc{M4 Matched Reset} vs.\ \textsc{M1 Stop}: $\Delta = +0.20$~pp $[-3.20, +3.60]$, W/L $= 39/38$, ties $= 423$, $p = 1.0000$} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\textbf{3$\times$3 Initial-to-Final Transitions.} Table~\ref{tab:transitions} decomposes every outcome by its Turn-1 status (\emph{Correct}, \emph{Wrong}, or \emph{Missing}). Across all three methods, the Turn-1 cohort is identical ($299$ \emph{Correct}, $183$ \emph{Wrong}, $18$ \emph{Missing}). \textsc{M1 Stop} never discards a Turn-1 correct answer ($0$ harms) and resolves $6/18$ missing answers into correct finals via up to 18 extra \textsc{CONTINUE} turns ($5.57$ GPU-hours). By contrast, both \textsc{M4} and \textsc{Heuristic} recover $38$--$39$ initially wrong answers ($20.8\%$--$21.3\%$ repair rate among $183$ wrong) and $4$--$5$ missing answers, yet simultaneously \textbf{corrupt $36$--$37$ initially correct answers} ($12.0\%$--$12.4\%$ harm rate: $28$--$29$ right$\to$wrong and $8$ right$\to$missing), yielding almost zero net accuracy improvement at \textbf{2.71$\times$ the token cost} ($1.54$M vs.\ $0.57$M total generated tokens) and \textbf{2.65$\times$ the GPU-hours} ($14.76$ vs.\ $5.57$).
+
+\begin{table}[!t]
+\centering
+\caption{Turn-1 to Final 3$\times$3 Outcome Transition Counts on \textsc{MATH-500} ($N=500$, Seed~42). Rows Sum to Turn-1 Cohort ($299$ Correct, $183$ Wrong, $18$ Missing).}
+\label{tab:transitions}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Method & Turn-1 Status & Final C & Final W & Final M & Total \\
+\midrule
+\multirow{3}{*}{\textsc{M1 Stop}}
+  & Correct & 299 & 0   & 0  & 299 \\
+  & Wrong   & 0   & 183 & 0  & 183 \\
+  & Missing & 6   & 9   & 3  & 18  \\
+\midrule
+\multirow{3}{*}{\textsc{M4 Matched}}
+  & Correct & 263 & 28  & 8  & 299 \\
+  & Wrong   & 39  & 137 & 7  & 183 \\
+  & Missing & 4   & 11  & 3  & 18  \\
+\midrule
+\multirow{3}{*}{\textsc{Heuristic}}
+  & Correct & 262 & 29  & 8  & 299 \\
+  & Wrong   & 38  & 140 & 5  & 183 \\
+  & Missing & 5   & 10  & 3  & 18  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=\columnwidth,
+    height=4.4cm,
+    xmin=800, xmax=3500,
+    ymin=58, ymax=64,
+    xlabel={Mean Generated Tokens per Question},
+    ylabel={MATH-500 Pass@1 (\%)},
+    tick label style={font=\scriptsize\sffamily},
+    label style={font=\scriptsize\sffamily},
+    grid=both,
+    grid style={dashed, gray!30}
+]
+\addplot[only marks, mark=*, mark size=3.2pt, color=rtTeal] coordinates {(1136.3, 61.00)};
+\node[font=\scriptsize\sffamily\bfseries, color=rtTeal, anchor=west] at (axis cs:1200,61.00) {M1 Stop (0 harms)};
+
+\addplot[only marks, mark=square*, mark size=3.2pt, color=rtAmber] coordinates {(3070.8, 61.20)};
+\node[font=\scriptsize\sffamily, color=rtAmber, anchor=south east] at (axis cs:3030,61.55) {M4 Matched Reset (36 harms)};
+
+\addplot[only marks, mark=triangle*, mark size=4pt, color=rtNavy] coordinates {(3077.5, 61.00)};
+\node[font=\scriptsize\sffamily, color=rtNavy, anchor=north east] at (axis cs:3030,60.65) {Heuristic ReTrace (37 harms)};
+
+\draw[dashed, color=rtTeal!70, thick] (axis cs:1136.3,61.00) -- (axis cs:3077.5,61.00);
+\node[font=\tiny\sffamily, color=rtSlate] at (axis cs:2100,61.35) {+1,941 tokens for +0.00 pp};
+\end{axis}
+\end{tikzpicture}
+\caption{Cost--accuracy frontier on full \textsc{MATH-500} ($N=500$, Seed~42). \textsc{M1 Stop} dominates the frontier, matching heuristic \textsc{ReTrace} at $2.71\times$ lower token cost.}
+\label{fig:stage_d_frontier}
+\end{figure}
+
+\textbf{Isolation of Rollback vs.\ Restart ($30$ Matched-Prefix Episodes).} Crucially, our matched-trigger design isolates \textsc{ROLLBACK\_1} cleanly: in all $30$ episodes where \textsc{Heuristic} executed \textsc{ROLLBACK\_1} ($37$ total events across $30$ trials; $15$ right$\to$right, $5$ right$\to$wrong, $1$ wrong$\to$right, $9$ wrong$\to$wrong), \textsc{Heuristic} and \textsc{M4} shared the \textbf{exact same Turn-1 answer ($30/30$)}! Furthermore, \emph{every single one} of the $7$ discordant final outcomes across the entire $500$-problem benchmark occurred inside those $30$ episodes (Table~\ref{tab:discordant}): \textsc{ROLLBACK\_1} won $3$ (\texttt{q51, q248, q465}) and \textsc{FULL\_RESTART} won $4$ (\texttt{q129, q225, q416, q463}). This provides direct evidence that our experimental control eliminated trigger confounding---and shows that with the current rule-based trigger, depth-1 rollback neither improves accuracy nor lowers total episode tokens relative to matched full restart.
+
+\begin{table}[!t]
+\centering
+\caption{All 7 Discordant \textsc{MATH-500} Outcomes Between \textsc{Heuristic} (\textsc{RB\_1}) and \textsc{M4 Matched Reset} (\textsc{RS}), Occurring Exclusively Inside the 30 Matched-Prefix Rollback Episodes.}
+\label{tab:discordant}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}rllrr@{}}
+\toprule
+QID & \textsc{Heuristic} Outcome (Acts) & \textsc{M4} Outcome (Acts) & Tok.\ H & Tok.\ M4 \\
+\midrule
+51  & \textbf{Win} (C, RB1, RB1, F)  & Loss (C, RS, F)     & 4801 & 4095 \\
+248 & \textbf{Win} (C, RB1, RB1, F)  & Loss (C, RS, C, F)  & 4869 & 4881 \\
+465 & \textbf{Win} (C, RB1, F)       & Loss (C, RS, F)     & 4885 & 5284 \\
+\midrule
+129 & Loss (C, RB1, RB1, F)          & \textbf{Win} (C, RS, C, F) & 3505 & 2670 \\
+225 & Loss (C, RB1, F)               & \textbf{Win} (C, RS, F)    & 5070 & 4729 \\
+416 & Loss (C, RB1, RB1, F)          & \textbf{Win} (C, RS, F)    & 4118 & 4234 \\
+463 & Loss (C, RB1, C, F)            & \textbf{Win} (C, RS, RS, F)& 3194 & 2410 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Concrete Failure and Success Cases.} Inspecting saved trajectories clarifies why harms arise:
+\begin{itemize}
+    \item \emph{Harmful Rollback (\texttt{heuristic\_s42\_q129}):} Turn~1 yielded the correct answer \texttt{36}, yet two consecutive \textsc{ROLLBACK\_1} actions shifted the candidate to \texttt{44} ($3{,}505$ tokens), whereas \textsc{M4}'s \textsc{FULL\_RESTART} succeeded in $2{,}670$ tokens.
+    \item \emph{Harmful Rollback (\texttt{heuristic\_s42\_q164}):} Turn~1 produced the correct fraction $-35/9$; a \textsc{ROLLBACK\_1} switched it to $-899/25$ ($4{,}293$ tokens).
+    \item \emph{Successful Rollback (\texttt{heuristic\_s42\_q465}):} Turn~1 failed to emit an extractable candidate (\texttt{None}); \textsc{ROLLBACK\_1} recovered \texttt{9} ($4{,}885$ tokens), beating \textsc{M4} ($5{,}284$ tokens, incorrect).
+    \item \emph{Harmful Restart (\texttt{heuristic\_s42\_q5}):} Turn~1 yielded \texttt{Evelyn} (correct); \textsc{REVISE\_LAST} preserved \texttt{Evelyn}, after which two \textsc{FULL\_RESTART} calls broadened the output to \texttt{Evelyn, Briana, Carla} and finally \texttt{None} ($4{,}109$ tokens).
+\end{itemize}
+
+\subsection{Limitations and Threats to Validity}
+First, our experiments evaluate frozen \texttt{Qwen2.5-3B-Instruct} only; RL-trained backbones (as in Dr.~MAMR~\cite{zhang2026drmamr}) or larger models (7B/14B) may exhibit higher error-localization precision and lower harm rates. Second, Stage~D currently reports one seed (Seed~42); with $76/500$ discordant items between \textsc{Heuristic} and \textsc{M1 Stop}, the 95\% CI half-width is $\pm 3.40$~pp, meaning modest effects remain statistically inconclusive until multi-seed runs and secondary corpora are complete. Third, in Stage~D Seed~42, $167$--$169$ episodes of \textsc{M4}/\textsc{Heuristic} exceeded $4{,}096$ tokens (max $5{,}934$); the strict pre-call token-cap patch is now implemented for all upcoming runs. Fourth, under $T_{\max}=4$, \textsc{ROLLBACK\_2} and \textsc{ROLLBACK\_3} remain essentially unreachable; evaluating deeper memory requires an 8-turn ceiling. Fifth, Stage~B branched at Turn~1 (where rollback only runs when Turn~1 already passed), which explains why rollback faced a $75\%$ already-correct baseline; branching after Turn~2 contamination is needed to test multi-turn error localization directly. Finally, \texttt{MATH-500} contains $42$ problems with \texttt{[asy]} diagram markup, and \texttt{subject}/\texttt{level} metadata slicing has not yet been joined.
+
+% ==============================================================================
+\section{Ongoing Work and Completion Roadmap}
+% ==============================================================================
+
+Table~\ref{tab:roadmap} tracks the exact completion state of the project. Our immediate next step is completing \textbf{Stage~C}: the first $500$-item batch of \texttt{train\_1000.jsonl} (logging all $20$ canonical \texttt{state\_to\_features()} signals) currently has $3{,}131$ saved branches across shards \texttt{p0--p9} on PARAM Rudra ($p_1, p_4, p_5, p_6, p_7$ completed; $p_9, p_2$, and $p_3$ resume actively finishing). Once complete, we will train and freeze the 20-feature \texttt{ActionValueMLP} (\textsc{M7 ReTrace}) using our already-integrated \texttt{value\_controller.py} and test directly on \textsc{MATH-500} whether the learned cost-aware gate $\max_a \widehat{\mathrm{Gain}}(s,a) > \tau$ eliminates the $37$ harms observed under rule-based triggering.
+
+\begin{table}[!t]
+\centering
+\caption{Project Execution Status and Remaining Experimental Plan.}
+\label{tab:roadmap}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lp{3.9cm}l@{}}
+\toprule
+Stage & Scope & Status \\
+\midrule
+Stage~A & 7 bug fixes, \texttt{state\_to\_features()}, audit schema, \textsc{M0--M4b}, 118 tests & \textbf{Done} \\
+Stage~B & 50q timing + 200q decontam.\ \texttt{dev\_200} ($1{,}608$ branches) & \textbf{Done} \\
+Stage~D (S42) & Full \textsc{MATH-500} ($N=500$): \textsc{M1}, \textsc{M4}, \textsc{Heuristic} & \textbf{Done} \\
+Stage~C & \texttt{train\_1000} (20-feat) $\to$ \texttt{ActionValueMLP} $\to$ \textsc{M7} & \textbf{In Progress} ($3{,}131$ rows) \\
+Stage~D+ & Strict 4{,}096-cap rerun, seeds 123/456, \textsc{M0, M2, M3, M4b, M7}, \textsc{GSM8K} 1{,}319 & Planned \\
+Exp.\ R & 120q role-by-reset perturbation test (planner vs.\ solver reset) & Planned \\
+Stage~E & Frozen transfer to \textsc{Qwen2.5-7B}, 2nd family, \textsc{AIME24/AMC23}, \textsc{OlympiadBench}~\cite{he2024olympiadbench} & Planned \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% ==============================================================================
+\section{Conclusion}
+% ==============================================================================
+
+We presented an audited empirical investigation of selective rollback and verified episodic memory in two-agent LLM reasoning (\textbf{ReTrace-MAMR}). Repairing seven accounting, replay, grading, and training--serving bugs uncovered in our initial 25-question pilots enabled a rigorous, leak-free evaluation pipeline on frozen \texttt{Qwen2.5-3B-Instruct}. Across both a decontaminated $200$-problem counterfactual branch study ($1{,}608$ branches) and a full $500$-problem \textsc{MATH-500} matched-trigger evaluation ($1{,}500$ episodes), we find that \emph{unconditional or rule-based recovery offers no net Pass@1 gain over early stopping (\textsc{M1 Stop}: $61.00\%$) while consuming $2.71\times$ more tokens ($3{,}077.5$ vs.\ $1{,}136.3$)}, because repairs ($38$--$43$) are nearly cancelled out by regressions on already-correct answers ($36$--$37$ harms). At the same time, counterfactual evaluation on verified-prefix states confirms that \textsc{ROLLBACK\_1} preserves useful work---cutting incremental tokens by $32.5\%$ ($875.6$ vs.\ $1{,}296.8$) and reducing harm by $28.6\%$ on the exact same $156$ initially correct branches ($6.41\%$ vs.\ $8.97\%$; cf.\ $14.35\%$ overall) relative to \textsc{FULL\_RESTART}. Together, these results show that effective multi-agent recovery depends first on \emph{knowing when to stop}. Completing the ongoing 20-feature Stage~C action-value controller (\textsc{M7 ReTrace}), multi-seed \textsc{MATH-500}/\textsc{GSM8K} runs, controlled role-by-reset perturbations, and cross-backbone transfer will establish whether learned cost-aware gating turns prefix preservation into a reliable frontier improvement.
+
+\section*{Acknowledgment}
+Computational experiments were conducted on the PARAM Rudra High Performance Computing cluster at the Indian Institute of Technology Patna.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

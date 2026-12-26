@@ -20,6 +20,22 @@ from retrace_mamr.recovery.heuristic import RecoveryDecision
 BRANCH_ACTIONS = ("STOP", "CONTINUE", "REVISE_LAST", "ROLLBACK_1", "FULL_RESTART")
 ACTION_TO_IDX = {a: i for i, a in enumerate(BRANCH_ACTIONS)}
 
+# Features that are non-constant, non-null, and pre/post-append invariant
+# between Stage C `train500` branches and Stage D online `pipeline.py` serving.
+PARITY6_FEATURES: Tuple[str, ...] = (
+    "disagreement_score",
+    "checkpoint_verification_status",
+    "checkpoint_eligibility",
+    "recent_error_flag",
+    "has_valid_answer",
+    "token_usage_before_action",
+)
+
+FEATURE_SUBSETS: Dict[str, Optional[Tuple[str, ...]]] = {
+    "full": None,
+    "parity6": PARITY6_FEATURES,
+}
+
 
 class ActionValueMLP(nn.Module):
     """Two-hidden-layer MLP [32, 16] scoring (state, action) utility."""
@@ -40,12 +56,17 @@ class ActionValueMLP(nn.Module):
         return self.net(x).squeeze(-1)
 
 
-def encode_state_features(sf: Optional[Dict[str, Any]], prefix_correct: bool = False) -> List[float]:
-    """Encodes the 20 canonical state features (plus missingness) or falls back to prefix_correct."""
+def encode_state_features(
+    sf: Optional[Dict[str, Any]],
+    prefix_correct: bool = False,
+    feature_subset: Optional[Tuple[str, ...]] = None,
+) -> List[float]:
+    """Encodes the canonical state features (or a named subset) with missingness flags."""
     if not sf:
         return [1.0 if prefix_correct else 0.0]
+    keys = feature_subset if feature_subset is not None else CONTROLLER_FEATURE_ORDER
     vec: List[float] = []
-    for key in CONTROLLER_FEATURE_ORDER:
+    for key in keys:
         val = sf.get(key)
         if key == "checkpoint_verification_status":
             s = str(val or "NOT_CHECKED").upper()
@@ -75,11 +96,16 @@ def encode_state_features(sf: Optional[Dict[str, Any]], prefix_correct: bool = F
     return vec
 
 
-def encode_state_action(state_row: Dict[str, Any], action: str) -> List[float]:
+def encode_state_action(
+    state_row: Dict[str, Any],
+    action: str,
+    feature_subset: Optional[Tuple[str, ...]] = None,
+) -> List[float]:
     """Builds deterministic numeric input vector for (state, action)."""
     state_vec = encode_state_features(
         state_row.get("state_features"),
         bool(state_row.get("prefix_correct", False)),
+        feature_subset=feature_subset,
     )
     action_oh = [1.0 if a == action else 0.0 for a in BRANCH_ACTIONS]
     return state_vec + action_oh
@@ -88,11 +114,22 @@ def encode_state_action(state_row: Dict[str, Any], action: str) -> List[float]:
 class ActionValueController:
     """Online serving wrapper for the Stage C trained ActionValueMLP (M7 ReTrace)."""
 
-    def __init__(self, model: ActionValueMLP, tau: float = 0.0, metadata: Optional[Dict[str, Any]] = None):
+    def __init__(
+        self,
+        model: ActionValueMLP,
+        tau: float = 0.0,
+        metadata: Optional[Dict[str, Any]] = None,
+        feature_subset: Optional[Tuple[str, ...]] = None,
+    ):
         self.model = model
         self.model.eval()
         self.tau = float(tau)
         self.metadata = metadata or {}
+        if feature_subset is not None:
+            self.feature_subset: Optional[Tuple[str, ...]] = tuple(feature_subset)
+        else:
+            raw_sub = self.metadata.get("feature_subset")
+            self.feature_subset = tuple(raw_sub) if raw_sub else None
 
     @classmethod
     def load(cls, checkpoint_dir: str | Path) -> "ActionValueController":
@@ -102,13 +139,15 @@ class ActionValueController:
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         best_cfg = meta.get("best_config", {})
         tau = float(best_cfg.get("tau", 0.0))
+        raw_sub = meta.get("feature_subset")
+        feature_subset = tuple(raw_sub) if raw_sub else None
 
         state_dict = torch.load(ckpt_path, map_location="cpu")
         first_weight = state_dict["net.0.weight"]
         input_dim = int(first_weight.shape[1])
         model = ActionValueMLP(input_dim)
         model.load_state_dict(state_dict)
-        return cls(model=model, tau=tau, metadata=meta)
+        return cls(model=model, tau=tau, metadata=meta, feature_subset=feature_subset)
 
     def select_recovery_decision(
         self,
@@ -137,7 +176,10 @@ class ActionValueController:
 
         row_stub = {"state_features": lc_features, "prefix_correct": has_valid_answer}
         with torch.no_grad():
-            x = torch.tensor([encode_state_action(row_stub, a) for a in BRANCH_ACTIONS], dtype=torch.float32)
+            x = torch.tensor(
+                [encode_state_action(row_stub, a, feature_subset=self.feature_subset) for a in BRANCH_ACTIONS],
+                dtype=torch.float32,
+            )
             all_q = {a: float(v) for a, v in zip(BRANCH_ACTIONS, self.model(x).tolist())}
 
         q_stop = all_q.get("STOP", 0.0)

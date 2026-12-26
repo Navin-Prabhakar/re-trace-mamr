@@ -33,6 +33,7 @@ from retrace_mamr.eval.baseline_comparison import seed_everything
 from retrace_mamr.eval.evaluator import AnswerEvaluator
 from retrace_mamr.memory import CheckpointBuffer, CheckpointBuilder, CheckpointVerifier, SelectiveReplayEngine
 from retrace_mamr.recovery.features import state_to_features
+from retrace_mamr.causal.influence import CausalInfluenceEngine
 
 
 def _load_questions(dataset: str, num_questions: int, start_idx: int = 0, end_idx: Optional[int] = None) -> List[Dict[str, Any]]:
@@ -176,9 +177,21 @@ def run_branch_pilot(
             equations=r1.get("equations"),
         )
         v1 = verifier.verify_and_attach(cp1)
-        if v1.verification_status == "PASSED":
-            buffer.append(cp1)
+        # Mirror pipeline.py online feature population for exact training-serving parity
+        if cp1.confidence is None:
+            raw_meta_conf = (r1.get("metadata") or {}).get("confidence")
+            cp1.confidence = float(raw_meta_conf) if raw_meta_conf is not None else float(v1.verification_confidence or 0.0)
+        if cp1.causal_influence is None:
+            status_score = 1.0 if v1.verification_status == "PASSED" else (-1.0 if v1.verification_status == "FAILED" else 0.0)
+            disagree_val = cp1.disagreement_score if cp1.disagreement_score is not None else 0.0
+            step_delta = status_score * max(0.1, 1.0 - 0.5 * disagree_val)
+            ci_engine = CausalInfluenceEngine()
+            cp1.causal_influence = round(
+                float(ci_engine.compute_step_causal_influence(r1.get("output", ""), [{"text": r1.get("output", ""), "delta_ell": step_delta, "role": "reasoner"}])),
+                4,
+            )
 
+        # Compute state features against PRE-APPEND buffer to match pipeline.py choose_action()
         eligible_depths = [
             d for d in range(1, min(3, len(buffer.checkpoints)) + 1)
             if buffer.checkpoints[-d].verification_status == "PASSED"
@@ -193,7 +206,7 @@ def run_branch_pilot(
             checkpoint_eligibility=bool(v1.eligible_for_recovery),
             checkpoint_confidence=cp1.confidence,
             eligible_depths=eligible_depths,
-            latest_checkpoint_age=0 if buffer.checkpoints else None,
+            latest_checkpoint_age=max(0, 1 - buffer.checkpoints[-1].turn_index) if buffer.checkpoints else 0,
             recent_answers=[prefix_ans],
             recent_error_flag=(v1.verification_status == "FAILED"),
             revision_count=0,
@@ -202,6 +215,9 @@ def run_branch_pilot(
             token_usage_before_action=prefix_tokens,
             checkpoint_token_savings_estimate=0,
         )
+
+        if v1.verification_status == "PASSED":
+            buffer.append(cp1)
 
         parent_state_digest = stable_digest({"qid": qid, "turn": 1, "ans": prefix_ans, "tok": prefix_tokens})
         remaining_cap = max(1, token_budget - prefix_tokens)

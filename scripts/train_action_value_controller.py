@@ -28,6 +28,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from retrace_mamr.recovery.value_controller import (
     ACTION_TO_IDX,
     BRANCH_ACTIONS,
+    FEATURE_SUBSETS,
     ActionValueMLP,
     encode_state_action as _encode_state_action,
 )
@@ -88,8 +89,13 @@ def train_and_select_value_controller(
     lr: float = 1e-3,
     seed: int = 42,
     mean_token_ceiling: Optional[float] = None,
+    feature_subset_name: str = "full",
 ) -> Dict[str, Any]:
     """Fits ActionValueMLP per lambda and selects (lambda, tau) on validation."""
+    if feature_subset_name not in FEATURE_SUBSETS:
+        raise ValueError(f"Unknown feature_subset_name: {feature_subset_name!r}; expected {sorted(FEATURE_SUBSETS)}")
+    feature_subset = FEATURE_SUBSETS[feature_subset_name]
+
     out_path = Path(output_dir)
     out_path.mkdir(parents=True, exist_ok=True)
 
@@ -106,7 +112,7 @@ def train_and_select_value_controller(
     train_states = [s for s in states if s["question_id"] not in val_qids] or states[:1]
     val_states = [s for s in states if s["question_id"] in val_qids] or states[-1:]
 
-    input_dim = len(_encode_state_action(states[0], BRANCH_ACTIONS[0]))
+    input_dim = len(_encode_state_action(states[0], BRANCH_ACTIONS[0], feature_subset=feature_subset))
     sweep_results: List[Dict[str, Any]] = []
     best_model_state = None
     best_cfg: Optional[Dict[str, Any]] = None
@@ -121,7 +127,7 @@ def train_and_select_value_controller(
         for st in train_states:
             for act, reps in st["actions"].items():
                 u, _, _ = _compute_target_utility(reps, lam, token_budget)
-                train_x.append(_encode_state_action(st, act))
+                train_x.append(_encode_state_action(st, act, feature_subset=feature_subset))
                 train_y.append(u)
 
         tx = torch.tensor(train_x, dtype=torch.float32)
@@ -145,7 +151,7 @@ def train_and_select_value_controller(
                 for st in val_states:
                     for act, reps in st["actions"].items():
                         u, _, _ = _compute_target_utility(reps, lam, token_budget)
-                        val_x.append(_encode_state_action(st, act))
+                        val_x.append(_encode_state_action(st, act, feature_subset=feature_subset))
                         val_y.append(u)
                 v_loss = float(loss_fn(model(torch.tensor(val_x, dtype=torch.float32)), torch.tensor(val_y, dtype=torch.float32)).item())
             if v_loss < best_val_loss - 1e-6:
@@ -166,7 +172,10 @@ def train_and_select_value_controller(
             for st in val_states:
                 avail = list(st["actions"].keys())
                 with torch.no_grad():
-                    x_cand = torch.tensor([_encode_state_action(st, a) for a in avail], dtype=torch.float32)
+                    x_cand = torch.tensor(
+                        [_encode_state_action(st, a, feature_subset=feature_subset) for a in avail],
+                        dtype=torch.float32,
+                    )
                     q_vals = {a: float(q) for a, q in zip(avail, model(x_cand).tolist())}
                 q_stop = q_vals.get("STOP", 0.0)
                 non_stop = [(a, q_vals[a] - q_stop) for a in avail if a != "STOP"]
@@ -203,6 +212,9 @@ def train_and_select_value_controller(
     torch.save(best_model_state, out_path / "value_controller.pt")
     summary = {
         "best_config": best_cfg,
+        "feature_subset_name": feature_subset_name,
+        "feature_subset": list(feature_subset) if feature_subset is not None else None,
+        "input_dim": input_dim,
         "train_states": len(train_states),
         "val_states": len(val_states),
         "sweep_results": sweep_results,
@@ -217,6 +229,7 @@ def main() -> None:
     parser.add_argument("--output_dir", default="checkpoints/value_controller")
     parser.add_argument("--token_budget", type=int, default=4096)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--feature_subset", default="full", choices=sorted(FEATURE_SUBSETS))
     args = parser.parse_args()
 
     res = train_and_select_value_controller(
@@ -224,6 +237,7 @@ def main() -> None:
         output_dir=args.output_dir,
         token_budget=args.token_budget,
         seed=args.seed,
+        feature_subset_name=args.feature_subset,
     )
     print(json.dumps(res["best_config"], indent=2))
 

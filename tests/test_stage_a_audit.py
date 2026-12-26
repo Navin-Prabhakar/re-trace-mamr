@@ -360,6 +360,67 @@ class TestStageAAudit(unittest.TestCase):
             ok, errs = validate_run_directory(ddir)
             self.assertTrue(ok, msg=f"M7 ReTrace output failed audit validation: {errs}")
 
+    def test_parity6_controller_invariant_to_shifted_fields(self) -> None:
+        from scripts.run_branch_pilot import run_branch_pilot
+        from scripts.train_action_value_controller import train_and_select_value_controller
+        from retrace_mamr.recovery.value_controller import ActionValueController, encode_state_action
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bdir = Path(tmp) / "branches"
+            cdir = Path(tmp) / "ctrl_p6"
+            run_branch_pilot(
+                dataset="data/gsm8k_sample.jsonl",
+                num_questions=4,
+                repeats=1,
+                backend="mock",
+                output_dir=str(bdir),
+            )
+            meta = train_and_select_value_controller(
+                branches_path=str(bdir / "branches.jsonl"),
+                output_dir=str(cdir),
+                lambdas=(0.0, 0.10),
+                taus=(0.0, 0.02),
+                epochs=5,
+                feature_subset_name="parity6",
+            )
+            self.assertEqual(meta["feature_subset_name"], "parity6")
+            self.assertEqual(len(meta["feature_subset"]), 6)
+
+            ctrl = ActionValueController.load(cdir)
+            base_sf = {
+                "turn_index": 1,
+                "max_turns": 4,
+                "remaining_turns": 3,
+                "disagreement_score": 0.15,
+                "causal_influence": None,
+                "checkpoint_verification_status": "PASSED",
+                "checkpoint_eligibility": True,
+                "checkpoint_confidence": None,
+                "eligible_checkpoint_count": 1,
+                "eligible_depths_mask_1": 1,
+                "eligible_depths_mask_2": 0,
+                "eligible_depths_mask_3": 0,
+                "latest_checkpoint_age": 0,
+                "answer_stability": None,
+                "recent_error_flag": False,
+                "revision_count": 0,
+                "restart_count": 0,
+                "has_valid_answer": 1.0,
+                "token_usage_before_action": 1024,
+                "checkpoint_token_savings_estimate": 0,
+            }
+            online_sf = dict(base_sf)
+            online_sf["causal_influence"] = 0.85
+            online_sf["checkpoint_confidence"] = 0.90
+            online_sf["eligible_checkpoint_count"] = 0
+            online_sf["eligible_depths_mask_1"] = 0
+            online_sf["latest_checkpoint_age"] = None
+            online_sf["answer_stability"] = 1.0
+
+            v_off = encode_state_action({"state_features": base_sf}, "CONTINUE", feature_subset=ctrl.feature_subset)
+            v_on = encode_state_action({"state_features": online_sf}, "CONTINUE", feature_subset=ctrl.feature_subset)
+            self.assertEqual(v_off, v_on)
+
 
 if __name__ == "__main__":
     unittest.main()
