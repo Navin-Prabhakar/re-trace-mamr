@@ -206,57 +206,130 @@ def build_dashboard_snapshot(root: Path) -> dict[str, Any]:
 
     stage_d_dir = root / "results" / "stage_d"
     stage_d_summary: Dict[str, Any] = {}
+    stage_c_summary: Dict[str, Any] = {}
+
+    stage_c_path = root / "results" / "stage_c_train500" / "branches.jsonl"
+    if stage_c_path.exists():
+        c_rows = _read_jsonl(stage_c_path)
+        by_act_c: Dict[str, Dict[str, float]] = {}
+        qids_c = set()
+        for r in c_rows:
+            qids_c.add(str(r.get("question_id")))
+            act = str(r.get("branch_action", ""))
+            st = by_act_c.setdefault(act, {"n": 0, "u": 0.0, "g": 0.0, "t": 0.0, "rep": 0, "harm": 0, "ok": 0})
+            st["n"] += 1
+            st["ok"] += float(r.get("offline_score", 0.0))
+            st["u"] += float(r.get("utility", 0.0))
+            st["g"] += float(r.get("gain_over_stop", 0.0))
+            st["t"] += float(r.get("incremental_tokens", 0.0))
+            if act != "STOP":
+                pref = bool(r.get("prefix_correct", False))
+                fin = float(r.get("offline_score", 0.0)) > 0.5
+                if not pref and fin:
+                    st["rep"] += 1
+                if pref and not fin:
+                    st["harm"] += 1
+        stage_c_summary = {
+            "num_questions": len(qids_c),
+            "total_branches": len(c_rows),
+            "actions": [
+                {
+                    "action": act,
+                    "count": int(st["n"]),
+                    "acc_pct": round(100.0 * st["ok"] / max(1, st["n"]), 2),
+                    "mean_utility": round(st["u"] / max(1, st["n"]), 4),
+                    "mean_gain_over_stop": round(st["g"] / max(1, st["n"]), 4),
+                    "mean_extra_tokens": round(st["t"] / max(1, st["n"]), 1),
+                    "repairs": int(st["rep"]),
+                    "harms": int(st["harm"]),
+                }
+                for act, st in by_act_c.items()
+            ],
+            "controller_20f": _read_json(root / "checkpoints/value_controller_500/value_controller_metadata.json", {}),
+            "controller_parity6": _read_json(root / "checkpoints/value_controller_500_p6/value_controller_metadata.json", {}),
+        }
+
     if stage_d_dir.exists():
+        d_specs = (
+            ("m1_stop", "m1_stop_s42_p*", "strict 4k"),
+            ("m2_cont", "m2_cont_s42_p*", "strict 4k"),
+            ("m4_cap4k", "m4_cap4k_s42_p*", "strict 4k"),
+            ("heur_cap4k", "heur_cap4k_s42_p*", "strict 4k"),
+            ("m7_v1_20f", "m7_retrace_s42_p*", "strict 4k"),
+            ("m7_v2_p6", "m7_p6_s42_p*", "strict 4k"),
+            ("m4_matched_reset", "m4_matched_reset_s42_p*", "pre-cap"),
+            ("heuristic", "heuristic_s42_p*", "pre-cap"),
+        )
         d_methods: List[Dict[str, Any]] = []
         d_scores: Dict[str, Dict[str, float]] = {}
-        for m in ("m1_stop", "m4_matched_reset", "heuristic"):
-            grade_files = sorted(stage_d_dir.glob(f"{m}_s42_p*/grades.jsonl"))
-            turn_files = sorted(stage_d_dir.glob(f"{m}_s42_p*/turns.jsonl"))
-            dec_files = sorted(stage_d_dir.glob(f"{m}_s42_p*/decisions.jsonl"))
+        for m, pat, cap_label in d_specs:
+            grade_files = sorted(stage_d_dir.glob(f"{pat}/grades.jsonl"))
+            turn_files = sorted(stage_d_dir.glob(f"{pat}/turns.jsonl"))
+            dec_files = sorted(stage_d_dir.glob(f"{pat}/decisions.jsonl"))
             if not grade_files:
                 continue
             grades = [r for p in grade_files for r in _read_jsonl(p)]
             turns = [r for p in turn_files for r in _read_jsonl(p)]
             decs = [r for p in dec_files for r in _read_jsonl(p)]
             d_scores[m] = {str(g["question_id"]): (1.0 if g.get("final_correctness") else 0.0) for g in grades}
+            ep_tok: Dict[str, int] = {}
+            for t in turns:
+                ep = str(t.get("episode_id"))
+                ep_tok[ep] = ep_tok.get(ep, 0) + int(t.get("tokens_generated", 0))
             n = len(grades)
             acc = sum(d_scores[m].values()) / max(1, n)
             rep = sum(1 for g in grades if not g.get("initial_correctness") and g.get("final_correctness"))
             harm = sum(1 for g in grades if g.get("initial_correctness") and not g.get("final_correctness"))
-            tok = sum(int(t.get("tokens_generated", 0)) for t in turns) / max(1, n)
+            tok = sum(ep_tok.values()) / max(1, n)
+            over_4k = sum(1 for v in ep_tok.values() if v > 4096)
+            to_cnt = sum(1 for g in grades if g.get("timeout"))
+            ct = sum(1 for d in decs if d.get("executed_action") == "CONTINUE")
             rb = sum(1 for d in decs if str(d.get("executed_action", "")).startswith("ROLLBACK_"))
             rs = sum(1 for d in decs if d.get("executed_action") == "FULL_RESTART")
             rv = sum(1 for d in decs if d.get("executed_action") == "REVISE_LAST")
             d_methods.append({
                 "method": m,
+                "cap": cap_label,
                 "n": n,
                 "pass_at_1_pct": round(acc * 100.0, 2),
                 "mean_tokens": round(tok, 1),
+                "over_4096": over_4k,
+                "timeouts": to_cnt,
                 "repairs": rep,
                 "harms": harm,
+                "continues": ct,
                 "revisions": rv,
                 "rollbacks": rb,
                 "restarts": rs,
             })
         if d_methods:
             d_paired: List[Dict[str, Any]] = []
-            if "heuristic" in d_scores:
-                from scripts.rebuild_paper_tables import exact_mcnemar_pvalue, paired_question_bootstrap
-                for comp in ("m1_stop", "m4_matched_reset"):
-                    if comp in d_scores:
-                        boot = paired_question_bootstrap(d_scores["heuristic"], d_scores[comp], n_resamples=5000, seed=42)
-                        qids = sorted(set(d_scores["heuristic"]) & set(d_scores[comp]))
-                        b = sum(1 for q in qids if d_scores["heuristic"][q] > 0.5 and d_scores[comp][q] < 0.5)
-                        c = sum(1 for q in qids if d_scores["heuristic"][q] < 0.5 and d_scores[comp][q] > 0.5)
-                        d_paired.append({
-                            "comparison": f"heuristic vs {comp}",
-                            "delta_pp": boot["delta"],
-                            "ci_low": boot["ci_low"],
-                            "ci_high": boot["ci_high"],
-                            "wins": b,
-                            "losses": c,
-                            "mcnemar_p": round(exact_mcnemar_pvalue(b, c), 4),
-                        })
+            from scripts.rebuild_paper_tables import exact_mcnemar_pvalue, paired_question_bootstrap
+            for a, b_name in (
+                ("m2_cont", "m1_stop"),
+                ("m4_cap4k", "m1_stop"),
+                ("heur_cap4k", "m1_stop"),
+                ("m7_v1_20f", "m1_stop"),
+                ("m7_v2_p6", "m1_stop"),
+                ("heur_cap4k", "m4_cap4k"),
+                ("m2_cont", "heur_cap4k"),
+                ("heuristic", "m1_stop"),
+                ("heuristic", "m4_matched_reset"),
+            ):
+                if a in d_scores and b_name in d_scores and len(d_scores[a]) == 500 and len(d_scores[b_name]) == 500:
+                    boot = paired_question_bootstrap(d_scores[a], d_scores[b_name], n_resamples=5000, seed=42)
+                    qids = sorted(set(d_scores[a]) & set(d_scores[b_name]))
+                    b = sum(1 for q in qids if d_scores[a][q] > 0.5 and d_scores[b_name][q] < 0.5)
+                    c = sum(1 for q in qids if d_scores[a][q] < 0.5 and d_scores[b_name][q] > 0.5)
+                    d_paired.append({
+                        "comparison": f"{a} vs {b_name}",
+                        "delta_pp": boot["delta"],
+                        "ci_low": boot["ci_low"],
+                        "ci_high": boot["ci_high"],
+                        "wins": b,
+                        "losses": c,
+                        "mcnemar_p": round(exact_mcnemar_pvalue(b, c), 4),
+                    })
             stage_d_summary = {
                 "dataset": "MATH-500 (Full Test, Seed 42)",
                 "methods": d_methods,
@@ -357,6 +430,7 @@ def build_dashboard_snapshot(root: Path) -> dict[str, Any]:
         "paired_tests": baseline_json.get("paired_tests", {}),
         "math500_paired_tests": math_json.get("paired_tests", {}),
         "stage_b_dev200": stage_b_summary,
+        "stage_c_train500": stage_c_summary,
         "stage_d_math500": stage_d_summary,
         "limitations": limitations,
     }

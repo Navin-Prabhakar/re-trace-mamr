@@ -1,0 +1,107 @@
+{
+  "best_config": {
+    "lambda": 0.2,
+    "tau": 0.02,
+    "val_accuracy": 0.475,
+    "val_mean_extra_tokens": 1078.62,
+    "val_mse": 0.210603
+  },
+  "feature_subset_name": "parity6",
+  "feature_subset": [
+    "disagreement_score",
+    "checkpoint_verification_status",
+    "checkpoint_eligibility",
+    "recent_error_flag",
+    "has_valid_answer",
+    "token_usage_before_action"
+  ],
+  "input_dim": 13,
+  "train_states": 400,
+  "val_states": 100,
+  "sweep_results": [
+    {
+      "lambda": 0.0,
+      "tau": 0.0,
+      "val_accuracy": 0.465,
+      "val_mean_extra_tokens": 1505.77,
+      "val_mse": 0.196442
+    },
+    {
+      "lambda": 0.0,
+      "tau": 0.02,
+      "val_accuracy": 0.465,
+      "val_mean_extra_tokens": 1505.77,
+      "val_mse": 0.196442
+    },
+    {
+      "lambda": 0.0,
+      "tau": 0.05,
+      "val_accuracy": 0.465,
+      "val_mean_extra_tokens": 1505.77,
+      "val_mse": 0.196442
+    },
+    {
+      "lambda": 0.05,
+      "tau": 0.0,
+      "val_accuracy": 0.465,
+      "val_mean_extra_tokens": 1505.77,
+      "val_mse": 0.199953
+    },
+    {
+      "lambda": 0.05,
+      "tau": 0.02,
+      "val_accuracy": 0.465,
+      "val_mean_extra_tokens": 1505.77,
+      "val_mse": 0.199953
+    },
+    {
+      "lambda": 0.05,
+      "tau": 0.05,
+      "val_accuracy": 0.465,
+      "val_mean_extra_tokens": 1505.77,
+      "val_mse": 0.199953
+    },
+    {
+      "lambda": 0.1,
+      "tau": 0.0,
+      "val_accuracy": 0.465,
+      "val_mean_extra_tokens": 1505.77,
+      "val_mse": 0.203613
+    },
+    {
+      "lambda": 0.1,
+      "tau": 0.02,
+      "val_accuracy": 0.465,
+      "val_mean_extra_tokens": 1505.77,
+      "val_mse": 0.203613
+    },
+    {
+      "lambda": 0.1,
+      "tau": 0.05,
+      "val_accuracy": 0.475,
+      "val_mean_extra_tokens": 1126.23,
+      "val_mse": 0.203613
+    },
+    {
+      "lambda": 0.2,
+      "tau": 0.0,
+      "val_accuracy": 0.47,
+      "val_mean_extra_tokens": 1511.36,
+      "val_mse": 0.210603
+    },
+    {
+      "lambda": 0.2,
+      "tau": 0.02,
+      "val_accuracy": 0.475,
+      "val_mean_extra_tokens": 1078.62,
+      "val_mse": 0.210603
+    },
+    {
+      "lambda": 0.2,
+      "tau": 0.05,
+      "val_accuracy": 0.45,
+      "val_mean_extra_tokens": 495.99,
+      "val_mse": 0.210603
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "best_config": {
+    "lambda": 0.1,
+    "tau": 0.0,
+    "val_accuracy": 0.475,
+    "val_mean_extra_tokens": 867.85,
+    "val_mse": 0.18405
+  },
+  "train_states": 400,
+  "val_states": 100,
+  "sweep_results": [
+    {
+      "lambda": 0.0,
+      "tau": 0.0,
+      "val_accuracy": 0.475,
+      "val_mean_extra_tokens": 1027.74,
+      "val_mse": 0.174594
+    },
+    {
+      "lambda": 0.0,
+      "tau": 0.02,
+      "val_accuracy": 0.45,
+      "val_mean_extra_tokens": 499.68,
+      "val_mse": 0.174594
+    },
+    {
+      "lambda": 0.0,
+      "tau": 0.05,
+      "val_accuracy": 0.44,
+      "val_mean_extra_tokens": 0.0,
+      "val_mse": 0.174594
+    },
+    {
+      "lambda": 0.05,
+      "tau": 0.0,
+      "val_accuracy": 0.475,
+      "val_mean_extra_tokens": 1004.01,
+      "val_mse": 0.179241
+    },
+    {
+      "lambda": 0.05,
+      "tau": 0.02,
+      "val_accuracy": 0.45,
+      "val_mean_extra_tokens": 499.68,
+      "val_mse": 0.179241
+    },
+    {
+      "lambda": 0.05,
+      "tau": 0.05,
+      "val_accuracy": 0.44,
+      "val_mean_extra_tokens": 0.0,
+      "val_mse": 0.179241
+    },
+    {
+      "lambda": 0.1,
+      "tau": 0.0,
+      "val_accuracy": 0.475,
+      "val_mean_extra_tokens": 867.85,
+      "val_mse": 0.18405
+    },
+    {
+      "lambda": 0.1,
+      "tau": 0.02,
+      "val_accuracy": 0.45,
+      "val_mean_extra_tokens": 499.68,
+      "val_mse": 0.18405
+    },
+    {
+      "lambda": 0.1,
+      "tau": 0.05,
+      "val_accuracy": 0.44,
+      "val_mean_extra_tokens": 0.0,
+      "val_mse": 0.18405
+    },
+    {
+      "lambda": 0.2,
+      "tau": 0.0,
+      "val_accuracy": 0.46,
+      "val_mean_extra_tokens": 574.8,
+      "val_mse": 0.194703
+    },
+    {
+      "lambda": 0.2,
+      "tau": 0.02,
+      "val_accuracy": 0.45,
+      "val_mean_extra_tokens": 499.68,
+      "val_mse": 0.194703
+    },
+    {
+      "lambda": 0.2,
+      "tau": 0.05,
+      "val_accuracy": 0.44,
+      "val_mean_extra_tokens": 0.0,
+      "val_mse": 0.194703
+    }
+  ]
+}
