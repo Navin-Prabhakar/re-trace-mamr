@@ -1,0 +1,39 @@
+{
+  "schema_version": "stage_a_v1",
+  "run_uuid": "3bb038e6-4cbd-4d38-9f6e-553fa64bbd56",
+  "created_at": "2026-12-28T03:36:02.846892+00:00",
+  "commit": "unknown",
+  "config_digest": "a7e46cc21dbc1963",
+  "dataset_source": "data/gsm8k_test.jsonl",
+  "revision": "stage_d_v1",
+  "split": "test",
+  "item_hash": "3d6c7eb9c94d0f23",
+  "seed_derivation": {
+    "seed": 42,
+    "start_idx": 990,
+    "end_idx": 1319
+  },
+  "model_id": "/scratch/navinp_iitp/models/Qwen2.5-3B-Instruct",
+  "tokenizer_id": "/scratch/navinp_iitp/models/Qwen2.5-3B-Instruct",
+  "actual_backend": "huggingface",
+  "prompt_hashes": {
+    "meta": "default",
+    "reasoner": "default"
+  },
+  "generation_settings": {
+    "method": "m1_stop",
+    "max_turns": 4,
+    "token_budget": 4096,
+    "memory_k": 3
+  },
+  "device": "cuda",
+  "library_versions": {
+    "python": "3.10.13",
+    "torch": "2.2.1",
+    "transformers": "4.48.3",
+    "datasets": "4.0.0",
+    "sympy": "1.14.0",
+    "numpy": "1.26.4",
+    "scikit-learn": "not_installed"
+  }
+}

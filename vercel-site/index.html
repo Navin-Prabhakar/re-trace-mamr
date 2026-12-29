@@ -667,6 +667,33 @@
     <article class="card accent-cyan" style="grid-column: 1 / -1;">
       <div class="sec-head">
         <div>
+          <h2>Stage D: Full GSM8K Strict-4k Matrix (N = 1,319)</h2>
+          <p>Seed 42 on frozen Qwen2.5-3B-Instruct (headroom regime: 0.0–0.8% timeouts)</p>
+        </div>
+        <span class="badge ok" id="stage-d-gsm-badge">Pending</span>
+      </div>
+      <div class="table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th scope="col">Method</th>
+              <th scope="col">Cap</th>
+              <th scope="col">Pass@1</th>
+              <th scope="col">Mean Tok</th>
+              <th scope="col">TO</th>
+              <th scope="col">Rep / Harm</th>
+              <th scope="col">Cont / Rev / RB / RS</th>
+            </tr>
+          </thead>
+          <tbody id="stage-d-gsm-tbody"></tbody>
+        </table>
+      </div>
+      <p class="note-line" id="stage-d-gsm-note"></p>
+    </article>
+
+    <article class="card accent-cyan" style="grid-column: 1 / -1;">
+      <div class="sec-head">
+        <div>
           <h2>Stage D: Full MATH-500 Strict-4k Matrix (N = 500)</h2>
           <p>Seed 42 on frozen Qwen2.5-3B-Instruct (strict 4,096 token cap + pre-cap comparison)</p>
         </div>
@@ -1229,6 +1256,24 @@ function render(data) {
 
   document.getElementById("limits-list").innerHTML = (data.limitations || []).map((txt) => `<li>${txt}</li>`).join("");
   document.getElementById("footer-ts").textContent = `Data snapshot updated: ${snap.last_updated_local || "unknown"}`;
+
+  // Stage D (Full GSM8K N=1,319 strict-4k matrix)
+  const stageG = data.stage_d_gsm8k || {};
+  const gMethods = stageG.methods || [];
+  if (gMethods.length) {
+    document.getElementById("stage-d-gsm-badge").textContent = `${gMethods.length} runs · N=${gMethods[0].n}`;
+    document.getElementById("stage-d-gsm-tbody").innerHTML = gMethods.map((r) => `<tr>
+      <td class="strong">${titleCase(r.method)}</td>
+      <td class="mono">${r.cap || "—"}</td>
+      <td class="mono">${r.pass_at_1_pct.toFixed(2)}%</td>
+      <td class="mono">${r.mean_tokens.toFixed(1)}</td>
+      <td class="mono">${r.timeouts ?? "—"}</td>
+      <td class="mono">+${r.repairs} / -${r.harms}</td>
+      <td class="mono">${r.continues ?? 0} / ${r.revisions} / ${r.rollbacks} / ${r.restarts}</td>
+    </tr>`).join("");
+    const gPaired = (stageG.paired_tests || []).map((p) => `${p.comparison}: ${p.delta_pp >= 0 ? "+" : ""}${p.delta_pp.toFixed(2)} pp (95% CI [${p.ci_low.toFixed(2)}, ${p.ci_high.toFixed(2)}], ${p.wins}/${p.losses}, p=${p.mcnemar_p.toFixed(4)})`);
+    document.getElementById("stage-d-gsm-note").textContent = gPaired.join(" · ");
+  }
 
   // Stage D (Full MATH-500 N=500 strict-4k matrix)
   const stageD = data.stage_d_math500 || {};

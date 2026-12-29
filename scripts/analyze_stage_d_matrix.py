@@ -24,6 +24,7 @@ from scripts.rebuild_paper_tables import exact_mcnemar_pvalue, paired_question_b
 BRANCH_ACTIONS = ("STOP", "CONTINUE", "REVISE_LAST", "ROLLBACK_1", "FULL_RESTART")
 
 STAGE_D_SPECS: List[Tuple[str, str, str, str]] = [
+    ("m0_direct", "M0 Direct", "m0_direct_s42_p*", "strict 4k"),
     ("m1_stop", "M1 Stop", "m1_stop_s42_p*", "strict 4k"),
     ("m2_cont", "M2 Continue-Only", "m2_cont_s42_p*", "strict 4k"),
     ("m4_cap4k", "M4 Matched Reset", "m4_cap4k_s42_p*", "strict 4k"),
@@ -32,6 +33,13 @@ STAGE_D_SPECS: List[Tuple[str, str, str, str]] = [
     ("m7_v2_p6", "M7v2 (parity6)", "m7_p6_s42_p*", "strict 4k"),
     ("m4_precap", "M4 Matched (pre-cap)", "m4_matched_reset_s42_p*", "pre-cap"),
     ("heur_precap", "Heuristic (pre-cap)", "heuristic_s42_p*", "pre-cap"),
+]
+
+GSM8K_SPECS: List[Tuple[str, str, str, str]] = [
+    ("m1_stop", "M1 Stop", "m1_stop_s42_p*", "strict 4k"),
+    ("m2_cont", "M2 Continue-Only", "continue_only_s42_p*", "strict 4k"),
+    ("m4_match", "M4 Matched Reset", "m4_matched_reset_s42_p*", "strict 4k"),
+    ("heuristic", "Heuristic ReTrace", "heuristic_s42_p*", "strict 4k"),
 ]
 
 
@@ -106,11 +114,18 @@ def summarize_branches(paths: List[Path], label: str) -> Dict[str, Any]:
     }
 
 
-def analyze_stage_d(stage_d_dir: Path, n_resamples: int = 50000, seed: int = 42) -> Dict[str, Any]:
+def analyze_stage_d(
+    stage_d_dir: Path,
+    specs: List[Tuple[str, str, str, str]] = STAGE_D_SPECS,
+    pairs_to_run: Optional[List[Tuple[str, str]]] = None,
+    expected_n: int = 500,
+    n_resamples: int = 50000,
+    seed: int = 42,
+) -> Dict[str, Any]:
     methods: List[Dict[str, Any]] = []
     scores: Dict[str, Dict[str, float]] = {}
 
-    for key, label, pattern, cap_label in STAGE_D_SPECS:
+    for key, label, pattern, cap_label in specs:
         g_files = sorted(stage_d_dir.glob(f"{pattern}/grades.jsonl"))
         t_files = sorted(stage_d_dir.glob(f"{pattern}/turns.jsonl"))
         d_files = sorted(stage_d_dir.glob(f"{pattern}/decisions.jsonl"))
@@ -176,21 +191,24 @@ def analyze_stage_d(stage_d_dir: Path, n_resamples: int = 50000, seed: int = 42)
             "transitions": dict(sorted(tr.items())),
         })
 
-    pairs_to_run = [
-        ("m2_cont", "m1_stop"),
-        ("m4_cap4k", "m1_stop"),
-        ("heur_cap4k", "m1_stop"),
-        ("m7_v1_20f", "m1_stop"),
-        ("m7_v2_p6", "m1_stop"),
-        ("heur_cap4k", "m4_cap4k"),
-        ("m2_cont", "heur_cap4k"),
-        ("m2_cont", "m4_cap4k"),
-        ("m2_cont", "m7_v2_p6"),
-        ("m7_v1_20f", "m7_v2_p6"),
-    ]
+    if pairs_to_run is None:
+        pairs_to_run = [
+            ("m1_stop", "m0_direct"),
+            ("m2_cont", "m0_direct"),
+            ("m2_cont", "m1_stop"),
+            ("m4_cap4k", "m1_stop"),
+            ("heur_cap4k", "m1_stop"),
+            ("m7_v1_20f", "m1_stop"),
+            ("m7_v2_p6", "m1_stop"),
+            ("heur_cap4k", "m4_cap4k"),
+            ("m2_cont", "heur_cap4k"),
+            ("m2_cont", "m4_cap4k"),
+            ("m2_cont", "m7_v2_p6"),
+            ("m7_v1_20f", "m7_v2_p6"),
+        ]
     paired: List[Dict[str, Any]] = []
     for a, b in pairs_to_run:
-        if a in scores and b in scores and len(scores[a]) == 500 and len(scores[b]) == 500:
+        if a in scores and b in scores and len(scores[a]) == expected_n and len(scores[b]) == expected_n:
             boot = paired_question_bootstrap(scores[a], scores[b], n_resamples=n_resamples, seed=seed)
             qids = sorted(set(scores[a]) & set(scores[b]))
             w = sum(1 for q in qids if scores[a][q] > 0.5 and scores[b][q] < 0.5)
@@ -208,7 +226,7 @@ def analyze_stage_d(stage_d_dir: Path, n_resamples: int = 50000, seed: int = 42)
                 "mcnemar_p": p,
             })
 
-    return {"methods": methods, "paired": paired}
+    return {"methods": methods, "paired": paired, "_scores": scores}
 
 
 def emit_stage_d_tex(data: Dict[str, Any], out_path: Path) -> None:
@@ -231,8 +249,11 @@ def emit_stage_d_tex(data: Dict[str, Any], out_path: Path) -> None:
             f"& {a.get('CONTINUE',0)} / {a.get('REVISE_LAST',0)} / {a.get('ROLLBACK_1',0)} / {a.get('FULL_RESTART',0)} \\\\"
         )
     if data["paired"]:
+        n_q = data["methods"][0]["n"] if data["methods"] else 0
         lines.append(r"\midrule")
-        lines.append(r"\multicolumn{11}{@{}l}{\emph{Paired contrasts ($N=500$, $50{,}000$ question-level bootstrap resamples; exact two-sided McNemar $p$):}} \\")
+        lines.append(
+            f"\\multicolumn{{11}}{{@{{}}l}}{{\\emph{{Paired contrasts ($N={n_q:,}$, $50{{,}}000$ question-level bootstrap resamples; exact two-sided McNemar $p$):}}}} \\\\"
+        )
         for p in data["paired"]:
             a_tex = p["a"].replace("_", r"\_")
             b_tex = p["b"].replace("_", r"\_")
@@ -301,21 +322,64 @@ def main() -> None:
         "Pooled dev_200 + train500",
     )
     stage_d = analyze_stage_d(root / "results/stage_d")
+    math_scores = stage_d.pop("_scores", {})
+
+    gsm8k = analyze_stage_d(
+        root / "results/stage_d_gsm8k",
+        specs=GSM8K_SPECS,
+        pairs_to_run=[
+            ("heuristic", "m1_stop"),
+            ("heuristic", "m2_cont"),
+            ("heuristic", "m4_match"),
+            ("m4_match", "m1_stop"),
+            ("m2_cont", "m1_stop"),
+            ("m4_match", "m2_cont"),
+        ],
+        expected_n=1319,
+    )
+    gsm_scores = gsm8k.pop("_scores", {})
+
+    # Pooled N=1,819 matched-trigger ROLLBACK_1 vs FULL_RESTART contrast (strict 4k)
+    pooled_rb_rs: Dict[str, Any] = {}
+    if "heur_cap4k" in math_scores and "m4_cap4k" in math_scores and "heuristic" in gsm_scores and "m4_match" in gsm_scores:
+        pool_h = {f"m:{k}": v for k, v in math_scores["heur_cap4k"].items()}
+        pool_h.update({f"g:{k}": v for k, v in gsm_scores["heuristic"].items()})
+        pool_m = {f"m:{k}": v for k, v in math_scores["m4_cap4k"].items()}
+        pool_m.update({f"g:{k}": v for k, v in gsm_scores["m4_match"].items()})
+        boot = paired_question_bootstrap(pool_h, pool_m, n_resamples=50000, seed=42)
+        qids = sorted(set(pool_h) & set(pool_m))
+        w = sum(1 for q in qids if pool_h[q] > 0.5 and pool_m[q] < 0.5)
+        l = sum(1 for q in qids if pool_h[q] < 0.5 and pool_m[q] > 0.5)
+        pooled_rb_rs = {
+            "n_questions": len(qids),
+            "delta_pp": boot["delta"],
+            "ci_low": boot["ci_low"],
+            "ci_high": boot["ci_high"],
+            "wins": w,
+            "losses": l,
+            "ties": len(qids) - w - l,
+            "mcnemar_p": exact_mcnemar_pvalue(w, l),
+        }
 
     payload = {
         "stage_b_dev200": stage_b,
         "stage_c_train500": stage_c,
         "pooled_700": pooled,
         "stage_d": stage_d,
+        "stage_d_gsm8k": gsm8k,
+        "pooled_heur_vs_m4_1819": pooled_rb_rs,
     }
     out_json = root / "results/stage_d_matrix_summary.json"
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_json.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
     emit_stage_d_tex(stage_d, root / "paper/tables/stage_d_strict4k.tex")
+    emit_stage_d_tex(gsm8k, root / "paper/tables/stage_d_gsm8k.tex")
     emit_branch_tex([s for s in (stage_b, stage_c, pooled) if s], root / "paper/tables/stage_c_branches.tex")
-    print(f"Wrote {out_json}, paper/tables/stage_d_strict4k.tex, and paper/tables/stage_c_branches.tex")
-    print(f"Stage D methods found: {[m['key'] + '(' + str(m['n']) + ')' for m in stage_d['methods']]}")
+    print(f"Wrote {out_json}, stage_d_strict4k.tex, stage_d_gsm8k.tex, stage_c_branches.tex")
+    print(f"MATH-500 methods: {[m['key'] + '(' + str(m['n']) + ')' for m in stage_d['methods']]}")
+    print(f"GSM8K methods   : {[m['key'] + '(' + str(m['n']) + ')' for m in gsm8k['methods']]}")
+    print(f"Pooled N=1819 Heur vs M4: {pooled_rb_rs}")
 
 
 if __name__ == "__main__":

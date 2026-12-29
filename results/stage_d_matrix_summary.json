@@ -392,6 +392,37 @@
   "stage_d": {
     "methods": [
       {
+        "key": "m0_direct",
+        "label": "M0 Direct",
+        "cap": "strict 4k",
+        "n": 500,
+        "hits": 297,
+        "pass_at_1_pct": 59.4,
+        "mean_tokens": 1079.8,
+        "p50_tokens": 1008,
+        "p95_tokens": 1955,
+        "max_tokens": 2048,
+        "over_4096": 0,
+        "total_tokens": 539884,
+        "p50_lat_s": 36.6,
+        "p95_lat_s": 79.3,
+        "gpu_hours": 10.89,
+        "mean_turns": 1.0,
+        "timeouts": 0,
+        "eligible_decisions": 154,
+        "total_decisions": 500,
+        "repairs": 0,
+        "harms": 0,
+        "actions": {
+          "FINISH": 500
+        },
+        "transitions": {
+          "C->C": 297,
+          "M->M": 17,
+          "W->W": 186
+        }
+      },
+      {
         "key": "m1_stop",
         "label": "M1 Stop",
         "cap": "strict 4k",
@@ -707,6 +738,28 @@
     ],
     "paired": [
       {
+        "a": "m1_stop",
+        "b": "m0_direct",
+        "delta_pp": 1.6,
+        "ci_low": 0.4,
+        "ci_high": 3.0,
+        "wins": 10,
+        "losses": 2,
+        "ties": 488,
+        "mcnemar_p": 0.03857421875
+      },
+      {
+        "a": "m2_cont",
+        "b": "m0_direct",
+        "delta_pp": 3.2,
+        "ci_low": 0.6,
+        "ci_high": 5.8,
+        "wins": 31,
+        "losses": 15,
+        "ties": 454,
+        "mcnemar_p": 0.02589608179323477
+      },
+      {
         "a": "m2_cont",
         "b": "m1_stop",
         "delta_pp": 1.6,
@@ -817,5 +870,234 @@
         "mcnemar_p": 0.000755890272456333
       }
     ]
+  },
+  "stage_d_gsm8k": {
+    "methods": [
+      {
+        "key": "m1_stop",
+        "label": "M1 Stop",
+        "cap": "strict 4k",
+        "n": 1319,
+        "hits": 1084,
+        "pass_at_1_pct": 82.18,
+        "mean_tokens": 541.9,
+        "p50_tokens": 497,
+        "p95_tokens": 947,
+        "max_tokens": 2048,
+        "over_4096": 0,
+        "total_tokens": 714728,
+        "p50_lat_s": 17.6,
+        "p95_lat_s": 171.1,
+        "gpu_hours": 12.7,
+        "mean_turns": 1.01,
+        "timeouts": 0,
+        "eligible_decisions": 1112,
+        "total_decisions": 1329,
+        "repairs": 8,
+        "harms": 0,
+        "actions": {
+          "FINISH": 1319,
+          "CONTINUE": 10
+        },
+        "transitions": {
+          "C->C": 1076,
+          "M->C": 8,
+          "M->W": 2,
+          "W->W": 233
+        }
+      },
+      {
+        "key": "m2_cont",
+        "label": "M2 Continue-Only",
+        "cap": "strict 4k",
+        "n": 1319,
+        "hits": 1096,
+        "pass_at_1_pct": 83.09,
+        "mean_tokens": 909.6,
+        "p50_tokens": 822,
+        "p95_tokens": 1761,
+        "max_tokens": 3911,
+        "over_4096": 0,
+        "total_tokens": 1199726,
+        "p50_lat_s": 28.2,
+        "p95_lat_s": 67.4,
+        "gpu_hours": 13.73,
+        "mean_turns": 1.69,
+        "timeouts": 0,
+        "eligible_decisions": 1885,
+        "total_decisions": 2233,
+        "repairs": 49,
+        "harms": 24,
+        "actions": {
+          "FINISH": 1319,
+          "CONTINUE": 914
+        },
+        "transitions": {
+          "C->C": 1047,
+          "C->W": 24,
+          "M->C": 9,
+          "M->W": 2,
+          "W->C": 40,
+          "W->W": 197
+        }
+      },
+      {
+        "key": "m4_match",
+        "label": "M4 Matched Reset",
+        "cap": "strict 4k",
+        "n": 1319,
+        "hits": 1108,
+        "pass_at_1_pct": 84.0,
+        "mean_tokens": 1093.5,
+        "p50_tokens": 875,
+        "p95_tokens": 2667,
+        "max_tokens": 4096,
+        "over_4096": 0,
+        "total_tokens": 1442300,
+        "p50_lat_s": 27.1,
+        "p95_lat_s": 82.2,
+        "gpu_hours": 12.32,
+        "mean_turns": 1.97,
+        "timeouts": 11,
+        "eligible_decisions": 2057,
+        "total_decisions": 2595,
+        "repairs": 61,
+        "harms": 25,
+        "actions": {
+          "FINISH": 1319,
+          "CONTINUE": 800,
+          "REVISE_LAST": 222,
+          "FULL_RESTART": 254
+        },
+        "transitions": {
+          "C->C": 1047,
+          "C->M": 2,
+          "C->W": 23,
+          "M->C": 8,
+          "M->W": 3,
+          "W->C": 53,
+          "W->M": 10,
+          "W->W": 173
+        }
+      },
+      {
+        "key": "heuristic",
+        "label": "Heuristic ReTrace",
+        "cap": "strict 4k",
+        "n": 1319,
+        "hits": 1114,
+        "pass_at_1_pct": 84.46,
+        "mean_tokens": 1088.8,
+        "p50_tokens": 875,
+        "p95_tokens": 2642,
+        "max_tokens": 4096,
+        "over_4096": 0,
+        "total_tokens": 1436168,
+        "p50_lat_s": 31.3,
+        "p95_lat_s": 95.8,
+        "gpu_hours": 17.59,
+        "mean_turns": 1.96,
+        "timeouts": 10,
+        "eligible_decisions": 2050,
+        "total_decisions": 2587,
+        "repairs": 61,
+        "harms": 19,
+        "actions": {
+          "FINISH": 1319,
+          "CONTINUE": 783,
+          "REVISE_LAST": 222,
+          "ROLLBACK_1": 90,
+          "FULL_RESTART": 173
+        },
+        "transitions": {
+          "C->C": 1053,
+          "C->M": 1,
+          "C->W": 18,
+          "M->C": 8,
+          "M->W": 3,
+          "W->C": 53,
+          "W->M": 9,
+          "W->W": 174
+        }
+      }
+    ],
+    "paired": [
+      {
+        "a": "heuristic",
+        "b": "m1_stop",
+        "delta_pp": 2.27,
+        "ci_low": 0.99,
+        "ci_high": 3.56,
+        "wins": 52,
+        "losses": 22,
+        "ties": 1245,
+        "mcnemar_p": 0.0006428073490507031
+      },
+      {
+        "a": "heuristic",
+        "b": "m2_cont",
+        "delta_pp": 1.36,
+        "ci_low": 0.38,
+        "ci_high": 2.35,
+        "wins": 32,
+        "losses": 14,
+        "ties": 1273,
+        "mcnemar_p": 0.011351591436778108
+      },
+      {
+        "a": "heuristic",
+        "b": "m4_match",
+        "delta_pp": 0.45,
+        "ci_low": 0.0,
+        "ci_high": 0.91,
+        "wins": 8,
+        "losses": 2,
+        "ties": 1309,
+        "mcnemar_p": 0.109375
+      },
+      {
+        "a": "m4_match",
+        "b": "m1_stop",
+        "delta_pp": 1.82,
+        "ci_low": 0.53,
+        "ci_high": 3.18,
+        "wins": 52,
+        "losses": 28,
+        "ties": 1239,
+        "mcnemar_p": 0.00968284992305757
+      },
+      {
+        "a": "m2_cont",
+        "b": "m1_stop",
+        "delta_pp": 0.91,
+        "ci_low": -0.3,
+        "ci_high": 2.12,
+        "wins": 40,
+        "losses": 28,
+        "ties": 1251,
+        "mcnemar_p": 0.1818100545355934
+      },
+      {
+        "a": "m4_match",
+        "b": "m2_cont",
+        "delta_pp": 0.91,
+        "ci_low": -0.15,
+        "ci_high": 1.97,
+        "wins": 32,
+        "losses": 20,
+        "ties": 1267,
+        "mcnemar_p": 0.12634707581392135
+      }
+    ]
+  },
+  "pooled_heur_vs_m4_1819": {
+    "n_questions": 1819,
+    "delta_pp": 0.6,
+    "ci_low": 0.16,
+    "ci_high": 1.1,
+    "wins": 15,
+    "losses": 4,
+    "ties": 1800,
+    "mcnemar_p": 0.0192108154296875
   }
 }

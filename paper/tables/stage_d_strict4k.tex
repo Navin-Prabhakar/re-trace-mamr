@@ -4,6 +4,7 @@
 \toprule
 Method & Cap & Hits/$N$ & Pass@1 & Mean Tok. & p50/p95 Tok. & Max ($>$4k) & TO & GPU-h & Rep / Harm & Cont / Rev / RB1 / RS \\
 \midrule
+M0 Direct & strict 4k & 297/500 & 59.40\% & 1079.8 & 1008/1955 & 2048 (0) & 0 & 10.89 & 0 / 0 & 0 / 0 / 0 / 0 \\
 M1 Stop & strict 4k & 305/500 & 61.00\% & 1136.3 & 1009/1975 & 4096 (0) & 3 & 5.57 & 6 / 0 & 18 / 0 / 0 / 0 \\
 M2 Continue-Only & strict 4k & 313/500 & 62.60\% & 1726.7 & 1303/4096 & 4096 (0) & 52 & 9.73 & 29 / 15 & 305 / 0 / 0 / 0 \\
 M4 Matched Reset & strict 4k & 254/500 & 50.80\% & 2832.1 & 3320/4096 & 4096 (0) & 167 & 13.64 & 26 / 71 & 104 / 349 / 0 / 455 \\
@@ -14,6 +15,8 @@ M4 Matched (pre-cap) & pre-cap & 306/500 & 61.20\% & 3070.8 & 3320/5306 & 5934 (
 Heuristic (pre-cap) & pre-cap & 305/500 & 61.00\% & 3077.5 & 3332/5274 & 5934 (169) & 174 & 14.76 & 43 / 37 & 103 / 349 / 37 / 423 \\
 \midrule
 \multicolumn{11}{@{}l}{\emph{Paired contrasts ($N=500$, $50{,}000$ question-level bootstrap resamples; exact two-sided McNemar $p$):}} \\
+\multicolumn{11}{@{}l}{\quad \texttt{m1\_stop} vs.\ \texttt{m0\_direct}: $\Delta = +1.60$~pp $[+0.40, +3.00]$, W/L $= 10/2$, ties $= 488$, $p = 0.0386$} \\
+\multicolumn{11}{@{}l}{\quad \texttt{m2\_cont} vs.\ \texttt{m0\_direct}: $\Delta = +3.20$~pp $[+0.60, +5.80]$, W/L $= 31/15$, ties $= 454$, $p = 0.0259$} \\
 \multicolumn{11}{@{}l}{\quad \texttt{m2\_cont} vs.\ \texttt{m1\_stop}: $\Delta = +1.60$~pp $[-0.80, +4.00]$, W/L $= 23/15$, ties $= 462$, $p = 0.2559$} \\
 \multicolumn{11}{@{}l}{\quad \texttt{m4\_cap4k} vs.\ \texttt{m1\_stop}: $\Delta = -10.20$~pp $[-14.00, -6.40]$, W/L $= 24/75$, ties $= 401$, $p < 10^{-4}$} \\
 \multicolumn{11}{@{}l}{\quad \texttt{heur\_cap4k} vs.\ \texttt{m1\_stop}: $\Delta = -9.20$~pp $[-13.00, -5.60]$, W/L $= 23/69$, ties $= 408$, $p < 10^{-4}$} \\

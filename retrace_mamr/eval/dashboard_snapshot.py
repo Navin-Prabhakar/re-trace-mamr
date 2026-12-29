@@ -251,6 +251,7 @@ def build_dashboard_snapshot(root: Path) -> dict[str, Any]:
 
     if stage_d_dir.exists():
         d_specs = (
+            ("m0_direct", "m0_direct_s42_p*", "strict 4k"),
             ("m1_stop", "m1_stop_s42_p*", "strict 4k"),
             ("m2_cont", "m2_cont_s42_p*", "strict 4k"),
             ("m4_cap4k", "m4_cap4k_s42_p*", "strict 4k"),
@@ -306,6 +307,8 @@ def build_dashboard_snapshot(root: Path) -> dict[str, Any]:
             d_paired: List[Dict[str, Any]] = []
             from scripts.rebuild_paper_tables import exact_mcnemar_pvalue, paired_question_bootstrap
             for a, b_name in (
+                ("m1_stop", "m0_direct"),
+                ("m2_cont", "m0_direct"),
                 ("m2_cont", "m1_stop"),
                 ("m4_cap4k", "m1_stop"),
                 ("heur_cap4k", "m1_stop"),
@@ -334,6 +337,79 @@ def build_dashboard_snapshot(root: Path) -> dict[str, Any]:
                 "dataset": "MATH-500 (Full Test, Seed 42)",
                 "methods": d_methods,
                 "paired_tests": d_paired,
+            }
+
+    stage_d_gsm8k_dir = root / "results" / "stage_d_gsm8k"
+    stage_d_gsm8k_summary: Dict[str, Any] = {}
+    if stage_d_gsm8k_dir.exists():
+        g_methods: List[Dict[str, Any]] = []
+        g_scores: Dict[str, Dict[str, float]] = {}
+        for m, pat in (
+            ("m1_stop", "m1_stop_s42_p*"),
+            ("m2_cont", "continue_only_s42_p*"),
+            ("m4_matched_reset", "m4_matched_reset_s42_p*"),
+            ("heuristic", "heuristic_s42_p*"),
+        ):
+            g_files = sorted(stage_d_gsm8k_dir.glob(f"{pat}/grades.jsonl"))
+            t_files = sorted(stage_d_gsm8k_dir.glob(f"{pat}/turns.jsonl"))
+            d_files = sorted(stage_d_gsm8k_dir.glob(f"{pat}/decisions.jsonl"))
+            if not g_files:
+                continue
+            grades = [r for p in g_files for r in _read_jsonl(p)]
+            turns = [r for p in t_files for r in _read_jsonl(p)]
+            decs = [r for p in d_files for r in _read_jsonl(p)]
+            g_scores[m] = {str(g["question_id"]): (1.0 if g.get("final_correctness") else 0.0) for g in grades}
+            ep_tok: Dict[str, int] = {}
+            for t in turns:
+                ep = str(t.get("episode_id"))
+                ep_tok[ep] = ep_tok.get(ep, 0) + int(t.get("tokens_generated", 0))
+            n = len(grades)
+            acc = sum(g_scores[m].values()) / max(1, n)
+            rep = sum(1 for g in grades if not g.get("initial_correctness") and g.get("final_correctness"))
+            harm = sum(1 for g in grades if g.get("initial_correctness") and not g.get("final_correctness"))
+            to_cnt = sum(1 for g in grades if g.get("timeout"))
+            g_methods.append({
+                "method": m,
+                "cap": "strict 4k",
+                "n": n,
+                "pass_at_1_pct": round(acc * 100.0, 2),
+                "mean_tokens": round(sum(ep_tok.values()) / max(1, n), 1),
+                "timeouts": to_cnt,
+                "repairs": rep,
+                "harms": harm,
+                "continues": sum(1 for d in decs if d.get("executed_action") == "CONTINUE"),
+                "revisions": sum(1 for d in decs if d.get("executed_action") == "REVISE_LAST"),
+                "rollbacks": sum(1 for d in decs if str(d.get("executed_action", "")).startswith("ROLLBACK_")),
+                "restarts": sum(1 for d in decs if d.get("executed_action") == "FULL_RESTART"),
+            })
+        if g_methods:
+            from scripts.rebuild_paper_tables import exact_mcnemar_pvalue, paired_question_bootstrap
+            g_paired: List[Dict[str, Any]] = []
+            for a, b_name in (
+                ("heuristic", "m1_stop"),
+                ("heuristic", "m2_cont"),
+                ("heuristic", "m4_matched_reset"),
+                ("m4_matched_reset", "m1_stop"),
+                ("m2_cont", "m1_stop"),
+            ):
+                if a in g_scores and b_name in g_scores and len(g_scores[a]) == 1319 and len(g_scores[b_name]) == 1319:
+                    boot = paired_question_bootstrap(g_scores[a], g_scores[b_name], n_resamples=5000, seed=42)
+                    qids = sorted(set(g_scores[a]) & set(g_scores[b_name]))
+                    w = sum(1 for q in qids if g_scores[a][q] > 0.5 and g_scores[b_name][q] < 0.5)
+                    l = sum(1 for q in qids if g_scores[a][q] < 0.5 and g_scores[b_name][q] > 0.5)
+                    g_paired.append({
+                        "comparison": f"{a} vs {b_name}",
+                        "delta_pp": boot["delta"],
+                        "ci_low": boot["ci_low"],
+                        "ci_high": boot["ci_high"],
+                        "wins": w,
+                        "losses": l,
+                        "mcnemar_p": round(exact_mcnemar_pvalue(w, l), 4),
+                    })
+            stage_d_gsm8k_summary = {
+                "dataset": "GSM8K (Full Test, Seed 42)",
+                "methods": g_methods,
+                "paired_tests": g_paired,
             }
 
     tracked = [
@@ -432,5 +508,6 @@ def build_dashboard_snapshot(root: Path) -> dict[str, Any]:
         "stage_b_dev200": stage_b_summary,
         "stage_c_train500": stage_c_summary,
         "stage_d_math500": stage_d_summary,
+        "stage_d_gsm8k": stage_d_gsm8k_summary,
         "limitations": limitations,
     }

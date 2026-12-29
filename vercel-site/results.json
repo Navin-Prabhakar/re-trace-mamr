@@ -1238,6 +1238,21 @@
     "dataset": "MATH-500 (Full Test, Seed 42)",
     "methods": [
       {
+        "method": "m0_direct",
+        "cap": "strict 4k",
+        "n": 500,
+        "pass_at_1_pct": 59.4,
+        "mean_tokens": 1079.8,
+        "over_4096": 0,
+        "timeouts": 0,
+        "repairs": 0,
+        "harms": 0,
+        "continues": 0,
+        "revisions": 0,
+        "rollbacks": 0,
+        "restarts": 0
+      },
+      {
         "method": "m1_stop",
         "cap": "strict 4k",
         "n": 500,
@@ -1360,6 +1375,24 @@
     ],
     "paired_tests": [
       {
+        "comparison": "m1_stop vs m0_direct",
+        "delta_pp": 1.6,
+        "ci_low": 0.4,
+        "ci_high": 3.0,
+        "wins": 10,
+        "losses": 2,
+        "mcnemar_p": 0.0386
+      },
+      {
+        "comparison": "m2_cont vs m0_direct",
+        "delta_pp": 3.2,
+        "ci_low": 0.6,
+        "ci_high": 5.8,
+        "wins": 31,
+        "losses": 15,
+        "mcnemar_p": 0.0259
+      },
+      {
         "comparison": "m2_cont vs m1_stop",
         "delta_pp": 1.6,
         "ci_low": -0.8,
@@ -1439,6 +1472,114 @@
         "wins": 3,
         "losses": 4,
         "mcnemar_p": 1.0
+      }
+    ]
+  },
+  "stage_d_gsm8k": {
+    "dataset": "GSM8K (Full Test, Seed 42)",
+    "methods": [
+      {
+        "method": "m1_stop",
+        "cap": "strict 4k",
+        "n": 1319,
+        "pass_at_1_pct": 82.18,
+        "mean_tokens": 541.9,
+        "timeouts": 0,
+        "repairs": 8,
+        "harms": 0,
+        "continues": 10,
+        "revisions": 0,
+        "rollbacks": 0,
+        "restarts": 0
+      },
+      {
+        "method": "m2_cont",
+        "cap": "strict 4k",
+        "n": 1319,
+        "pass_at_1_pct": 83.09,
+        "mean_tokens": 909.6,
+        "timeouts": 0,
+        "repairs": 49,
+        "harms": 24,
+        "continues": 914,
+        "revisions": 0,
+        "rollbacks": 0,
+        "restarts": 0
+      },
+      {
+        "method": "m4_matched_reset",
+        "cap": "strict 4k",
+        "n": 1319,
+        "pass_at_1_pct": 84.0,
+        "mean_tokens": 1093.5,
+        "timeouts": 11,
+        "repairs": 61,
+        "harms": 25,
+        "continues": 800,
+        "revisions": 222,
+        "rollbacks": 0,
+        "restarts": 254
+      },
+      {
+        "method": "heuristic",
+        "cap": "strict 4k",
+        "n": 1319,
+        "pass_at_1_pct": 84.46,
+        "mean_tokens": 1088.8,
+        "timeouts": 10,
+        "repairs": 61,
+        "harms": 19,
+        "continues": 783,
+        "revisions": 222,
+        "rollbacks": 90,
+        "restarts": 173
+      }
+    ],
+    "paired_tests": [
+      {
+        "comparison": "heuristic vs m1_stop",
+        "delta_pp": 2.27,
+        "ci_low": 0.99,
+        "ci_high": 3.56,
+        "wins": 52,
+        "losses": 22,
+        "mcnemar_p": 0.0006
+      },
+      {
+        "comparison": "heuristic vs m2_cont",
+        "delta_pp": 1.36,
+        "ci_low": 0.38,
+        "ci_high": 2.43,
+        "wins": 32,
+        "losses": 14,
+        "mcnemar_p": 0.0114
+      },
+      {
+        "comparison": "heuristic vs m4_matched_reset",
+        "delta_pp": 0.45,
+        "ci_low": 0.0,
+        "ci_high": 0.99,
+        "wins": 8,
+        "losses": 2,
+        "mcnemar_p": 0.1094
+      },
+      {
+        "comparison": "m4_matched_reset vs m1_stop",
+        "delta_pp": 1.82,
+        "ci_low": 0.53,
+        "ci_high": 3.18,
+        "wins": 52,
+        "losses": 28,
+        "mcnemar_p": 0.0097
+      },
+      {
+        "comparison": "m2_cont vs m1_stop",
+        "delta_pp": 0.91,
+        "ci_low": -0.3,
+        "ci_high": 2.12,
+        "wins": 40,
+        "losses": 28,
+        "mcnemar_p": 0.1818
       }
     ]
   },

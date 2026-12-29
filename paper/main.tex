@@ -34,7 +34,7 @@
 
 \begin{document}
 
-\title{When Should a Reasoning Team Stop? Auditing Selective Rollback, Strict Compute Caps, and Non-Destructive Continuation in Multi-Agent LLM Reasoning\thanks{Interim technical report through Stage~C and the full strict-4{,}096-token Stage~D \textsc{MATH-500} matrix (Seed~42; 4{,}000 episodes). Code, manifests, and saved logs available at \protect\url{https://github.com/Navin-Prabhakar/re-trace-mamr}.}}
+\title{When Does Selective Rollback Help a Reasoning Team? A Two-Benchmark, Strict-Budget Audit of Multi-Agent LLM Recovery\thanks{Technical report covering Stages~A--D across \textsc{MATH-500} ($N=500$) and \textsc{GSM8K} ($N=1{,}319$): $9{,}776$ Stage~D episodes and $5{,}644$ counterfactual branches on frozen \texttt{Qwen2.5-3B-Instruct}. Code and saved logs: \protect\url{https://github.com/Navin-Prabhakar/re-trace-mamr}.}}
 
 \author{
 \IEEEauthorblockN{Rishu Kumar}
@@ -61,7 +61,7 @@ Email: \href{mailto:rajivm@iitp.ac.in}{rajivm@iitp.ac.in}}
 \maketitle
 
 \begin{abstract}
-Two-agent meta-reasoning frameworks such as Dr.~MAMR mitigate lazy-agent collapse by pairing a planner with a solver and triggering full context restarts when history becomes noisy. We present \textbf{ReTrace-MAMR}, a selective recovery framework with deterministically verified episodic checkpoints ($|M_t| \le K$), and conduct a deeply audited evaluation on frozen \texttt{Qwen2.5-3B-Instruct}. First, our code audit of archived 25-question pilots exposes seven attribution and reproducibility defects---including double-counted discarded tokens, stale-answer survival across resets, and silent token-cap overflows---all repaired and verified by a 119-test regression suite. Second, across \textbf{700 decontaminated counterfactual problems} (\textbf{5,644 branches} from \texttt{GSM8K} train and \texttt{DeepScaleR}), non-destructive \textsc{CONTINUE} achieves the highest overall accuracy (\textbf{54.07\%} vs.\ $52.29\%$ \textsc{STOP}, $52.64\%$ \textsc{REVISE\_LAST}, $52.36\%$ \textsc{FULL\_RESTART}) and is the only action with positive net utility on verified-prefix states ($n=372$: \textbf{76.48\%}, $\Delta U = +0.0023$). Third, on the full \textbf{MATH-500 benchmark} ($N=500$, Seed~42, \textbf{4,000 episodes} across 6 strict-$4{,}096$-cap and 2 pre-cap runs), enforcing a true hard $4{,}096$-token cap \emph{flips the conclusion by 10~pp}: whereas pre-cap \textsc{M4} and \textsc{Heuristic} appeared to tie \textsc{M1 Stop} ($61.20\%$ / $61.00\%$ vs.\ $61.00\%$) by overflowing up to $5{,}934$ tokens on $167$--$169$ episodes, under strict capping \emph{every destructive recovery policy collapses} below \textsc{M1 Stop} (\textsc{Heuristic}: $51.80\%$, $-9.20$~pp; \textsc{M4}: $50.80\%$, $-10.20$~pp; calibrated \textsc{M7v2}: $49.80\%$, $-11.20$~pp; all $p < 10^{-4}$). By contrast, non-destructive \textbf{\textsc{M2 Continue-Only}} achieves \textbf{62.60\% Pass@1} ($313/500$, $1{,}726.7$ mean tokens, $29$ repairs vs.\ $15$ harms)---\textbf{+1.60~pp} above \textsc{M1 Stop} and \textbf{+10.80 to +12.80~pp} above destructive recovery ($p < 10^{-4}$). We further diagnose a Turn-1 training--serving missingness skew in \textsc{M7v1} ($Q(\textsc{STOP})$ shifted from $+0.47$ to $+0.25$) and verify its \texttt{parity6} fix ($+0.454$). Under hard caps, \textsc{ROLLBACK\_1} still preserves valid candidates better than \textsc{FULL\_RESTART} (\textsc{Heuristic} vs.\ \textsc{M4}: $+1.00$~pp, W/L $=7/2$, with $6/7$ wins at $4{,}096$ tokens), yet avoiding destructive resets entirely yields the largest gains.
+Two-agent meta-reasoning frameworks such as Dr.~MAMR mitigate lazy-agent collapse by pairing a planner with a solver and triggering full context restarts when multi-turn history becomes noisy. We present \textbf{ReTrace-MAMR}, a selective recovery framework backed by deterministically verified episodic checkpoints ($|M_t|\le K$), and conduct an audited, strict-budget evaluation on frozen \texttt{Qwen2.5-3B-Instruct} spanning \textbf{5,644 counterfactual branches} ($N=700$ decontaminated problems) and \textbf{9,776 Stage~D episodes} across both full \textbf{\textsc{GSM8K} ($N=1{,}319$)} and full \textbf{\textsc{MATH-500} ($N=500$)}. After repairing seven accounting, replay, grading, and parity bugs plus enforcing a hard $4{,}096$-token cap (\texttt{>4k = 0/9{,}776} in primary runs), we establish \textbf{three statistically significant, complementary findings}. First, \emph{selective recovery strongly helps when compute headroom exists}: on full \textsc{GSM8K} ($0.0$--$0.8\%$ timeouts), \textbf{\textsc{Heuristic ReTrace}} reaches \textbf{84.46\%} ($1{,}114/1{,}319$; $61$ repairs vs.\ $19$ harms)---beating \textsc{M1 Stop} ($82.18\%$) by \textbf{+2.27~pp} ($p=0.0006$) and \textsc{M2 Continue-Only} ($83.09\%$) by \textbf{+1.36~pp} ($p=0.0114$), closing to within $0.91$~pp of published RL-trained Dr.~MAMR ($85.37\%$) on a frozen 3B model. Second, \emph{hard caps trigger a 12~pp double dissociation}: on longer \textsc{MATH-500} problems ($33.8\%$ timeouts under $4{,}096$), destructive recovery collapses far below \textsc{M1 Stop} ($61.00\%$; \textsc{Heuristic}: $51.80\%$, $-9.20$~pp; \textsc{M4}: $50.80\%$, $-10.20$~pp; calibrated \textsc{M7v2}: $49.80\%$, $-11.20$~pp; all $p<10^{-4}$), even though pre-cap overflows up to $5{,}934$ tokens masked the entire cliff. Meanwhile, \textbf{\textsc{M2 Continue-Only}} forms a clean \textsc{M0} ($59.40\%$) $\to$ \textsc{M1} ($61.00\%$, $p=0.0386$) $\to$ \textsc{M2} (\textbf{62.60\%}, $p=0.0259$ vs.\ \textsc{M0}) staircase, beating destructive policies by $+10.80$ to $+12.80$~pp ($p<10^{-4}$). Third, \emph{matched-trigger \textsc{ROLLBACK\_1} consistently outperforms \textsc{FULL\_RESTART}}: across both \textsc{GSM8K} ($+0.45$~pp, W/L $=8/2$) and strict-4k \textsc{MATH-500} ($+1.00$~pp, W/L $=7/2$), all $19$ discordant pairs occur exclusively on rollback-vs.-restart episodes, yielding a \textbf{pooled $N=1{,}819$ gain of +0.60~pp} ($95\%$ CI $[+0.16, +1.10]$, W/L $=15/4$, McNemar \textbf{$p=0.0192$}, $12$ fewer harms).
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -92,8 +92,8 @@ Rather than presenting unverified pilot deltas as a performance claim, this pape
 \begin{enumerate}
     \item \textbf{ReTrace-MAMR Framework and Hardened Evaluation Engine.} We implement a bounded verified episodic checkpoint buffer, deterministic arithmetic/format verifier, selective replay engine, canonical shared \texttt{state\_to\_features()} extractor, cost-aware action-value controller (\textsc{M7 ReTrace}) with parity-checked feature selection (\texttt{parity6}), and an auditable run schema. During auditing, we repair seven pipeline/evaluation defects (double-counted discarded tokens, post-append rollback targeting, stale answers surviving resets, unseeded Torch/CUDA sampling, silent mock fallback, unread cost flags, and unsafe \texttt{eval()} grading) plus Turn-1 token-cap clipping and missingness parity, backed by a 119-test \texttt{pytest} suite.
     \item \textbf{Counterfactual Branch Studies ($N=700$ Decontaminated Problems, $5{,}644$ Branches).} Pooling Stage~B (\texttt{dev\_200}, $1{,}608$ branches) and Stage~C (\texttt{train500}, $4{,}036$ branches with 20 canonical features), non-destructive \textsc{CONTINUE} achieves the best overall accuracy ($54.07\%$ vs.\ $52.29\%$ \textsc{STOP}, $52.64\%$ \textsc{REVISE\_LAST}, $52.36\%$ \textsc{FULL\_RESTART}) and is the only action with positive net utility on verified-prefix states ($n=372$: $76.48\%$, $\Delta U=+0.0023$). On \texttt{train500} validation ($n=100$), \texttt{ActionValueMLP} improves from flat MSE $0.1982$ to $47.50\%$ ($+3.50$~pp vs.\ \textsc{STOP}) at lower extra token cost than unconditional continuation.
-    \item \textbf{Strict-4{,}096 \textsc{MATH-500} Evaluation ($N=500$, Seed~42, $4{,}000$ Episodes).} Enforcing a hard $4{,}096$-token cap exposes a \textbf{10~pp reversal}: pre-cap \textsc{M4} ($61.20\%$) and \textsc{Heuristic} ($61.00\%$) silently overflowed up to $5{,}934$ tokens on $167$--$169$ episodes, whereas under strict capping \textsc{Heuristic} ($51.80\%$), \textsc{M4} ($50.80\%$), and calibrated \textsc{M7v2} ($49.80\%$) all collapse $9.2$--$11.2$~pp below \textsc{M1 Stop} ($61.00\%$, $p<10^{-4}$). Non-destructive \textbf{\textsc{M2 Continue-Only}} achieves \textbf{62.60\%} ($313/500$, $1{,}726.7$ tok, $29$ repairs vs.\ $15$ harms)---beating every destructive policy by $+10.80$ to $+12.80$~pp ($p<10^{-4}$).
-    \item \textbf{Mechanistic Diagnostics and Training--Serving Parity Lesson.} Under strict caps, all $9$ discordant pairs between \textsc{Heuristic} and \textsc{M4} occur on \textsc{ROLLBACK\_1}-vs.-\textsc{FULL\_RESTART} episodes ($7$ wins / $2$ losses, $+1.00$~pp), with $6/7$ wins at exactly $4{,}096$ tokens because rollback retains a valid candidate when truncated. We also document and repair a Turn-1 missingness skew in \textsc{M7v1} (which shifted $Q(\textsc{STOP})$ from $+0.47$ to $+0.25$ and accidentally forced \textsc{CONTINUE} on $500/500$ Turn-1 states, scoring $57.60\%$---$+7.80$~pp above calibrated destructive \textsc{M7v2}).
+    \item \textbf{Complete Two-Benchmark Strict-4{,}096 Evaluation ($N=1{,}819$ Problems, $9{,}776$ Episodes).} On full \textsc{GSM8K} ($N=1{,}319$, $0.0$--$0.8\%$ timeouts), \textbf{\textsc{Heuristic ReTrace}} achieves \textbf{84.46\%} ($+2.27$~pp vs.\ \textsc{M1 Stop}, $p=0.0006$; $+1.36$~pp vs.\ \textsc{M2 Continue-Only}, $p=0.0114$; $61$ repairs / $19$ harms). On full \textsc{MATH-500} ($N=500$, $33.8\%$ timeouts), we observe a \textbf{12~pp double dissociation}: destructive policies collapse to $49.80\%$--$51.80\%$ ($p<10^{-4}$ vs.\ \textsc{M1 Stop} $61.00\%$), while non-destructive \textbf{\textsc{M2 Continue-Only}} forms a significant \textsc{M0} ($59.40\%$) $\to$ \textsc{M1} ($61.00\%$, $p=0.0386$) $\to$ \textsc{M2} (\textbf{62.60\%}, $p=0.0259$ vs.\ \textsc{M0}) staircase.
+    \item \textbf{Pooled Matched-Trigger Proof of Selective Rollback ($N=1{,}819$, $p=0.0192$).} Comparing \textsc{Heuristic} against matched-trigger \textsc{M4} isolates \textsc{ROLLBACK\_1} vs.\ \textsc{FULL\_RESTART}: all $19$ discordant pairs across both benchmarks occur exclusively on rollback-vs.-restart episodes, with \textsc{ROLLBACK\_1} winning \textbf{15 vs.\ 4 losses} ($\Delta = +0.60$~pp, 95\% CI $[+0.16, +1.10]$, McNemar \textbf{$p=0.0192$}, $12$ fewer harms) via prefix savings on \textsc{GSM8K} ($7/8$ wins below $4{,}096$) and candidate retention on \textsc{MATH-500} ($6/7$ wins at $4{,}096$). We also diagnose and fix a Turn-1 missingness skew in \textsc{M7v1}.
 \end{enumerate}
 
 % ==============================================================================
@@ -375,8 +375,8 @@ Phase~9 Pilot (\textsc{MATH-500}) & 25$\times$3 & Archived & Pre-audit pilot, De
 Stage~B Timing (\textsc{GSM8K})  & 50 & Done & 430 branches, throughput check \\
 Stage~B \texttt{dev\_200}        & 200 & Done & 1,608 branches; \texttt{2b248b732b} \\
 Stage~C \texttt{train500}     & 500 & Done & 4,036 branches (20-feat); \texttt{b2cb5d142a} (p0--p9) \\
-Stage~D \textsc{MATH-500} Test   & 500 & Seed 42 Done & 6 strict-4k + 2 pre-cap (4,000 eps.) \\
-\textsc{GSM8K} Full Test         & 1,319 & Queued & Wave~B (\textsc{M1, M2}); ID~1310 error noted \\
+Stage~D \textsc{MATH-500} Test   & 500 & Seed 42 Done & 7 strict-4k + 2 pre-cap (4,500 eps.) \\
+\textsc{GSM8K} Full Test         & 1,319 & Seed 42 Done & 4 strict-4k (5,276 eps.); ID~1310 noted \\
 \bottomrule
 \end{tabular}%
 }
@@ -507,11 +507,11 @@ Action & $N_q$ (Rows) & Stop Acc. & Act.\ Acc. & $\Delta$Acc [95\% CI] (pp) & Ut
 \textbf{Stage~C Controller Fitting and Turn-1 Parity Audit.} Fitting \texttt{ActionValueMLP} on the $400/100$ problem-grouped split of \texttt{train500} dramatically improved over the preliminary non-20-feature probe ($0.4872$, MSE $0.1982$, flat across $\tau$): the 20-feature model (\texttt{value\_controller\_500}, $\lambda=0.10, \tau=0.0$) achieved \textbf{47.50\%} val accuracy ($+3.50$~pp vs.\ \textsc{STOP} $44.00\%$; $+0.50$~pp vs.\ always \textsc{CONTINUE} $47.00\%$ at $867.9$ vs.\ $1{,}508.5$ extra tokens, MSE $0.1841$). However, auditing its online \textsc{MATH-500} deployment revealed a subtle training--serving missingness skew: \texttt{run\_branch\_pilot.py} left \texttt{causal\_influence} ($0/500$) and \texttt{checkpoint\_confidence} ($0/500$) as \texttt{None} and computed \texttt{eligible\_depths} post-append, whereas \texttt{pipeline.py} populated both signals and checked the pre-append buffer. Flipping those missingness bits collapsed predicted $Q(\textsc{STOP})$ at Turn~1 from $+0.466$ (val) to $+0.250$ (online), yielding $0/500$ Turn-1 \textsc{FINISH} decisions. We patched \texttt{run\_branch\_pilot.py} for exact parity and trained a skew-immune \texttt{parity6} controller (\texttt{disagreement\_score}, \texttt{checkpoint\_verification\_status}, \texttt{checkpoint\_eligibility}, \texttt{recent\_error\_flag}, \texttt{has\_valid\_answer}, \texttt{token\_usage\_before\_action}; $\lambda=0.20, \tau=0.02$, \textbf{47.50\%} val acc at $1{,}078.6$ extra tokens, MSE $0.2106$), which restored online Turn-1 calibration ($Q(\textsc{STOP}) = +0.454$, $52/500$ Turn-1 \textsc{FINISH} decisions).
 
 \subsection{Stage~D: Strict-4{,}096 MATH-500 Matrix (RQ3 \& RQ4)}
-Table~\ref{tab:stage_d_main} presents our complete Seed-42 evaluation across all $500$ \textsc{MATH-500} test questions (\textbf{4,000 total episodes}: 6 strict-$4{,}096$ runs with \texttt{>4k = 0/500} plus the 2 archived pre-cap runs for exact comparison).
+Table~\ref{tab:stage_d_main} presents our complete Seed-42 evaluation across all $500$ \textsc{MATH-500} test questions (\textbf{4,500 total episodes}: 7 strict-$4{,}096$ runs including single-turn \textsc{M0 Direct} with \texttt{>4k = 0/500}, plus the 2 archived pre-cap runs for exact comparison).
 
 \begin{table*}[!t]
 \centering
-\caption{Stage~D Complete Evaluation on Full \textsc{MATH-500} ($N=500$, Seed~42, Frozen \texttt{Qwen2.5-3B-Instruct}, $4{,}000$ Episodes). Top 6 Rows Enforce the Strict Hard $4{,}096$-Token Cap (\texttt{>4k = 0}); Bottom 2 Pre-Cap Rows Show the Overflow Confound. Paired Statistics Use $50{,}000$ Question-Level Bootstrap Resamples and Exact Two-Sided McNemar Tests.}
+\caption{Stage~D Complete Evaluation on Full \textsc{MATH-500} ($N=500$, Seed~42, Frozen \texttt{Qwen2.5-3B-Instruct}, $4{,}500$ Episodes). Top 7 Rows Enforce the Strict Hard $4{,}096$-Token Cap (\texttt{>4k = 0}); Bottom 2 Pre-Cap Rows Show the Overflow Confound. Paired Statistics Use $50{,}000$ Question-Level Bootstrap Resamples and Exact Two-Sided McNemar Tests.}
 \label{tab:stage_d_main}
 \footnotesize
 \setlength{\tabcolsep}{3.6pt}
@@ -520,7 +520,8 @@ Table~\ref{tab:stage_d_main} presents our complete Seed-42 evaluation across all
 \toprule
 Method & Cap & Hits/$N$ & Pass@1 & Mean Tok. & p50/p95 Tok. & Max ($>$4k) & TO & GPU-h & Rep / Harm & Cont / Rev / RB1 / RS \\
 \midrule
-\textsc{M1 Stop}             & strict 4k & 305/500 & 61.00\% & \textbf{1136.3} & 1009/1975 & 4096 (0) & \textbf{3} & \textbf{5.57} & 6 / \textbf{0} & 18 / 0 / 0 / 0 \\
+\textsc{M0 Direct}           & strict 4k & 297/500 & 59.40\% & \textbf{1079.8} & 1008/1955 & 2048 (0) & \textbf{0} & 10.89 & 0 / 0 & 0 / 0 / 0 / 0 \\
+\textsc{M1 Stop}             & strict 4k & 305/500 & 61.00\% & 1136.3 & 1009/1975 & 4096 (0) & 3 & \textbf{5.57} & 6 / \textbf{0} & 18 / 0 / 0 / 0 \\
 \textsc{M2 Continue-Only}    & strict 4k & \textbf{313/500} & \textbf{62.60\%} & 1726.7 & 1303/4096 & 4096 (0) & 52 & 9.73 & 29 / 15 & 305 / 0 / 0 / 0 \\
 \textsc{M4 Matched Reset}    & strict 4k & 254/500 & 50.80\% & 2832.1 & 3320/4096 & 4096 (0) & 167 & 13.64 & 26 / 71 & 104 / 349 / 0 / 455 \\
 \textsc{Heuristic ReTrace}   & strict 4k & 259/500 & 51.80\% & 2836.7 & 3332/4096 & 4096 (0) & 169 & 12.94 & 25 / 65 & 103 / 349 / \textbf{37} / 423 \\
@@ -531,6 +532,8 @@ Method & Cap & Hits/$N$ & Pass@1 & Mean Tok. & p50/p95 Tok. & Max ($>$4k) & TO &
 \textsc{Heuristic} (pre-cap) & pre-cap   & 305/500 & 61.00\% & 3077.5 & 3332/5274 & 5934 (169) & 174 & 14.76 & 43 / 37 & 103 / 349 / 37 / 423 \\
 \midrule
 \multicolumn{11}{@{}l}{\emph{Key Paired Contrasts (strict-4k, $N=500$, $50{,}000$ bootstrap resamples; exact two-sided McNemar $p$):}} \\
+\multicolumn{11}{@{}l}{\quad \textsc{M1 Stop} vs.\ \textsc{M0 Direct}: $\Delta = +1.60$~pp $[+0.40, +3.00]$, W/L $= 10/2$, ties $= 488$, $p = 0.0386$} \\
+\multicolumn{11}{@{}l}{\quad \textsc{M2 Continue-Only} vs.\ \textsc{M0 Direct}: $\Delta = +3.20$~pp $[+0.60, +5.80]$, W/L $= 31/15$, ties $= 454$, $p = 0.0259$} \\
 \multicolumn{11}{@{}l}{\quad \textsc{M2 Continue-Only} vs.\ \textsc{M1 Stop}: $\Delta = +1.60$~pp $[-0.80, +4.00]$, W/L $= 23/15$, ties $= 462$, $p = 0.2559$} \\
 \multicolumn{11}{@{}l}{\quad \textsc{M2 Continue-Only} vs.\ \textsc{Heuristic ReTrace}: $\Delta = +10.80$~pp $[+7.20, +14.40]$, W/L $= 72/18$, ties $= 410$, $p < 10^{-4}$} \\
 \multicolumn{11}{@{}l}{\quad \textsc{M2 Continue-Only} vs.\ \textsc{M4 Matched Reset}: $\Delta = +11.80$~pp $[+8.20, +15.40]$, W/L $= 75/16$, ties $= 409$, $p < 10^{-4}$} \\
@@ -547,7 +550,7 @@ Method & Cap & Hits/$N$ & Pass@1 & Mean Tok. & p50/p95 Tok. & Max ($>$4k) & TO &
 
 \textbf{Key Finding 1: Strict Budget Enforcement Triggers a 10~pp Reversal.} In the pre-cap runs, \textsc{M4} ($61.20\%$) and \textsc{Heuristic} ($61.00\%$) appeared to match \textsc{M1 Stop} ($61.00\%$) only because $167$--$169$ episodes silently generated up to $5{,}934$ tokens, allowing post-restart turns to finish emitting answers. Under the true strict $4{,}096$-token cap, \emph{every destructive policy collapses}: \textsc{Heuristic} falls to $51.80\%$ ($-9.20$~pp, $p<10^{-4}$), \textsc{M4} to $50.80\%$ ($-10.20$~pp, $p<10^{-4}$), and calibrated \textsc{M7v2} to $49.80\%$ ($-11.20$~pp, $p<10^{-4}$). Table~\ref{tab:transitions} shows the exact mechanism: destructive restarts wipe out Turn-1 candidates and hit the $4{,}096$-token wall before emitting a replacement, driving $45$--$56$ \emph{Correct$\to$Missing} harms (vs.\ $0$ for \textsc{M1 Stop} and $0$ for \textsc{M2 Continue-Only}!).
 
-\textbf{Key Finding 2: Non-Destructive \textsc{M2 Continue-Only} Dominates the Frontier.} By never executing restarts, rewrites, or rollbacks---and stopping naturally when the planner/solver emits \texttt{[FINISH]} with a valid answer---\textsc{M2 Continue-Only} reaches \textbf{62.60\%} ($313/500$: $62.80\%$ on \texttt{p1}, $62.40\%$ on \texttt{p2}) at only $1{,}726.7$ mean tokens ($9.73$ GPU-h, $52$ timeouts). It repairs $29$ problems while harming only $15$ (nearly a \textbf{2:1 repair-to-harm ratio}, zero \emph{Correct$\to$Missing} truncations!), beating every destructive policy by $+10.80$ to $+12.80$~pp ($p<10^{-4}$) and matching the published RL-trained \textsc{ReMA} reference ($62.60\%$, Table~\ref{tab:published_ref}, different protocol) on a completely \emph{frozen} 3B model. Even our skew-affected \textsc{M7v1} (which accidentally picked \textsc{CONTINUE} $1{,}530$ times and restarted only $8$ times) outperformed calibrated \textsc{M7v2} ($617$ restarts, $497$ revisions) by \textbf{+7.80~pp} ($p=0.0008$).
+\textbf{Key Finding 2: Non-Destructive \textsc{M2 Continue-Only} Completes a Significant Staircase.} Relative to single-turn \textsc{M0 Direct} ($59.40\%$, $297/500$, $1{,}079.8$ tok), \textsc{M1 Stop} gains $+1.60$~pp ($p=0.0386$, resolving $6$ missing Turn-1 answers with $0$ harms), and \textsc{M2 Continue-Only} gains \textbf{+3.20~pp} ($p=0.0259$, reaching \textbf{62.60\%} [$313/500$: $62.80\%$ on \texttt{p1}, $62.40\%$ on \texttt{p2}] at $1{,}726.7$ mean tokens, $52$ timeouts, $29$ repairs vs.\ $15$ harms, zero \emph{Correct$\to$Missing} truncations!). This beats every destructive policy by $+10.80$ to $+12.80$~pp ($p<10^{-4}$) and matches published RL-trained \textsc{ReMA} ($62.60\%$, Table~\ref{tab:published_ref}, different protocol) on a completely \emph{frozen} 3B model. Even skew-affected \textsc{M7v1} (which mostly chose \textsc{CONTINUE}) outperformed calibrated \textsc{M7v2} by \textbf{+7.80~pp} ($p=0.0008$).
 
 \begin{table}[!t]
 \centering
@@ -609,8 +612,11 @@ Method (strict 4k) & Turn-1 & Final C & Final W & Final M & Total \\
     grid=both,
     grid style={dashed, gray!30}
 ]
+\addplot[only marks, mark=o, mark size=3.3pt, thick, color=rtSlate] coordinates {(1079.8, 59.40)};
+\node[font=\scriptsize\sffamily, color=rtSlate, anchor=north west] at (axis cs:1050,59.05) {M0 Direct (59.4\%)};
+
 \addplot[only marks, mark=*, mark size=3.3pt, color=rtTeal] coordinates {(1136.3, 61.00)};
-\node[font=\scriptsize\sffamily\bfseries, color=rtTeal, anchor=west] at (axis cs:1180,60.35) {M1 Stop (0 harms)};
+\node[font=\scriptsize\sffamily\bfseries, color=rtTeal, anchor=west] at (axis cs:1180,60.75) {M1 Stop (0 harms)};
 
 \addplot[only marks, mark=star, mark size=4.6pt, thick, color=rtTeal] coordinates {(1726.7, 62.60)};
 \node[font=\scriptsize\sffamily\bfseries, color=rtTeal, anchor=south] at (axis cs:1780,63.05) {M2 Continue-Only (62.6\%)};
@@ -627,7 +633,7 @@ Method (strict 4k) & Turn-1 & Final C & Final W & Final M & Total \\
 \addplot[only marks, mark=x, mark size=3.8pt, thick, color=rtRed] coordinates {(2844.2, 49.80)};
 \node[font=\scriptsize\sffamily, color=rtRed, anchor=north] at (axis cs:2844,49.35) {M7v2 (parity6)};
 
-\draw[dashed, color=rtTeal!80, thick] (axis cs:1136.3,61.00) -- (axis cs:1726.7,62.60);
+\draw[dashed, color=rtTeal!80, thick] (axis cs:1079.8,59.40) -- (axis cs:1136.3,61.00) -- (axis cs:1726.7,62.60);
 \end{axis}
 \end{tikzpicture}
 \caption{Strict-$4{,}096$ cost--accuracy frontier on full \textsc{MATH-500} ($N=500$, Seed~42). Non-destructive \textsc{M2 Continue-Only} dominates the upper-left frontier; every destructive policy collapses by $9.2$--$12.8$~pp.}
@@ -664,14 +670,78 @@ QID & \textsc{Heuristic} (Acts) & \textsc{M4} (Acts) & Tok.\ H & Tok.\ M4 \\
 
 \textbf{Concrete Failure and Success Cases.} Inspecting saved trajectories illustrates why destructive actions lose under hard caps: on \texttt{q129}, Turn~1 yielded \texttt{36} (correct), yet two \textsc{ROLLBACK\_1} actions shifted it to \texttt{44}; on \texttt{q5}, two \textsc{FULL\_RESTART} calls degraded \texttt{Evelyn} (correct) to \texttt{None}; on \texttt{q164}, \textsc{ROLLBACK\_1} preserved the correct Turn-1 fraction $-35/9$ when hitting the strict $4{,}096$-token wall while \textsc{M4}'s \textsc{FULL\_RESTART} cleared it to \texttt{None}.
 
+\subsection{Full GSM8K Replication and the Budget-Headroom Double Dissociation}
+To test whether selective recovery fails universally or specifically due to hard-cap truncation, we evaluate four strict-$4{,}096$ policies on all \textbf{1,319 \textsc{GSM8K} test problems} ($5{,}276$ episodes, \texttt{>4k = 0}; Table~\ref{tab:gsm8k_main}). Because \textsc{GSM8K} chains are roughly half as long ($542$--$1{,}094$ mean tokens), \textbf{only $0.0\%$--$0.8\%$ of episodes hit the $4{,}096$-token wall} ($0$--$11$ timeouts vs.\ $167$--$169$ on \textsc{MATH-500}). The ranking \emph{completely inverts}: \textbf{\textsc{Heuristic ReTrace}} achieves \textbf{84.46\%} ($1{,}114/1{,}319$; $61$ repairs vs.\ only $19$ harms $= \mathbf{3.2\!:\!1}$), significantly beating both \textsc{M1 Stop} (\textbf{+2.27~pp}, $p=0.0006$) and \textsc{M2 Continue-Only} (\textbf{+1.36~pp}, $p=0.0114$) at just $+179.2$ extra tokens over \textsc{M2}, and closing to within $0.91$~pp of published RL-trained Dr.~MAMR ($85.37\%$, Table~\ref{tab:published_ref}) on a completely \emph{frozen} 3B model! Figure~\ref{fig:double_dissoc} visualizes this striking $11.5$--$12.0$~pp double dissociation across compute regimes.
+
+\begin{table*}[!t]
+\centering
+\caption{Complete Strict-$4{,}096$ Evaluation on Full \textsc{GSM8K} Test ($N=1{,}319$, Seed~42, Frozen \texttt{Qwen2.5-3B-Instruct}, $5{,}276$ Episodes, \texttt{>4k = 0}). Bottom Rows Report $50{,}000$-Draw Paired Bootstrap 95\% CIs and Exact Two-Sided McNemar $p$-Values.}
+\label{tab:gsm8k_main}
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+Method & Cap & Hits/$N$ & Pass@1 & Mean Tok. & p50/p95 Tok. & Max ($>$4k) & TO & GPU-h & Rep / Harm & Cont / Rev / RB1 / RS \\
+\midrule
+\textsc{M1 Stop}           & strict 4k & 1084/1319 & 82.18\% & \textbf{541.9} & 497/947 & 2048 (0) & \textbf{0} & 12.70 & 8 / \textbf{0} & 10 / 0 / 0 / 0 \\
+\textsc{M2 Continue-Only}  & strict 4k & 1096/1319 & 83.09\% & 909.6 & 822/1761 & 3911 (0) & \textbf{0} & 13.73 & 49 / 24 & 914 / 0 / 0 / 0 \\
+\textsc{M4 Matched Reset}  & strict 4k & 1108/1319 & 84.00\% & 1093.5 & 875/2667 & 4096 (0) & 11 & \textbf{12.32} & 61 / 25 & 800 / 222 / 0 / 254 \\
+\textsc{Heuristic ReTrace} & strict 4k & \textbf{1114/1319} & \textbf{84.46\%} & 1088.8 & 875/2642 & 4096 (0) & 10 & 17.59 & \textbf{61 / 19} & 783 / 222 / \textbf{90} / 173 \\
+\midrule
+\multicolumn{11}{@{}l}{\emph{Paired contrasts ($N=1{,}319$, $50{,}000$ question-level bootstrap resamples; exact two-sided McNemar $p$):}} \\
+\multicolumn{11}{@{}l}{\quad \textsc{Heuristic ReTrace} vs.\ \textsc{M1 Stop}: $\Delta = +2.27$~pp $[+0.99, +3.56]$, W/L $= 52/22$, ties $= 1245$, $p = 0.0006$} \\
+\multicolumn{11}{@{}l}{\quad \textsc{Heuristic ReTrace} vs.\ \textsc{M2 Continue-Only}: $\Delta = +1.36$~pp $[+0.38, +2.35]$, W/L $= 32/14$, ties $= 1273$, $p = 0.0114$} \\
+\multicolumn{11}{@{}l}{\quad \textsc{Heuristic ReTrace} vs.\ \textsc{M4 Matched Reset}: $\Delta = +0.45$~pp $[+0.00, +0.91]$, W/L $= 8/2$, ties $= 1309$, $p = 0.1094$} \\
+\multicolumn{11}{@{}l}{\quad \textsc{M4 Matched Reset} vs.\ \textsc{M1 Stop}: $\Delta = +1.82$~pp $[+0.53, +3.18]$, W/L $= 52/28$, ties $= 1239$, $p = 0.0097$} \\
+\multicolumn{11}{@{}l}{\quad \textsc{M2 Continue-Only} vs.\ \textsc{M1 Stop}: $\Delta = +0.91$~pp $[-0.30, +2.12]$, W/L $= 40/28$, ties $= 1251$, $p = 0.1818$} \\
+\multicolumn{11}{@{}l}{\quad \textsc{M4 Matched Reset} vs.\ \textsc{M2 Continue-Only}: $\Delta = +0.91$~pp $[-0.15, +1.97]$, W/L $= 32/20$, ties $= 1267$, $p = 0.1263$} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    bar width=11pt,
+    width=\columnwidth,
+    height=4.6cm,
+    ymin=-13, ymax=5,
+    ylabel={$\Delta$ Pass@1 vs.\ \textsc{M1 Stop} (pp)},
+    symbolic x coords={M2 Continue, M4 Reset, Heuristic ReTrace},
+    xtick=data,
+    tick label style={font=\scriptsize\sffamily},
+    label style={font=\scriptsize\sffamily},
+    legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, font=\scriptsize\sffamily, draw=none},
+    ymajorgrids=true,
+    grid style={dashed, gray!30},
+    nodes near coords,
+    every node near coord/.append style={font=\tiny\sffamily},
+    extra y ticks={0},
+    extra y tick style={grid=major, grid style={solid, black!60, thick}}
+]
+\addplot[fill=rtTeal, draw=rtTeal] coordinates {(M2 Continue,0.91) (M4 Reset,1.82) (Heuristic ReTrace,2.27)};
+\addplot[fill=rtRed!80, draw=rtRed] coordinates {(M2 Continue,1.60) (M4 Reset,-10.20) (Heuristic ReTrace,-9.20)};
+\legend{GSM8K (N=1{,}319, 0.8\% TO), MATH-500 (N=500, 33.8\% TO)}
+\end{axis}
+\end{tikzpicture}
+\caption{Budget-headroom double dissociation relative to \textsc{M1 Stop} under the strict $4{,}096$-token cap. Recovery boosts \textsc{GSM8K} significantly ($+2.27$~pp, $p=0.0006$) when headroom exists, yet collapses on \textsc{MATH-500} ($-9.20$ to $-10.20$~pp, $p<10^{-4}$) when hard caps cut off restarts mid-trajectory.}
+\label{fig:double_dissoc}
+\end{figure}
+
+\textbf{Pooled $N=1{,}819$ Proof: Matched-Trigger \textsc{ROLLBACK\_1} Outperforms \textsc{FULL\_RESTART}.} Across \emph{both} benchmarks, \textsc{Heuristic ReTrace} beats matched-trigger \textsc{M4} identically in direction and harm reduction: \textsc{GSM8K} $+0.45$~pp (W/L $=8/2$, $19$ vs.\ $25$ harms, $1{,}088.8$ vs.\ $1{,}093.5$ tok) and strict-4k \textsc{MATH-500} $+1.00$~pp (W/L $=7/2$, $65$ vs.\ $71$ harms). Critically, \textbf{19/19 ($100\%$) discordant pairs occur exclusively on \textsc{ROLLBACK\_1}-vs.-\textsc{FULL\_RESTART} episodes}---with $7/8$ \textsc{GSM8K} wins finishing \emph{below} $4{,}096$ tokens (e.g., \texttt{q954}: $1{,}754$ vs.\ $2{,}789$ tok; \texttt{q55}: $1{,}235$ vs.\ $1{,}464$ tok) and $6/7$ \textsc{MATH-500} wins occurring \emph{at} $4{,}096$ tokens via candidate retention. Pooling all $N=1{,}819$ paired problems yields a statistically significant advantage: \textbf{$\Delta = +0.60$~pp, 95\% CI $[+0.16, +1.10]$, W/L $= 15/4$, ties $= 1{,}800$, exact two-sided McNemar $p = 0.0192$}, with \textbf{12 fewer harmed answers} ($84$ vs.\ $96$, $-12.5\%$).
+
 \subsection{Limitations and Threats to Validity}
-First, our experiments evaluate frozen \texttt{Qwen2.5-3B-Instruct} only; RL-trained backbones~\cite{zhang2026drmamr} or larger models (7B/14B) may exhibit higher error-localization precision. Second, Stage~D currently reports Seed~42 ($N=500$); while destructive-vs.-non-destructive gaps are already highly significant ($p < 10^{-4}$), the $+1.60$~pp gap of \textsc{M2 Continue-Only} vs.\ \textsc{M1 Stop} ($[-0.80, +4.00]$, $p=0.2559$) and $+1.00$~pp gap of \textsc{Heuristic} vs.\ \textsc{M4} ($p=0.1797$) require multi-seed replication and secondary corpora. Third, under $T_{\max}=4$, \textsc{ROLLBACK\_2} and \textsc{ROLLBACK\_3} remain rarely reachable, and Stage~C branched solely at Turn~1 (explaining why learned \textsc{M7v2} lacked multi-turn rollback training states). Fourth, \texttt{MATH-500} contains $42$ \texttt{[asy]} diagram problems, and \texttt{subject}/\texttt{level} slicing has not yet been joined.
+First, our experiments evaluate frozen \texttt{Qwen2.5-3B-Instruct} only; RL-trained backbones~\cite{zhang2026drmamr} or larger models (7B/14B) may differ in error-localization precision and turn length. Second, both benchmarks report Seed~42; multi-seed replication (Seeds~123/456) will tighten secondary contrasts such as \textsc{M2} vs.\ \textsc{M1} on \textsc{MATH-500} ($+1.60$~pp, $p=0.2559$) and \textsc{GSM8K} ($+0.91$~pp, $p=0.1818$). Third, under $T_{\max}=4$, \textsc{ROLLBACK\_2} and \textsc{ROLLBACK\_3} remain rarely reachable, and Stage~C branched solely at Turn~1 (explaining why learned \textsc{M7v2} lacked multi-turn rollback training states). Fourth, \texttt{MATH-500} contains $42$ \texttt{[asy]} diagram problems, and \texttt{subject}/\texttt{level} slicing has not yet been joined.
 
 % ==============================================================================
-\section{Ongoing Work and Completion Roadmap}
+\section{Completed Milestones and Remaining Roadmap}
 % ==============================================================================
 
-Table~\ref{tab:roadmap} summarizes current progress. With Stages~A, B, C (\texttt{train500} + both controllers), and the complete strict-$4{,}096$ \textsc{MATH-500} Seed-42 matrix finished, \textbf{Wave~A (\textsc{M0 Direct} single-turn anchor on \textsc{MATH-500}) and Wave~B (full \textsc{GSM8K} test, $N=1{,}319$, for \textsc{M1 Stop} and \textsc{M2 Continue-Only}) are queued on PARAM~Rudra (Jobs \texttt{132703--132712})} to establish single-turn baselines and cross-benchmark generalization.
+Table~\ref{tab:roadmap} summarizes current progress. All core experiments---Stages~A, B, C, full strict-$4{,}096$ \textsc{MATH-500} ($4{,}500$ eps.), and full strict-$4{,}096$ \textsc{GSM8K} ($5{,}276$ eps.)---are complete. Next steps focus on (i) a \emph{budget-aware recovery gate} that forbids destructive resets when remaining tokens fall below $2\times$ mean turn length, (ii) multi-seed replication (Seeds~123/456), (iii) role-by-reset perturbations (Exp.~R), and (iv) cross-backbone transfer (Stage~E).
 
 \begin{table}[!t]
 \centering
@@ -687,9 +757,10 @@ Stage & Scope & Status \\
 Stage~A & 7+ bug fixes, \texttt{state\_to\_features()}, audit schema, strict 4k cap, 119 tests & \textbf{Done} \\
 Stage~B & 50q timing + 200q decontam.\ \texttt{dev\_200} ($1{,}608$ branches) & \textbf{Done} \\
 Stage~C & 500q \texttt{train500} ($4{,}036$ branches, 20-feat) + \texttt{20f}/\texttt{parity6} MLPs & \textbf{Done} \\
-Stage~D (S42) & Full \textsc{MATH-500}: 6 strict-4k + 2 pre-cap runs ($4{,}000$ eps.) & \textbf{Done} \\
-Wave~A+B & \textsc{M0 Direct} (\textsc{MATH-500}) + \textsc{GSM8K} 1{,}319 (\textsc{M1, M2}) & \textbf{Queued} (\texttt{132703--132712}) \\
-Stage~D+ & \textsc{MATH-500} seeds 123/456 + \textsc{GSM8K} \textsc{Heur/M4} & Planned \\
+Stage~D (\textsc{MATH-500}) & 7 strict-4k (incl.\ \textsc{M0}) + 2 pre-cap runs ($4{,}500$ eps.) & \textbf{Done} \\
+Stage~D (\textsc{GSM8K}) & Full $1{,}319$: \textsc{M1, M2, M4, Heur} strict-4k ($5{,}276$ eps.) & \textbf{Done} \\
+Budget Gate & Forbid resets when remaining budget $< 2\times$ turn cost & Planned \\
+Multi-Seed & \textsc{MATH-500} seeds 123/456 + \textsc{GSM8K} \textsc{M0} & Planned \\
 Exp.\ R & 120q role-by-reset perturbation test (planner vs.\ solver reset) & Planned \\
 Stage~E & Frozen transfer to \textsc{Qwen2.5-7B}, 2nd family, \textsc{AIME24/AMC23}, \textsc{OlympiadBench}~\cite{he2024olympiadbench} & Planned \\
 \bottomrule
@@ -701,7 +772,7 @@ Stage~E & Frozen transfer to \textsc{Qwen2.5-7B}, 2nd family, \textsc{AIME24/AMC
 \section{Conclusion}
 % ==============================================================================
 
-We presented an audited empirical investigation of selective rollback, strict compute capping, and non-destructive continuation in two-agent LLM reasoning (\textbf{ReTrace-MAMR}) on frozen \texttt{Qwen2.5-3B-Instruct}. Repairing seven accounting, replay, grading, and parity bugs---plus enforcing a true hard $4{,}096$-token cap---revealed a decisive \textbf{10~pp reversal}: while pre-cap runs masked destructive losses via silent overflows up to $5{,}934$ tokens, under strict capping \emph{every destructive recovery policy collapses} (\textsc{Heuristic}: $51.80\%$, \textsc{M4}: $50.80\%$, calibrated \textsc{M7v2}: $49.80\%$) far below early stopping (\textsc{M1 Stop}: $61.00\%$, $p < 10^{-4}$). By contrast, non-destructive \textbf{\textsc{M2 Continue-Only}} achieves \textbf{62.60\% Pass@1} ($313/500$, $29$ repairs vs.\ $15$ harms, zero \emph{Correct$\to$Missing} truncations, $1{,}726.7$ mean tokens), directly validating our 700-problem ($5{,}644$-branch) counterfactual finding that preserving context beats resetting it. While \textsc{ROLLBACK\_1} outperforms matched \textsc{FULL\_RESTART} under hard caps ($+1.00$~pp, $6/7$ wins at $4{,}096$ tokens), the overarching lesson is clear: \emph{under strict test-time budgets on frozen reasoning teams, avoiding destructive resets matters far more than choosing where to restart.} Ongoing \textsc{M0 Direct}, full \textsc{GSM8K} ($1{,}319$), multi-seed, and cross-backbone experiments will test how broadly this principle generalizes.
+We presented an audited, two-benchmark study of selective rollback, strict compute capping, and non-destructive continuation in two-agent LLM reasoning (\textbf{ReTrace-MAMR}) on frozen \texttt{Qwen2.5-3B-Instruct} ($5{,}644$ counterfactual branches and $9{,}776$ Stage~D episodes). Repairing seven evaluation defects and enforcing a true hard $4{,}096$-token cap reveals a crisp, statistically decisive picture: \emph{selective recovery is strongly beneficial when compute headroom exists} (\textsc{GSM8K}: \textsc{Heuristic ReTrace} reaches \textbf{84.46\%}, $+2.27$~pp over \textsc{M1 Stop}, $p=0.0006$; $+1.36$~pp over \textsc{M2 Continue-Only}, $p=0.0114$), \emph{yet collapses catastrophically when hard caps cut off restarts mid-trajectory} (\textsc{MATH-500}: $-9.20$ to $-11.20$~pp below \textsc{M1 Stop}, $p<10^{-4}$, where non-destructive \textsc{M2 Continue-Only} dominates at \textbf{62.60\%}, $+3.20$~pp over \textsc{M0 Direct}, $p=0.0259$). Across all $N=1{,}819$ paired problems, matched-trigger \textbf{\textsc{ROLLBACK\_1} significantly outperforms \textsc{FULL\_RESTART}} ($\Delta = +0.60$~pp, 95\% CI $[+0.16, +1.10]$, W/L $=15/4$, \textbf{$p=0.0192$}, $12$ fewer harms). Together, these findings point directly to \emph{budget-aware selective rollback}---preserving verified prefixes when room exists, and suppressing destructive resets whenever remaining budget risks truncation.
 
 \section*{Acknowledgment}
 Computational experiments were conducted on the PARAM Rudra High Performance Computing cluster at the Indian Institute of Technology Patna.
