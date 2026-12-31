@@ -574,6 +574,45 @@
         }
       },
       {
+        "key": "budget_aware",
+        "label": "Budget-Aware ReTrace",
+        "cap": "strict 4k",
+        "n": 500,
+        "hits": 300,
+        "pass_at_1_pct": 60.0,
+        "mean_tokens": 2091.0,
+        "p50_tokens": 1978,
+        "p95_tokens": 4096,
+        "max_tokens": 4096,
+        "over_4096": 0,
+        "total_tokens": 1045496,
+        "p50_lat_s": 62.9,
+        "p95_lat_s": 128.3,
+        "gpu_hours": 9.2,
+        "mean_turns": 2.11,
+        "timeouts": 32,
+        "eligible_decisions": 283,
+        "total_decisions": 1055,
+        "repairs": 25,
+        "harms": 24,
+        "actions": {
+          "REVISE_LAST": 229,
+          "FULL_RESTART": 189,
+          "FINISH": 486,
+          "CONTINUE": 113,
+          "ROLLBACK_1": 38
+        },
+        "transitions": {
+          "C->C": 275,
+          "C->W": 24,
+          "M->C": 5,
+          "M->M": 4,
+          "M->W": 9,
+          "W->C": 20,
+          "W->W": 163
+        }
+      },
+      {
         "key": "m7_v1_20f",
         "label": "M7v1 (20f skew)",
         "cap": "strict 4k",
@@ -868,6 +907,143 @@
         "losses": 45,
         "ties": 371,
         "mcnemar_p": 0.000755890272456333
+      },
+      {
+        "a": "budget_aware",
+        "b": "heur_cap4k",
+        "delta_pp": 8.2,
+        "ci_low": 5.0,
+        "ci_high": 11.6,
+        "wins": 57,
+        "losses": 16,
+        "ties": 427,
+        "mcnemar_p": 1.5256583158538737e-06
+      },
+      {
+        "a": "budget_aware",
+        "b": "m4_cap4k",
+        "delta_pp": 9.2,
+        "ci_low": 5.8,
+        "ci_high": 12.6,
+        "wins": 64,
+        "losses": 18,
+        "ties": 418,
+        "mcnemar_p": 3.3155201688475e-07
+      },
+      {
+        "a": "budget_aware",
+        "b": "m1_stop",
+        "delta_pp": -1.0,
+        "ci_low": -3.6,
+        "ci_high": 1.6,
+        "wins": 20,
+        "losses": 25,
+        "ties": 455,
+        "mcnemar_p": 0.5514843298025198
+      },
+      {
+        "a": "m2_cont",
+        "b": "budget_aware",
+        "delta_pp": 2.6,
+        "ci_low": -0.4,
+        "ci_high": 5.6,
+        "wins": 37,
+        "losses": 24,
+        "ties": 439,
+        "mcnemar_p": 0.12373144253809217
+      }
+    ]
+  },
+  "stage_d_s123": {
+    "methods": [
+      {
+        "key": "m2_cont_s123",
+        "label": "M2 Continue-Only (s123)",
+        "cap": "strict 4k",
+        "n": 500,
+        "hits": 298,
+        "pass_at_1_pct": 59.6,
+        "mean_tokens": 1752.3,
+        "p50_tokens": 1246,
+        "p95_tokens": 4096,
+        "max_tokens": 4096,
+        "over_4096": 0,
+        "total_tokens": 876153,
+        "p50_lat_s": 50.2,
+        "p95_lat_s": 168.3,
+        "gpu_hours": 9.83,
+        "mean_turns": 1.57,
+        "timeouts": 59,
+        "eligible_decisions": 250,
+        "total_decisions": 785,
+        "repairs": 20,
+        "harms": 12,
+        "actions": {
+          "FINISH": 468,
+          "CONTINUE": 317
+        },
+        "transitions": {
+          "C->C": 278,
+          "C->W": 12,
+          "M->C": 3,
+          "M->M": 2,
+          "M->W": 19,
+          "W->C": 17,
+          "W->W": 169
+        }
+      },
+      {
+        "key": "budget_aware_s123",
+        "label": "Budget-Aware ReTrace (s123)",
+        "cap": "strict 4k",
+        "n": 500,
+        "hits": 283,
+        "pass_at_1_pct": 56.6,
+        "mean_tokens": 2007.1,
+        "p50_tokens": 1928,
+        "p95_tokens": 3924,
+        "max_tokens": 4096,
+        "over_4096": 0,
+        "total_tokens": 1003528,
+        "p50_lat_s": 68.5,
+        "p95_lat_s": 139.8,
+        "gpu_hours": 10.23,
+        "mean_turns": 2.03,
+        "timeouts": 17,
+        "eligible_decisions": 271,
+        "total_decisions": 1015,
+        "repairs": 20,
+        "harms": 27,
+        "actions": {
+          "REVISE_LAST": 217,
+          "FULL_RESTART": 183,
+          "FINISH": 494,
+          "CONTINUE": 100,
+          "ROLLBACK_1": 21
+        },
+        "transitions": {
+          "C->C": 263,
+          "C->M": 1,
+          "C->W": 26,
+          "M->C": 3,
+          "M->M": 4,
+          "M->W": 17,
+          "W->C": 17,
+          "W->W": 169
+        }
+      }
+    ],
+    "paired": [
+      {
+        "a": "m2_cont_s123",
+        "b": "budget_aware_s123",
+        "delta_pp": 3.0,
+        "ci_low": 0.4,
+        "ci_high": 5.8,
+        "wins": 31,
+        "losses": 16,
+        "ties": 453,
+        "mcnemar_p": 0.03998605682605216
       }
     ]
   },
@@ -1019,6 +1195,45 @@
           "W->M": 9,
           "W->W": 174
         }
+      },
+      {
+        "key": "budget_aware",
+        "label": "Budget-Aware ReTrace",
+        "cap": "strict 4k",
+        "n": 1319,
+        "hits": 1116,
+        "pass_at_1_pct": 84.61,
+        "mean_tokens": 1066.5,
+        "p50_tokens": 875,
+        "p95_tokens": 2526,
+        "max_tokens": 3979,
+        "over_4096": 0,
+        "total_tokens": 1406702,
+        "p50_lat_s": 29.9,
+        "p95_lat_s": 87.9,
+        "gpu_hours": 21.48,
+        "mean_turns": 1.94,
+        "timeouts": 0,
+        "eligible_decisions": 2038,
+        "total_decisions": 2555,
+        "repairs": 61,
+        "harms": 17,
+        "actions": {
+          "FINISH": 1319,
+          "CONTINUE": 781,
+          "REVISE_LAST": 217,
+          "ROLLBACK_1": 90,
+          "FULL_RESTART": 148
+        },
+        "transitions": {
+          "C->C": 1055,
+          "C->W": 17,
+          "M->C": 8,
+          "M->W": 3,
+          "W->C": 53,
+          "W->M": 1,
+          "W->W": 182
+        }
       }
     ],
     "paired": [
@@ -1087,6 +1302,50 @@
         "losses": 20,
         "ties": 1267,
         "mcnemar_p": 0.12634707581392135
+      },
+      {
+        "a": "budget_aware",
+        "b": "m1_stop",
+        "delta_pp": 2.43,
+        "ci_low": 1.21,
+        "ci_high": 3.71,
+        "wins": 52,
+        "losses": 20,
+        "ties": 1247,
+        "mcnemar_p": 0.00020771603022674048
+      },
+      {
+        "a": "budget_aware",
+        "b": "m2_cont",
+        "delta_pp": 1.52,
+        "ci_low": 0.61,
+        "ci_high": 2.5,
+        "wins": 31,
+        "losses": 11,
+        "ties": 1277,
+        "mcnemar_p": 0.002887247974285856
+      },
+      {
+        "a": "budget_aware",
+        "b": "m4_match",
+        "delta_pp": 0.61,
+        "ci_low": 0.08,
+        "ci_high": 1.21,
+        "wins": 11,
+        "losses": 3,
+        "ties": 1305,
+        "mcnemar_p": 0.057373046875
+      },
+      {
+        "a": "budget_aware",
+        "b": "heuristic",
+        "delta_pp": 0.15,
+        "ci_low": -0.15,
+        "ci_high": 0.45,
+        "wins": 3,
+        "losses": 1,
+        "ties": 1315,
+        "mcnemar_p": 0.625
       }
     ]
   },

@@ -22,6 +22,7 @@ BASELINE_MODES = (
     "m3_revise",
     "m4_matched_reset",
     "m4b_tuned_restart",
+    "budget_aware_retrace",
 )
 
 
@@ -232,22 +233,30 @@ class HeuristicRecoveryController:
                 )
             # No eligible checkpoint: try REVISE_LAST if localized & within limit, else FULL_RESTART
             if consecutive_revisions < self.max_consecutive_revisions and current_turn <= 1 and not raw_output.get("is_restart", False):
-                return RecoveryDecision(
-                    action="REVISE_LAST",
-                    reason="localized_latest_turn_issue_revision",
-                    features=features,
-                    baseline_mode=self.baseline_mode,
-                )
-            if restart_count < self.max_restarts:
-                return self._apply_matched_control_override(
+                return self._apply_budget_gate(
                     RecoveryDecision(
-                        action="FULL_RESTART",
-                        reason="contaminated_without_eligible_checkpoint",
+                        action="REVISE_LAST",
+                        reason="localized_latest_turn_issue_revision",
                         features=features,
                         baseline_mode=self.baseline_mode,
                     ),
-                    consecutive_revisions,
-                    restart_count,
+                    state,
+                    has_valid_ans,
+                )
+            if restart_count < self.max_restarts:
+                return self._apply_budget_gate(
+                    self._apply_matched_control_override(
+                        RecoveryDecision(
+                            action="FULL_RESTART",
+                            reason="contaminated_without_eligible_checkpoint",
+                            features=features,
+                            baseline_mode=self.baseline_mode,
+                        ),
+                        consecutive_revisions,
+                        restart_count,
+                    ),
+                    state,
+                    has_valid_ans,
                 )
 
         # Step 3: Localized warning (moderate disagreement or low confidence) -> REVISE_LAST
@@ -260,11 +269,15 @@ class HeuristicRecoveryController:
             and features.get("confidence", 1.0) < self.confidence_threshold
         )
         if (moderate_disagreement or low_conf) and consecutive_revisions < self.max_consecutive_revisions:
-            return RecoveryDecision(
-                action="REVISE_LAST",
-                reason="moderate_warning_localized_revision",
-                features=features,
-                baseline_mode=self.baseline_mode,
+            return self._apply_budget_gate(
+                RecoveryDecision(
+                    action="REVISE_LAST",
+                    reason="moderate_warning_localized_revision",
+                    features=features,
+                    baseline_mode=self.baseline_mode,
+                ),
+                state,
+                has_valid_ans,
             )
 
         # Step 5: Healthy trajectory -> CONTINUE
@@ -314,6 +327,33 @@ class HeuristicRecoveryController:
                 baseline_mode=self.baseline_mode,
             )
         return decision
+
+    def _apply_budget_gate(
+        self,
+        decision: RecoveryDecision,
+        state: Dict[str, Any],
+        has_valid_answer: bool,
+        headroom_multiplier: float = 2.0,
+    ) -> RecoveryDecision:
+        """Suppresses FULL_RESTART/REVISE_LAST when remaining budget < 2x mean turn cost."""
+        if self.baseline_mode != "budget_aware_retrace":
+            return decision
+        if decision.action not in ("FULL_RESTART", "REVISE_LAST"):
+            return decision
+        current_tokens = max(0, int(state.get("current_token_count", 0)))
+        token_budget = max(1, int(state.get("token_budget", 4096)))
+        current_turn = max(1, int(state.get("current_turn", 1)))
+        remaining = max(0, token_budget - current_tokens)
+        mean_turn_tokens = current_tokens / current_turn
+        if remaining >= headroom_multiplier * mean_turn_tokens:
+            return decision
+        fallback_action = "FINISH" if has_valid_answer else "CONTINUE"
+        return RecoveryDecision(
+            action=fallback_action,
+            reason=f"budget_gate_suppressed_{decision.action}_rem={remaining}_need={int(headroom_multiplier * mean_turn_tokens)}",
+            features=decision.features,
+            baseline_mode=self.baseline_mode,
+        )
 
     def explain_decision(self, state: Dict[str, Any], decision: RecoveryDecision) -> str:
         """Returns a human-readable explanation of the recovery decision."""

@@ -256,6 +256,7 @@ def build_dashboard_snapshot(root: Path) -> dict[str, Any]:
             ("m2_cont", "m2_cont_s42_p*", "strict 4k"),
             ("m4_cap4k", "m4_cap4k_s42_p*", "strict 4k"),
             ("heur_cap4k", "heur_cap4k_s42_p*", "strict 4k"),
+            ("budget_aware", "budget_aware_s42_p*", "strict 4k"),
             ("m7_v1_20f", "m7_retrace_s42_p*", "strict 4k"),
             ("m7_v2_p6", "m7_p6_s42_p*", "strict 4k"),
             ("m4_matched_reset", "m4_matched_reset_s42_p*", "pre-cap"),
@@ -316,6 +317,9 @@ def build_dashboard_snapshot(root: Path) -> dict[str, Any]:
                 ("m7_v2_p6", "m1_stop"),
                 ("heur_cap4k", "m4_cap4k"),
                 ("m2_cont", "heur_cap4k"),
+                ("budget_aware", "heur_cap4k"),
+                ("budget_aware", "m1_stop"),
+                ("m2_cont", "budget_aware"),
                 ("heuristic", "m1_stop"),
                 ("heuristic", "m4_matched_reset"),
             ):
@@ -349,6 +353,7 @@ def build_dashboard_snapshot(root: Path) -> dict[str, Any]:
             ("m2_cont", "continue_only_s42_p*"),
             ("m4_matched_reset", "m4_matched_reset_s42_p*"),
             ("heuristic", "heuristic_s42_p*"),
+            ("budget_aware", "budget_aware_s42_p*"),
         ):
             g_files = sorted(stage_d_gsm8k_dir.glob(f"{pat}/grades.jsonl"))
             t_files = sorted(stage_d_gsm8k_dir.glob(f"{pat}/turns.jsonl"))
@@ -391,6 +396,10 @@ def build_dashboard_snapshot(root: Path) -> dict[str, Any]:
                 ("heuristic", "m4_matched_reset"),
                 ("m4_matched_reset", "m1_stop"),
                 ("m2_cont", "m1_stop"),
+                ("budget_aware", "m1_stop"),
+                ("budget_aware", "m2_cont"),
+                ("budget_aware", "m4_matched_reset"),
+                ("budget_aware", "heuristic"),
             ):
                 if a in g_scores and b_name in g_scores and len(g_scores[a]) == 1319 and len(g_scores[b_name]) == 1319:
                     boot = paired_question_bootstrap(g_scores[a], g_scores[b_name], n_resamples=5000, seed=42)

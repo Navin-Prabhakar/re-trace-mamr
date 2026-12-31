@@ -8,6 +8,7 @@ M1 Stop & strict 4k & 1084/1319 & 82.18\% & 541.9 & 497/947 & 2048 (0) & 0 & 12.
 M2 Continue-Only & strict 4k & 1096/1319 & 83.09\% & 909.6 & 822/1761 & 3911 (0) & 0 & 13.73 & 49 / 24 & 914 / 0 / 0 / 0 \\
 M4 Matched Reset & strict 4k & 1108/1319 & 84.00\% & 1093.5 & 875/2667 & 4096 (0) & 11 & 12.32 & 61 / 25 & 800 / 222 / 0 / 254 \\
 Heuristic ReTrace & strict 4k & 1114/1319 & 84.46\% & 1088.8 & 875/2642 & 4096 (0) & 10 & 17.59 & 61 / 19 & 783 / 222 / 90 / 173 \\
+Budget-Aware ReTrace & strict 4k & 1116/1319 & 84.61\% & 1066.5 & 875/2526 & 3979 (0) & 0 & 21.48 & 61 / 17 & 781 / 217 / 90 / 148 \\
 \midrule
 \multicolumn{11}{@{}l}{\emph{Paired contrasts ($N=1,319$, $50{,}000$ question-level bootstrap resamples; exact two-sided McNemar $p$):}} \\
 \multicolumn{11}{@{}l}{\quad \texttt{heuristic} vs.\ \texttt{m1\_stop}: $\Delta = +2.27$~pp $[+0.99, +3.56]$, W/L $= 52/22$, ties $= 1245$, $p = 0.0006$} \\
@@ -16,6 +17,10 @@ Heuristic ReTrace & strict 4k & 1114/1319 & 84.46\% & 1088.8 & 875/2642 & 4096 (
 \multicolumn{11}{@{}l}{\quad \texttt{m4\_match} vs.\ \texttt{m1\_stop}: $\Delta = +1.82$~pp $[+0.53, +3.18]$, W/L $= 52/28$, ties $= 1239$, $p = 0.0097$} \\
 \multicolumn{11}{@{}l}{\quad \texttt{m2\_cont} vs.\ \texttt{m1\_stop}: $\Delta = +0.91$~pp $[-0.30, +2.12]$, W/L $= 40/28$, ties $= 1251$, $p = 0.1818$} \\
 \multicolumn{11}{@{}l}{\quad \texttt{m4\_match} vs.\ \texttt{m2\_cont}: $\Delta = +0.91$~pp $[-0.15, +1.97]$, W/L $= 32/20$, ties $= 1267$, $p = 0.1263$} \\
+\multicolumn{11}{@{}l}{\quad \texttt{budget\_aware} vs.\ \texttt{m1\_stop}: $\Delta = +2.43$~pp $[+1.21, +3.71]$, W/L $= 52/20$, ties $= 1247$, $p = 0.0002$} \\
+\multicolumn{11}{@{}l}{\quad \texttt{budget\_aware} vs.\ \texttt{m2\_cont}: $\Delta = +1.52$~pp $[+0.61, +2.50]$, W/L $= 31/11$, ties $= 1277$, $p = 0.0029$} \\
+\multicolumn{11}{@{}l}{\quad \texttt{budget\_aware} vs.\ \texttt{m4\_match}: $\Delta = +0.61$~pp $[+0.08, +1.21]$, W/L $= 11/3$, ties $= 1305$, $p = 0.0574$} \\
+\multicolumn{11}{@{}l}{\quad \texttt{budget\_aware} vs.\ \texttt{heuristic}: $\Delta = +0.15$~pp $[-0.15, +0.45]$, W/L $= 3/1$, ties $= 1315$, $p = 0.6250$} \\
 \bottomrule
 \end{tabular}%
 }

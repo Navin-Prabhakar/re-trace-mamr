@@ -1313,6 +1313,21 @@
         "restarts": 423
       },
       {
+        "method": "budget_aware",
+        "cap": "strict 4k",
+        "n": 500,
+        "pass_at_1_pct": 60.0,
+        "mean_tokens": 2091.0,
+        "over_4096": 0,
+        "timeouts": 32,
+        "repairs": 25,
+        "harms": 24,
+        "continues": 113,
+        "revisions": 229,
+        "rollbacks": 38,
+        "restarts": 189
+      },
+      {
         "method": "m7_v1_20f",
         "cap": "strict 4k",
         "n": 500,
@@ -1456,6 +1471,33 @@
         "mcnemar_p": 0.0
       },
       {
+        "comparison": "budget_aware vs heur_cap4k",
+        "delta_pp": 8.2,
+        "ci_low": 5.0,
+        "ci_high": 11.6,
+        "wins": 57,
+        "losses": 16,
+        "mcnemar_p": 0.0
+      },
+      {
+        "comparison": "budget_aware vs m1_stop",
+        "delta_pp": -1.0,
+        "ci_low": -3.6,
+        "ci_high": 1.6,
+        "wins": 20,
+        "losses": 25,
+        "mcnemar_p": 0.5515
+      },
+      {
+        "comparison": "m2_cont vs budget_aware",
+        "delta_pp": 2.6,
+        "ci_low": -0.4,
+        "ci_high": 5.6,
+        "wins": 37,
+        "losses": 24,
+        "mcnemar_p": 0.1237
+      },
+      {
         "comparison": "heuristic vs m1_stop",
         "delta_pp": 0.0,
         "ci_low": -3.4,
@@ -1533,6 +1575,20 @@
         "revisions": 222,
         "rollbacks": 90,
         "restarts": 173
+      },
+      {
+        "method": "budget_aware",
+        "cap": "strict 4k",
+        "n": 1319,
+        "pass_at_1_pct": 84.61,
+        "mean_tokens": 1066.5,
+        "timeouts": 0,
+        "repairs": 61,
+        "harms": 17,
+        "continues": 781,
+        "revisions": 217,
+        "rollbacks": 90,
+        "restarts": 148
       }
     ],
     "paired_tests": [
@@ -1580,6 +1636,42 @@
         "wins": 40,
         "losses": 28,
         "mcnemar_p": 0.1818
+      },
+      {
+        "comparison": "budget_aware vs m1_stop",
+        "delta_pp": 2.43,
+        "ci_low": 1.21,
+        "ci_high": 3.71,
+        "wins": 52,
+        "losses": 20,
+        "mcnemar_p": 0.0002
+      },
+      {
+        "comparison": "budget_aware vs m2_cont",
+        "delta_pp": 1.52,
+        "ci_low": 0.61,
+        "ci_high": 2.5,
+        "wins": 31,
+        "losses": 11,
+        "mcnemar_p": 0.0029
+      },
+      {
+        "comparison": "budget_aware vs m4_matched_reset",
+        "delta_pp": 0.61,
+        "ci_low": 0.08,
+        "ci_high": 1.21,
+        "wins": 11,
+        "losses": 3,
+        "mcnemar_p": 0.0574
+      },
+      {
+        "comparison": "budget_aware vs heuristic",
+        "delta_pp": 0.15,
+        "ci_low": -0.15,
+        "ci_high": 0.45,
+        "wins": 3,
+        "losses": 1,
+        "mcnemar_p": 0.625
       }
     ]
   },

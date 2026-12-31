@@ -1,0 +1,2 @@
+run_id,unique_item_count,trials,accuracy,cost,uncertainty,transitions,action_support,eligibility,errors,exclusions
+180069e4-4f45-4e60-9f8f-487c0972c1ca,250,250,0.588,2087.85,"{""initial_right"": 150, ""final_right"": 147}","{""repaired"": 10, ""harmed"": 13}","{""CONTINUE"": 66, ""FINISH"": 241, ""FULL_RESTART"": 79, ""REVISE_LAST"": 118, ""ROLLBACK_1"": 17}",158,17,0

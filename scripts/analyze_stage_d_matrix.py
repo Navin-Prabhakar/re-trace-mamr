@@ -29,6 +29,7 @@ STAGE_D_SPECS: List[Tuple[str, str, str, str]] = [
     ("m2_cont", "M2 Continue-Only", "m2_cont_s42_p*", "strict 4k"),
     ("m4_cap4k", "M4 Matched Reset", "m4_cap4k_s42_p*", "strict 4k"),
     ("heur_cap4k", "Heuristic ReTrace", "heur_cap4k_s42_p*", "strict 4k"),
+    ("budget_aware", "Budget-Aware ReTrace", "budget_aware_s42_p*", "strict 4k"),
     ("m7_v1_20f", "M7v1 (20f skew)", "m7_retrace_s42_p*", "strict 4k"),
     ("m7_v2_p6", "M7v2 (parity6)", "m7_p6_s42_p*", "strict 4k"),
     ("m4_precap", "M4 Matched (pre-cap)", "m4_matched_reset_s42_p*", "pre-cap"),
@@ -40,6 +41,7 @@ GSM8K_SPECS: List[Tuple[str, str, str, str]] = [
     ("m2_cont", "M2 Continue-Only", "continue_only_s42_p*", "strict 4k"),
     ("m4_match", "M4 Matched Reset", "m4_matched_reset_s42_p*", "strict 4k"),
     ("heuristic", "Heuristic ReTrace", "heuristic_s42_p*", "strict 4k"),
+    ("budget_aware", "Budget-Aware ReTrace", "budget_aware_s42_p*", "strict 4k"),
 ]
 
 
@@ -205,6 +207,10 @@ def analyze_stage_d(
             ("m2_cont", "m4_cap4k"),
             ("m2_cont", "m7_v2_p6"),
             ("m7_v1_20f", "m7_v2_p6"),
+            ("budget_aware", "heur_cap4k"),
+            ("budget_aware", "m4_cap4k"),
+            ("budget_aware", "m1_stop"),
+            ("m2_cont", "budget_aware"),
         ]
     paired: List[Dict[str, Any]] = []
     for a, b in pairs_to_run:
@@ -334,6 +340,10 @@ def main() -> None:
             ("m4_match", "m1_stop"),
             ("m2_cont", "m1_stop"),
             ("m4_match", "m2_cont"),
+            ("budget_aware", "m1_stop"),
+            ("budget_aware", "m2_cont"),
+            ("budget_aware", "m4_match"),
+            ("budget_aware", "heuristic"),
         ],
         expected_n=1319,
     )
@@ -361,11 +371,24 @@ def main() -> None:
             "mcnemar_p": exact_mcnemar_pvalue(w, l),
         }
 
+    # Seed-123 MATH-500 replication (M2 Continue-Only vs Budget-Aware ReTrace)
+    s123 = analyze_stage_d(
+        root / "results/stage_d",
+        specs=[
+            ("m2_cont_s123", "M2 Continue-Only (s123)", "m2_cont_s123_p*", "strict 4k"),
+            ("budget_aware_s123", "Budget-Aware ReTrace (s123)", "budget_aware_s123_p*", "strict 4k"),
+        ],
+        pairs_to_run=[("m2_cont_s123", "budget_aware_s123")],
+        expected_n=500,
+    )
+    s123.pop("_scores", None)
+
     payload = {
         "stage_b_dev200": stage_b,
         "stage_c_train500": stage_c,
         "pooled_700": pooled,
         "stage_d": stage_d,
+        "stage_d_s123": s123,
         "stage_d_gsm8k": gsm8k,
         "pooled_heur_vs_m4_1819": pooled_rb_rs,
     }
@@ -378,6 +401,7 @@ def main() -> None:
     emit_branch_tex([s for s in (stage_b, stage_c, pooled) if s], root / "paper/tables/stage_c_branches.tex")
     print(f"Wrote {out_json}, stage_d_strict4k.tex, stage_d_gsm8k.tex, stage_c_branches.tex")
     print(f"MATH-500 methods: {[m['key'] + '(' + str(m['n']) + ')' for m in stage_d['methods']]}")
+    print(f"MATH-500 s123   : {[m['key'] + '(' + str(m['n']) + ')' for m in s123['methods']]}")
     print(f"GSM8K methods   : {[m['key'] + '(' + str(m['n']) + ')' for m in gsm8k['methods']]}")
     print(f"Pooled N=1819 Heur vs M4: {pooled_rb_rs}")
 

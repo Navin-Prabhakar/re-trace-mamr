@@ -421,6 +421,40 @@ class TestStageAAudit(unittest.TestCase):
             v_on = encode_state_action({"state_features": online_sf}, "CONTINUE", feature_subset=ctrl.feature_subset)
             self.assertEqual(v_off, v_on)
 
+    def test_budget_aware_retrace_gate(self) -> None:
+        from retrace_mamr.memory.buffer import CheckpointBuffer
+        from retrace_mamr.recovery.heuristic import HeuristicRecoveryController
+
+        ctrl = HeuristicRecoveryController(baseline_mode="budget_aware_retrace")
+        buf = CheckpointBuffer(max_size=3, problem_id="q1")
+
+        # Ample headroom (GSM8K-like: 500 tok/turn, remaining 3596 >= 1000) -> allows reset
+        st_roomy = {
+            "buffer": buf,
+            "current_turn": 1,
+            "max_turns": 4,
+            "current_token_count": 500,
+            "token_budget": 4096,
+            "verification_result": {"verification_status": "FAILED", "eligible_for_recovery": False},
+            "current_output": {"extracted_answer": "42", "is_restart": True, "verification_status": "FAILED"},
+        }
+        d_roomy = ctrl.choose_action(st_roomy)
+        self.assertEqual(d_roomy.action, "FULL_RESTART")
+
+        # Tight headroom (MATH-500-like: 2200 tok after 2 turns, remaining 1896 < 2200) -> FINISH with answer
+        st_tight_ans = dict(st_roomy, current_turn=2, current_token_count=2200)
+        d_tight_ans = ctrl.choose_action(st_tight_ans)
+        self.assertEqual(d_tight_ans.action, "FINISH")
+        self.assertIn("budget_gate_suppressed_", d_tight_ans.reason)
+
+        # Tight headroom WITHOUT answer -> CONTINUE non-destructively
+        st_tight_noans = dict(
+            st_tight_ans,
+            current_output={"extracted_answer": None, "is_restart": True, "verification_status": "FAILED"},
+        )
+        d_tight_noans = ctrl.choose_action(st_tight_noans)
+        self.assertEqual(d_tight_noans.action, "CONTINUE")
+
 
 if __name__ == "__main__":
     unittest.main()

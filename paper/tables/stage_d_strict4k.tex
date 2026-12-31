@@ -9,6 +9,7 @@ M1 Stop & strict 4k & 305/500 & 61.00\% & 1136.3 & 1009/1975 & 4096 (0) & 3 & 5.
 M2 Continue-Only & strict 4k & 313/500 & 62.60\% & 1726.7 & 1303/4096 & 4096 (0) & 52 & 9.73 & 29 / 15 & 305 / 0 / 0 / 0 \\
 M4 Matched Reset & strict 4k & 254/500 & 50.80\% & 2832.1 & 3320/4096 & 4096 (0) & 167 & 13.64 & 26 / 71 & 104 / 349 / 0 / 455 \\
 Heuristic ReTrace & strict 4k & 259/500 & 51.80\% & 2836.7 & 3332/4096 & 4096 (0) & 169 & 12.94 & 25 / 65 & 103 / 349 / 37 / 423 \\
+Budget-Aware ReTrace & strict 4k & 300/500 & 60.00\% & 2091.0 & 1978/4096 & 4096 (0) & 32 & 9.20 & 25 / 24 & 113 / 229 / 38 / 189 \\
 M7v1 (20f skew) & strict 4k & 288/500 & 57.60\% & 3256.9 & 3445/4096 & 4096 (0) & 159 & 14.75 & 50 / 61 & 1530 / 3 / 20 / 8 \\
 M7v2 (parity6) & strict 4k & 249/500 & 49.80\% & 2844.2 & 2797/4096 & 4096 (0) & 135 & 12.83 & 31 / 81 & 0 / 497 / 58 / 617 \\
 M4 Matched (pre-cap) & pre-cap & 306/500 & 61.20\% & 3070.8 & 3320/5306 & 5934 (167) & 172 & 14.04 & 43 / 36 & 104 / 349 / 0 / 455 \\
@@ -27,6 +28,10 @@ Heuristic (pre-cap) & pre-cap & 305/500 & 61.00\% & 3077.5 & 3332/5274 & 5934 (1
 \multicolumn{11}{@{}l}{\quad \texttt{m2\_cont} vs.\ \texttt{m4\_cap4k}: $\Delta = +11.80$~pp $[+8.20, +15.40]$, W/L $= 75/16$, ties $= 409$, $p < 10^{-4}$} \\
 \multicolumn{11}{@{}l}{\quad \texttt{m2\_cont} vs.\ \texttt{m7\_v2\_p6}: $\Delta = +12.80$~pp $[+8.80, +16.80]$, W/L $= 87/23$, ties $= 390$, $p < 10^{-4}$} \\
 \multicolumn{11}{@{}l}{\quad \texttt{m7\_v1\_20f} vs.\ \texttt{m7\_v2\_p6}: $\Delta = +7.80$~pp $[+3.40, +12.20]$, W/L $= 84/45$, ties $= 371$, $p = 0.0008$} \\
+\multicolumn{11}{@{}l}{\quad \texttt{budget\_aware} vs.\ \texttt{heur\_cap4k}: $\Delta = +8.20$~pp $[+5.00, +11.60]$, W/L $= 57/16$, ties $= 427$, $p < 10^{-4}$} \\
+\multicolumn{11}{@{}l}{\quad \texttt{budget\_aware} vs.\ \texttt{m4\_cap4k}: $\Delta = +9.20$~pp $[+5.80, +12.60]$, W/L $= 64/18$, ties $= 418$, $p < 10^{-4}$} \\
+\multicolumn{11}{@{}l}{\quad \texttt{budget\_aware} vs.\ \texttt{m1\_stop}: $\Delta = -1.00$~pp $[-3.60, +1.60]$, W/L $= 20/25$, ties $= 455$, $p = 0.5515$} \\
+\multicolumn{11}{@{}l}{\quad \texttt{m2\_cont} vs.\ \texttt{budget\_aware}: $\Delta = +2.60$~pp $[-0.40, +5.60]$, W/L $= 37/24$, ties $= 439$, $p = 0.1237$} \\
 \bottomrule
 \end{tabular}%
 }
